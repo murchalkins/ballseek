@@ -214,7 +214,14 @@ class Server
                 {
                     for (int i = 0; i < players.Count; i++)
                     {
-                        players[i].client.GetStream().Write(Protocol.Server.TimePacket(timer));
+                        try
+                        {
+                            players[i].client.GetStream().Write(Protocol.Server.TimePacket(timer));
+                        }
+                        catch
+                        {
+                            return;
+                        }
                     }
                 }
                 timing = 0;
