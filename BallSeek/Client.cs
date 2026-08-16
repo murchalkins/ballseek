@@ -2,6 +2,7 @@ using System.Drawing;
 using System.Net;
 using System.Net.Sockets;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 
@@ -107,6 +108,10 @@ class GameClient : Game
     Texture2D bed;
     Texture2D chair;
     Texture2D toilet;
+    SoundEffect kill;
+    SoundEffect spectatorendgame;
+    SoundEffect losegame;
+    SoundEffect wingame;
     float logosize;
     SpriteFont font;
     string input = "";
@@ -412,6 +417,28 @@ class GameClient : Game
                     GetTextById(9).active = true;
                     GetTextById(9).text = $"Осталось времени: {time}м";
                     break;
+                case 16:
+                    byte soundid = (byte)stream.ReadByte();
+                    switch (soundid)
+                    {
+                        case 0:
+                            SoundEffectInstance instance = kill.CreateInstance();
+                            instance.Play();
+                            break;
+                        case 1:
+                            SoundEffectInstance instance2 = losegame.CreateInstance();
+                            instance2.Play();
+                            break;
+                        case 2:
+                            SoundEffectInstance instance3 = wingame.CreateInstance();
+                            instance3.Play();
+                            break;
+                        case 3:
+                            SoundEffectInstance instance4 = spectatorendgame.CreateInstance();
+                            instance4.Play();
+                            break;
+                    }
+                    break;
             }
         }
     }
@@ -531,6 +558,7 @@ class GameClient : Game
         asyncid++;
         asyncid2++;
         players.Clear();
+        input = "";
         if(server != null)
         {
             foreach(var item in server.players)
@@ -680,6 +708,10 @@ class GameClient : Game
         bed = Content.Load<Texture2D>("sprites/bed");
         chair = Content.Load<Texture2D>("sprites/chair");
         toilet = Content.Load<Texture2D>("sprites/toilet");
+        wingame = Content.Load<SoundEffect>("sounds/wingame");
+        losegame = Content.Load<SoundEffect>("sounds/losegame");
+        spectatorendgame = Content.Load<SoundEffect>("sounds/spectatorendgame");
+        kill = Content.Load<SoundEffect>("sounds/kill");
         ToScene(2);
         Task.Run(LogoRun);
     }

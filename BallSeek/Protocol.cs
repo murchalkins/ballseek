@@ -117,6 +117,13 @@ class Protocol
             packet.AddRange(Converter.IntToBytes(time));
             return BuildPacket(packet.ToArray());
         }
+        public static byte[] SoundPacket(byte id)
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(16));
+            packet.Add(id);
+            return BuildPacket(packet.ToArray());
+        }
     }
     static byte[] BuildPacket(byte[] packet)
     {

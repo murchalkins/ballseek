@@ -24,6 +24,7 @@ class Server
     public bool closing;
     public GameClient clientlink;
     int timer;
+    int asyncid;
     public Server(GameClient gameclient)
     {
         clientlink = gameclient;
@@ -197,29 +198,28 @@ class Server
     }
     async void TimeHandler()
     {
+        int thisid = asyncid;
         while (gamestarted && timer > 0)
         {
             await Task.Delay(6000);
-            timer -= 6;
-            try
-            {
-                lock (playerslock) 
-                {
-                    for (int i = 0; i < players.Count; i++)
-                    {
-                        players[i].client.GetStream().Write(Protocol.Server.TimePacket(timer));
-                    }
-                }
-            }
-            catch
+            if (thisid != asyncid)
             {
                 return;
+            }
+            timer -= 6;
+            lock (playerslock) 
+            {
+                 for (int i = 0; i < players.Count; i++)
+                 {
+                     players[i].client.GetStream().Write(Protocol.Server.TimePacket(timer));
+                 }
             }
         }
         EndGame(false);
     }
     void EndGame(bool murdererwin)
     {
+        asyncid++;
         if (murdererwin)
         {
             lock (playerslock)
@@ -229,16 +229,19 @@ class Server
                     if (players[i].id == 0)
                     {
                         players[i].client.GetStream().Write(Protocol.Server.TitlePacket("Убийца выиграл", 1));
+                        players[i].client.GetStream().Write(Protocol.Server.SoundPacket(3));
                     }
                     else
                     {
                         if (players[i].murderer)
                         {
                             players[i].client.GetStream().Write(Protocol.Server.TitlePacket("Победа", 2));
+                            players[i].client.GetStream().Write(Protocol.Server.SoundPacket(2));
                         }
                         else
                         {
                             players[i].client.GetStream().Write(Protocol.Server.TitlePacket("Поражение", 0));
+                            players[i].client.GetStream().Write(Protocol.Server.SoundPacket(1));
                         }
                     }
                 }
@@ -253,16 +256,19 @@ class Server
                     if (players[i].id == 0)
                     {
                         players[i].client.GetStream().Write(Protocol.Server.TitlePacket("Мирные выиграли", 1));
+                        players[i].client.GetStream().Write(Protocol.Server.SoundPacket(3));
                     }
                     else
                     {
                         if (players[i].murderer)
                         {
                             players[i].client.GetStream().Write(Protocol.Server.TitlePacket("Поражение", 0));
+                            players[i].client.GetStream().Write(Protocol.Server.SoundPacket(1));
                         }
                         else
                         {
                             players[i].client.GetStream().Write(Protocol.Server.TitlePacket("Победа", 2));
+                            players[i].client.GetStream().Write(Protocol.Server.SoundPacket(2));
                         }
                     }
                 }
@@ -381,6 +387,11 @@ class Server
         {
                 int packetlength = StreamReader.ReadInt(stream);
                 if(packetlength == 0)
+            {
+                LeavePlayer(player);
+                return;
+            }
+                if(packetlength > 12)
             {
                 LeavePlayer(player);
                 return;
@@ -533,6 +544,7 @@ class Server
                                     }
                                 }
                                 players[i].client.GetStream().Write(Protocol.Server.ChangeStatePlayerPacket(victim.id, 0));
+                                players[i].client.GetStream().Write(Protocol.Server.SoundPacket(0));
                                 if (players[i].id == victim.id)
                                 {
                                     players[i].client.GetStream().Write(Protocol.Server.TransformRotationPlayerPacket(players[i].id, players[i].rotation));
