@@ -23,7 +23,7 @@ class Server
     public TcpListener servlistener;
     public bool closing;
     public GameClient clientlink;
-    float timer;
+    int timer;
     public Server(GameClient gameclient)
     {
         clientlink = gameclient;
@@ -180,7 +180,7 @@ class Server
     }
     public void StartGame()
     {
-        timer = 300f;
+        timer = 300;
         Player randomplayer = players[random.Next(0, players.Count)];
         randomplayer.murderer = true;
         gamestarted = true;
@@ -203,30 +203,24 @@ class Server
     }
     async void TimeHandler()
     {
-        byte timing = 0;
         while (gamestarted && timer > 0)
         {
-            timing++;
-            timer -= 0.05f;
-            if (timing == 120)
+            await Task.Delay(6000);
+            timer -= 6;
+            try
             {
-                lock (playerslock)
+                lock (playerslock) 
                 {
                     for (int i = 0; i < players.Count; i++)
                     {
-                        try
-                        {
-                            players[i].client.GetStream().Write(Protocol.Server.TimePacket(timer));
-                        }
-                        catch
-                        {
-                            return;
-                        }
+                        players[i].client.GetStream().Write(Protocol.Server.TimePacket(timer));
                     }
                 }
-                timing = 0;
             }
-            await Task.Delay(50);
+            catch
+            {
+                return;
+            }
         }
         EndGame(false);
     }

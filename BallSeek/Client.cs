@@ -408,7 +408,7 @@ class GameClient : Game
                     Task.Run(() => PushTitle(title, colorid));
                     break;
                 case 15:
-                    float time = (float)Math.Round(StreamReader.ReadFloat(stream) / 60, 1);
+                    float time = (float)Math.Round(StreamReader.ReadInt(stream) / 60f, 1);
                     GetTextById(9).active = true;
                     GetTextById(9).text = $"Осталось времени: {time}м";
                     break;

@@ -110,11 +110,11 @@ class Protocol
             packet.AddRange(BuildStringForPacket(title));
             return BuildPacket(packet.ToArray());
         }
-        public static byte[] TimePacket(float time)
+        public static byte[] TimePacket(int time)
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(15));
-            packet.AddRange(Converter.FloatToBytes(time));
+            packet.AddRange(Converter.IntToBytes(time));
             return BuildPacket(packet.ToArray());
         }
     }
