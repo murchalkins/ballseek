@@ -24,7 +24,7 @@ class Server
     public bool closing;
     public GameClient clientlink;
     int timer;
-    int asyncid;
+    public int asyncid;
     public Server(GameClient gameclient)
     {
         clientlink = gameclient;

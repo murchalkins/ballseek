@@ -561,6 +561,7 @@ class GameClient : Game
         input = "";
         if(server != null)
         {
+            server.asyncid++;
             foreach(var item in server.players)
             {
                 item.client.Close();
