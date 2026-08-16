@@ -190,12 +190,6 @@ class Server
             {
                 players[i].client.GetStream().Write(Protocol.Server.ChangeStatePlayerPacket(randomplayer.id, 2));
                 players[i].client.GetStream().Write(Protocol.Server.StartGamePacket());
-            }
-        }
-        lock (playerslock)
-        {
-            for (int i = 0; i < players.Count; i++)
-            {
                 players[i].client.GetStream().Write(Protocol.Server.TimePacket(timer));
             }
         }

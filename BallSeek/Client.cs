@@ -788,19 +788,19 @@ class GameClient : Game
                             RectangleF toprect = new RectangleF(item.angle.Left, item.angle.Top, item.angle.Width, 1);
                             if (leftrect.IntersectsWith(me.angle))
                             {
-                                me.x -= 4f;
+                                me.x -= 6f;
                             }
                             if (rightrect.IntersectsWith(me.angle))
                             {
-                                me.x += 4f;
+                                me.x += 6f;
                             }
                             if (toprect.IntersectsWith(me.angle))
                             {
-                                me.y -= 4f;
+                                me.y -= 6f;
                             }
                             if (bottomrect.IntersectsWith(me.angle))
                             {
-                                me.y += 4f;
+                                me.y += 6f;
                             }
                         }
                     }
@@ -815,19 +815,19 @@ class GameClient : Game
             {
                 if (Keyboard.GetState().IsKeyDown(Keys.W))
                 {
-                    cameraposy -= 8f;
+                    cameraposy -= 10f;
                 }
                 if (Keyboard.GetState().IsKeyDown(Keys.S))
                 {
-                    cameraposy += 8f;
+                    cameraposy += 10f;
                 }
                 if (Keyboard.GetState().IsKeyDown(Keys.A))
                 {
-                    cameraposx -= 8f;
+                    cameraposx -= 10f;
                 }
                 if (Keyboard.GetState().IsKeyDown(Keys.D))
                 {
-                    cameraposx += 8f;
+                    cameraposx += 10f;
                 }
             }
             if (server != null)
@@ -884,19 +884,19 @@ class GameClient : Game
                         {
                             if (Keyboard.GetState().IsKeyDown(Keys.W))
                             {
-                                me.y -= 4f;
+                                me.y -= 6f;
                             }
                             if (Keyboard.GetState().IsKeyDown(Keys.S))
                             {
-                                me.y += 4f;
+                                me.y += 6f;
                             }
                             if (Keyboard.GetState().IsKeyDown(Keys.A))
                             {
-                                me.x -= 4f;
+                                me.x -= 6f;
                             }
                             if (Keyboard.GetState().IsKeyDown(Keys.D))
                             {
-                                me.x += 4f;
+                                me.x += 6f;
                             }
                         }
                     }
