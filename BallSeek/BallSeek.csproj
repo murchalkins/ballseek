@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+	  <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+	  <StackTraceSupport>false</StackTraceSupport>
+	  <TrimMode>full</TrimMode>
+	  <OptimizationPreference>Size</OptimizationPreference>
+	  <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+	  <ApplicationIcon>ball.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.4.1" />
+    <TrimmerRootAssembly Include="MonoGame.Framework" />
+  </ItemGroup>
+
+</Project>

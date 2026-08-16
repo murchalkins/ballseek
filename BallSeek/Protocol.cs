@@ -1,0 +1,137 @@
+class Protocol
+{
+    public class Client 
+    {
+        public static byte[] TransformPositionPlayerPacket(float x, float y)
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(1));
+            packet.AddRange(Converter.FloatToBytes(x));
+            packet.AddRange(Converter.FloatToBytes(y));
+            return BuildPacket(packet.ToArray());
+        }
+        public static byte[] TransformRotationPlayerPacket(float rotation)
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(2));
+            packet.AddRange(Converter.FloatToBytes(rotation));
+            return BuildPacket(packet.ToArray());
+        }
+        public static byte[] SwitchDisguisePacket(bool switcher)
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(3));
+            packet.Add(switcher ? (byte)1 : (byte)0);
+            return BuildPacket(packet.ToArray());
+        }
+        public static byte[] KillPlayerPacket(byte id)
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(4));
+            packet.Add(id);
+            return BuildPacket(packet.ToArray());
+        }
+    }
+    public class Server
+    {
+        public static byte[] TransformPositionPlayerPacket(byte id, float x, float y)
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(5));
+            packet.AddRange(Converter.FloatToBytes(x));
+            packet.AddRange(Converter.FloatToBytes(y));
+            packet.Add(id);
+            return BuildPacket(packet.ToArray());
+        }
+        public static byte[] TransformRotationPlayerPacket(byte id, float rotation)
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(6));
+            packet.AddRange(Converter.FloatToBytes(rotation));
+            packet.Add(id);
+            return BuildPacket(packet.ToArray());
+        }
+        public static byte[] DestroyPlayerPacket(byte id)
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(7));
+            packet.Add(id);
+            return BuildPacket(packet.ToArray());
+        }
+        public static byte[] InstantiatePlayerPacket(byte id, float x, float y, float rotation)
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(8));
+            packet.AddRange(Converter.FloatToBytes(x));
+            packet.AddRange(Converter.FloatToBytes(y));
+            packet.AddRange(Converter.FloatToBytes(rotation));
+            packet.Add(id);
+            return BuildPacket(packet.ToArray());
+        }
+        public static byte[] ChangeStatePlayerPacket(byte id, byte state)
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(9));
+            packet.Add(state);
+            packet.Add(id);
+            return BuildPacket(packet.ToArray());
+        }
+        public static byte[] StartGamePacket()
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(10));
+            return BuildPacket(packet.ToArray());
+        }
+        public static byte[] GetMeIdPacket(byte id)
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(11));
+            packet.Add(id);
+            return BuildPacket(packet.ToArray());
+        }
+        public static byte[] EndGamePacket()
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(12));
+            return BuildPacket(packet.ToArray());
+        }
+        public static byte[] VersionProtocolPacket(int version)
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(13));
+            packet.AddRange(Converter.IntToBytes(version));
+            return BuildPacket(packet.ToArray());
+        }
+        public static byte[] TitlePacket(string title, byte colorid)
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(14));
+            packet.Add(colorid);
+            packet.AddRange(BuildStringForPacket(title));
+            return BuildPacket(packet.ToArray());
+        }
+        public static byte[] TimePacket(float time)
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(15));
+            packet.AddRange(Converter.FloatToBytes(time));
+            return BuildPacket(packet.ToArray());
+        }
+    }
+    static byte[] BuildPacket(byte[] packet)
+    {
+        List<byte> packetbuild = [];
+        packetbuild.AddRange(Converter.IntToBytes(packet.Length));
+        packetbuild.AddRange(packet);
+        return packetbuild.ToArray();
+    }
+    static byte[] BuildStringForPacket(string value)
+    {
+        byte[] bytes = Converter.StringToBytes(value);
+        List<byte> stringdone = [];
+        stringdone.AddRange(Converter.IntToBytes(bytes.Length));
+        stringdone.AddRange(bytes);
+        return stringdone.ToArray();
+    }
+
+}

@@ -1,0 +1,1043 @@
+using System.Drawing;
+using System.Net;
+using System.Net.Sockets;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
+
+class Client
+{
+    static void Main()
+    {
+        GameClient gameclient = new GameClient();
+        gameclient.Run();
+    }
+}
+class GameClient : Game
+{
+    class Player
+    {
+        public byte id;
+        public byte state = 3;
+        public float x;
+        public float y;
+        public float newx;
+        public float newy;
+        public float rotation;
+        public float newrotation;
+        public RectangleF angle
+        {
+            get
+            {
+                return new RectangleF(x - ((400f * 0.5f) / 2), y - ((400f * 0.5f) / 2), (400f * 0.5f), (400f * 0.5f));
+            }
+        }
+    }
+    class Empty
+    {
+        public float x;
+        public float y;
+        public float width;
+        public float height;
+        public RectangleF angle
+        {
+            get
+            {
+                return new RectangleF(x - (width / 2), y - (height / 2), width, height);
+            }
+        }
+    }
+    class Button
+    {
+        public byte id;
+        public float x;
+        public float y;
+        public float scalex;
+        public float scaley;
+        public float width;
+        public float height;
+        public RectangleF angle
+        {
+            get
+            {
+                return new RectangleF(x - (width / 2f), y - (height / 2f), width, height);
+            }
+        }
+        public bool active = true;
+        public Microsoft.Xna.Framework.Color color = Microsoft.Xna.Framework.Color.White;
+    }
+    class Text
+    {
+        public byte id;
+        public string text;
+        public float x;
+        public float y;
+        public float scalex;
+        public float scaley;
+        public bool active = true;
+        public Microsoft.Xna.Framework.Color color = Microsoft.Xna.Framework.Color.Black;
+        public bool fit;
+    }
+    class Square
+    {
+        public float x;
+        public float y;
+        public float scalex;
+        public float scaley;
+    }
+    bool gamestarted;
+    List<Player> players = [];
+    readonly object playerslock = new object();
+    Player me;
+    float cameraposx;
+    float cameraposy;
+    TcpClient clientme;
+    Server server;
+    GraphicsDeviceManager? devicemanager;
+    byte scene;
+    SpriteBatch batch;
+    Texture2D squareui;
+    Texture2D wall;
+    Texture2D ball;
+    Texture2D ballmurderer;
+    Texture2D balltranslucent;
+    Texture2D balldied;
+    Texture2D logo;
+    Texture2D stone;
+    Texture2D bed;
+    Texture2D chair;
+    Texture2D toilet;
+    float logosize;
+    SpriteFont font;
+    string input = "";
+    List<Button> buttons = [];
+    List<Text> texts = [];
+    List<Square> squares = [];
+    Text inputfield;
+    Empty mouse = new Empty { width = 1, height = 1 };
+    Button selectedbutton;
+    MouseState state = new MouseState();
+    KeyboardState state2 = new KeyboardState();
+    bool fullscreen;
+    bool lefted;
+    Player target;
+    const int clientversion = 1;
+    int asyncid;
+    int asyncid2;
+    int asyncid3;
+    bool spectator;
+    bool go;
+    readonly Map map = new Map();
+    public GameClient()
+    {
+        devicemanager = new GraphicsDeviceManager(this);
+        IsMouseVisible = true;
+        Window.Title = "BallSeek 1.0";
+        Window.TextInput += (e, s) =>
+        {
+            if (scene != 0) return;
+            if(s.Key == Keys.Back)
+            {
+                if (input.Length > 0)
+                {
+                    input = input.Substring(0, input.Length - 1);
+                    return;
+                }
+            }
+            string allowedchars = "qwertyuiopasdfghjklzxcvbnm1234567890.:-";
+            if (allowedchars.Contains(s.Character))
+            {
+                input += s.Character;
+            }
+        };
+        devicemanager.HardwareModeSwitch = false;
+        devicemanager.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width / 2;
+        devicemanager.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height / 2;
+        devicemanager.ApplyChanges();
+    }
+    void ChangeFullScreen()
+    {
+        fullscreen = !fullscreen;
+        if (fullscreen)
+        {
+            devicemanager.IsFullScreen = true;
+            devicemanager.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width;
+            devicemanager.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height;
+        }
+        else
+        {
+            devicemanager.IsFullScreen = false;
+            devicemanager.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width / 2;
+            devicemanager.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height / 2;
+        }
+        devicemanager.ApplyChanges();
+    }
+    async void PacketPusher()
+    {
+        while (true)
+        {
+            if (spectator)
+            {
+                await Task.Delay(50);
+                continue;
+            }
+            try
+            {
+                if (me != null)
+                {
+                    if (me.state == 2 || me.state == 3)
+                    {
+                        if (gamestarted)
+                        {
+                            if (go)
+                            {
+                                clientme.GetStream().Write(Protocol.Client.TransformPositionPlayerPacket(me.x, me.y));
+                            }
+                        }
+                    }
+                    if (me.state == 2 || me.state == 3 || me.state == 1)
+                    {
+                        clientme.GetStream().Write(Protocol.Client.TransformRotationPlayerPacket(me.rotation));
+                    }
+                }
+            }
+            catch
+            {
+                LeaveGame();
+                return;
+            }
+            await Task.Delay(50);
+        }
+    }
+    void PacketManager()
+    {
+        NetworkStream stream = clientme.GetStream();
+        while (true)
+        {
+            int packetlength = 0;
+            try
+            {
+                packetlength = StreamReader.ReadInt(stream);
+                if (packetlength == 0)
+                {
+                    LeaveGame();
+                    return;
+                }
+            }
+            catch
+            {
+                LeaveGame();
+                return;
+            }
+            byte[] buffer = new byte[packetlength];
+                int totalReaded = 0;
+                while (totalReaded < packetlength)
+                {
+                try
+                {
+                    int bytesReaded = stream.Read(buffer, totalReaded, packetlength - totalReaded);
+                    if(bytesReaded == 0)
+                    {
+                        LeaveGame();
+                        return;
+                    }
+                    totalReaded += bytesReaded;
+                }
+                catch
+                {
+                    LeaveGame();
+                    return;
+                }
+                }
+                HandlePacket(buffer);
+        }
+    }
+    void HandlePacket(byte[] packet)
+    {
+        using (MemoryStream stream = new MemoryStream(packet))
+        {
+            int packetid = StreamReader.ReadInt(stream);
+            switch (packetid)
+            {
+                case 5:
+                    float x = StreamReader.ReadFloat(stream);
+                    float y = StreamReader.ReadFloat(stream);
+                    byte idthis = (byte)stream.ReadByte();
+                    if (me != null)
+                    {
+                        if (idthis == me.id)
+                        {
+                            me.x = x;
+                            me.y = y;
+                            break;
+                        }
+                    }
+                    Player player = GetPlayerById(idthis);
+                    if(player != null)
+                    {
+                        player.newx = x;
+                        player.newy = y;
+                    }
+                    break;
+                case 6:
+                    float rotation = StreamReader.ReadFloat(stream);
+                    byte idthis2 = (byte)stream.ReadByte();
+                    if (me != null)
+                    {
+                        if (idthis2 == me.id)
+                        {
+                            me.rotation = rotation;
+                        }
+                    }
+                    Player player2 = GetPlayerById(idthis2);
+                    if (player2 != null)
+                    {
+                        player2.newrotation = rotation;
+                    }
+                    break;
+                case 7:
+                    byte idthis3 = (byte)stream.ReadByte();
+                    Player player3 = GetPlayerById(idthis3);
+                    if (players.Contains(player3))
+                    {
+                        lock (playerslock)
+                        {
+                            players.Remove(player3);
+                        }
+                    }
+                    break;
+                case 8:
+                    float x2 = StreamReader.ReadFloat(stream);
+                    float y2 = StreamReader.ReadFloat(stream);
+                    float rotation2 = StreamReader.ReadFloat(stream);
+                    byte idthis4 = (byte)stream.ReadByte();
+                    Player newplayer = new Player();
+                    newplayer.x = x2;
+                    newplayer.y = y2;
+                    newplayer.newx = x2;
+                    newplayer.newy = y2;
+                    newplayer.rotation = rotation2;
+                    newplayer.newrotation = rotation2;
+                    newplayer.id = idthis4;
+                    lock (playerslock)
+                    {
+                        players.Add(newplayer);
+                    }
+                    break;
+                case 9:
+                    byte state = (byte)stream.ReadByte();
+                    byte idthis5 = (byte)stream.ReadByte();
+                    if (me != null)
+                    {
+                        if (idthis5 == me.id)
+                        {
+                            me.state = state;
+                            if (me.state == 0)
+                            {
+                                GetTextById(5).active = false;
+                                GetButtonById(4).active = false;
+                                spectator = true;
+                            }
+                            break;
+                        }
+                    }
+                    Player player4 = GetPlayerById(idthis5);
+                    if (players.Contains(player4))
+                    {
+                        player4.state = state;
+                    }
+                    break;
+                case 10:
+                    gamestarted = true;
+                    if(me.state == 3)
+                    {
+                        GetTextById(5).active = true;
+                        GetButtonById(4).active = true;
+                        go = true;
+                        PushTitle("Игра началась, прячься!", 1);
+                    }
+                    if (me.state == 2)
+                    {
+                        Task.Run(AllowingMove);
+                        PushTitle("Ты выйдешь на охоту через 30 секунд", 1);
+                    }
+                    break;
+                case 11:
+                    byte idthis6 = (byte)stream.ReadByte();
+                    if(idthis6 == 0)
+                    {
+                        spectator = true;
+                        me = null;
+                        gamestarted = true;
+                        break;
+                    }
+                    me.id = idthis6;
+                    break;
+                case 12:
+                    GetTextById(9).active = false;
+                    if (me == null)
+                    {
+                        me = new Player();
+                    }
+                    me.x = 0f;
+                    me.y = 0f;
+                    me.state = 3;
+                    clientme.GetStream().Write(Protocol.Client.TransformPositionPlayerPacket(me.x, me.y));
+                    gamestarted = false;
+                    target = null;
+                    spectator = false;
+                    asyncid++;
+                    go = false;
+                    GetTextById(5).active = false;
+                    GetButtonById(4).active = false;
+                    GetTextById(6).active = false;
+                    GetButtonById(5).active = false;
+                    GetTextById(5).text = "Скрыться";
+                    players.Clear();
+                    break;
+                case 13:
+                    int serverversion = StreamReader.ReadInt(stream);
+                    if(clientversion < serverversion)
+                    {
+                        LeaveGame();
+                    }
+                    break;
+                case 14:
+                    byte colorid = (byte)stream.ReadByte();
+                    string title = StreamReader.ReadString(stream);
+                    Task.Run(() => PushTitle(title, colorid));
+                    break;
+                case 15:
+                    float time = (float)Math.Round(StreamReader.ReadFloat(stream) / 60, 1);
+                    GetTextById(9).active = true;
+                    GetTextById(9).text = $"Осталось времени: {time}м";
+                    break;
+            }
+        }
+    }
+    async void AllowingMove()
+    {
+        asyncid++;
+        int thisid = asyncid;
+        await Task.Delay(30000);
+        if (thisid != asyncid)
+        {
+            return;
+        }
+        go = true;
+        PushTitle("Ты вышел на охоту!", 1);
+    }
+    async void PushTitle(string text, byte color)
+    {
+        asyncid2++;
+        int thisid = asyncid2;
+        GetTextById(8).active = true;
+        GetTextById(8).text = text;
+        if(color == 0)
+        {
+            GetTextById(8).color = Microsoft.Xna.Framework.Color.Red;
+        }
+        if(color == 1)
+        {
+            GetTextById(8).color = Microsoft.Xna.Framework.Color.Black;
+        }
+        if (color == 2)
+        {
+            GetTextById(8).color = Microsoft.Xna.Framework.Color.Green;
+        }
+        await Task.Delay(3000);
+        if (thisid != asyncid2)
+        {
+            return;
+        }
+        GetTextById(8).active = false;
+        GetTextById(8).text = "";
+        GetTextById(8).color = Microsoft.Xna.Framework.Color.Black;
+    }
+    public async void PushTitleUI(string text)
+    {
+        asyncid3++;
+        int thisid = asyncid3;
+        GetTextById(4).active = true;
+        GetTextById(4).text = text;
+        await Task.Delay(3000);
+        if (thisid != asyncid3)
+        {
+            return;
+        }
+        GetTextById(4).active = false;
+        GetTextById(4).text = "";
+    }
+    void CreateGame()
+    {
+        if (server == null)
+        {
+            server = new Server(this);
+        }
+        else
+        {
+            if (server.closing)
+            {
+                server = null;
+                server = new Server(this);
+            }
+        }
+    }
+    public void JoinGame(string ip)
+    {
+        lefted = false;
+        TcpClient client = new TcpClient();
+        clientme = client;
+        client.NoDelay = true;
+        string[] iparray = ip.Split(':');
+        string address = iparray[0].Trim();
+        int port = 8080;
+        if(iparray.Length == 2)
+        {
+            port = int.Parse(iparray[1].Trim());
+        }
+        try
+        {
+            IPAddress realaddress = Dns.GetHostAddresses(address)[0];
+            client.Connect(realaddress, port);
+        }
+        catch(Exception e)
+        {
+            PushTitleUI(e.Message);
+            return;
+        }
+        me = new Player();
+        Task.Run(PacketManager);
+        Task.Run(PacketPusher);
+        ToScene(1);
+    }
+    void LeaveGame()
+    {
+        if (lefted) return;
+        lefted = true;
+        if(server != null)
+        {
+            server.closing = true;
+        }
+        if (clientme != null)
+        {
+            clientme.Close();
+            clientme = null;
+        }
+        gamestarted = false;
+        spectator = false;
+        go = false;
+        me = null;
+        asyncid++;
+        asyncid2++;
+        players.Clear();
+        if(server != null)
+        {
+            foreach(var item in server.players)
+            {
+                item.client.Close();
+            }
+            server.servlistener.Stop();
+            server.servlistener.Server.Close();
+            server = null;
+        }
+        ToScene(0);
+    }
+    void ToScene(byte scenenumber)
+    {
+
+        buttons.Clear();
+        squares.Clear();
+        texts.Clear();
+        inputfield = null;
+        switch (scenenumber)
+        {
+            case 0:
+                texts.Add(new Text { text = "IP-адрес сервера", y = -150f, scalex = 3f, scaley = 3f, id = 3, color = Microsoft.Xna.Framework.Color.White });
+                texts.Add(new Text { y = -250f, scalex = 3f, scaley = 3f, id = 4, color = Microsoft.Xna.Framework.Color.Red });
+                buttons.Add(new Button { id = 1, y = 400, width = 1621 * 0.3f, height = 278 * 0.5f, scalex = 0.3f, scaley = 0.5f });
+                    texts.Add(new Text { text = "Создать игру", y = 400f, scalex = 3f, scaley = 3f, id = 1 });
+
+                    buttons.Add(new Button { id = 2, y = 200, width = 1621 * 0.3f, height = 278 * 0.5f, scalex = 0.3f, scaley = 0.5f });
+                    texts.Add(new Text { text = "Зайти в игру", y = 200f, scalex = 3f, scaley = 3f, id = 2 });
+
+                    squares.Add(new Square { scalex = 0.6f, scaley = 0.5f });
+                
+                inputfield = new Text { scalex = 3f, scaley = 3f, id = 5 };
+                GetTextById(4).active = false;
+                GetTextById(4).fit = true;
+                break;
+            case 1:
+                    buttons.Add(new Button { id = 3, x = -750, y = -450, width = 1621 * 0.3f, height = 278 * 0.5f, scalex = 0.2f, scaley = 0.4f });
+                    texts.Add(new Text { text = "Выйти", x = -750, y = -450f, scalex = 3f, scaley = 3f, id = 4 });
+
+                    buttons.Add(new Button { id = 4, x = 750, y = 450, width = 1621 * 0.3f, height = 278 * 0.5f, scalex = 0.2f, scaley = 0.4f });
+
+                    texts.Add(new Text { text = "Скрыться", x = 750, y = 450f, scalex = 3f, scaley = 3f, id = 5 });
+
+                buttons.Add(new Button { id = 5, x = 750, y = 450, width = 1621 * 0.3f, height = 278 * 0.5f, scalex = 0.2f, scaley = 0.4f });
+
+                texts.Add(new Text { text = "Убить", x = 750, y = 450f, scalex = 3f, scaley = 3f, id = 6 });
+                buttons.Add(new Button { id = 6, y = 200f, width = 1621 * 0.3f, height = 278 * 0.5f, scalex = 0.2f, scaley = 0.4f });
+
+                texts.Add(new Text { text = "Запустить игру", x = 0, y = 200f, scalex = 3f, scaley = 3f, id = 7 });
+                texts.Add(new Text { y = -200f, scalex = 3f, scaley = 3f, id = 8 });
+                texts.Add(new Text { x = 600f, y = -450f, scalex = 3f, scaley = 3f, id = 9 });
+
+                GetTextById(5).active = false;
+                GetButtonById(4).active = false;
+                GetTextById(6).active = false;
+                GetButtonById(5).active = false;
+                GetTextById(7).active = false;
+                GetButtonById(6).active = false;
+                GetTextById(8).active = false;
+                GetTextById(9).active = false;
+                break;
+        }
+        scene = scenenumber;
+    }
+    void Disguise()
+    {
+        me.state = me.state == (byte)3 ? (byte)1 : (byte)3;
+        bool boolmake = me.state == 3 ? false : true;
+        if (boolmake)
+        {
+            GetTextById(5).text = "Появиться";
+            clientme.GetStream().Write(Protocol.Client.TransformPositionPlayerPacket(me.x, me.y));
+        }
+        else
+        {
+            GetTextById(5).text = "Скрыться";
+        }
+            clientme.GetStream().Write(Protocol.Client.SwitchDisguisePacket(boolmake));
+    }
+    void Kill(Player player)
+    {
+        if(player != null)
+        {
+            me.x = player.x;
+            me.y = player.y;
+            clientme.GetStream().Write(Protocol.Client.KillPlayerPacket(player.id));
+        }
+    }
+    Player GetTarget()
+    {
+        Player hidedplayer;
+        lock (playerslock)
+        {
+            hidedplayer = players.FirstOrDefault(item => item.state == 1);
+        }
+        if(hidedplayer != null)
+        {
+            return hidedplayer;
+        }
+        else
+        {
+            Player playersnearest;
+            lock (playerslock)
+            {
+                playersnearest = players.Where(item => item.state == 3).FirstOrDefault(item => GetDistance(me.x, me.y, item.x, item.y) <= 200);
+            }
+            if (playersnearest != null)
+            {
+                return playersnearest;
+            }
+        }
+        return null;
+    }
+    Player GetPlayerById(byte id)
+    {
+        lock (playerslock)
+        {
+            return players.FirstOrDefault(item => item.id == id);
+        }
+    }
+    float GetDistance(float x1, float y1, float x2, float y2)
+    {
+        return (float)Math.Sqrt(Math.Pow(x2 - x1, 2) + Math.Pow(y2 - y1, 2));
+    }
+    Text GetTextById(byte id)
+    {
+            return texts.FirstOrDefault(item => item.id == id);
+        
+    }
+    Button GetButtonById(byte id)
+    {
+        return buttons.FirstOrDefault(item => item.id == id);
+    }
+    protected override void LoadContent()
+    {
+        batch = new SpriteBatch(GraphicsDevice);
+        squareui = Content.Load<Texture2D>("sprites/squareui");
+        font = Content.Load<SpriteFont>("fonts/font");
+        ball = Content.Load<Texture2D>("sprites/ball");
+        balltranslucent = Content.Load<Texture2D>("sprites/balltranslucent");
+        ballmurderer = Content.Load<Texture2D>("sprites/ballmurderer");
+        balldied = Content.Load<Texture2D>("sprites/balldied");
+        wall = Content.Load<Texture2D>("sprites/wall");
+        logo = Content.Load<Texture2D>("sprites/logo");
+        stone = Content.Load<Texture2D>("sprites/stone");
+        bed = Content.Load<Texture2D>("sprites/bed");
+        chair = Content.Load<Texture2D>("sprites/chair");
+        toilet = Content.Load<Texture2D>("sprites/toilet");
+        ToScene(2);
+        Task.Run(LogoRun);
+    }
+    async void LogoRun()
+    {
+        await Task.Delay(3000);
+        ToScene(0);
+    }
+    protected override void Update(GameTime gameTime)
+    {
+        Matrix newmatrix = Matrix.Invert(GetUIMatrix());
+        Vector2 mousenew = Vector2.Transform(new Vector2(Mouse.GetState().X, Mouse.GetState().Y), newmatrix);
+        mouse.x = mousenew.X;
+        mouse.y = mousenew.Y;
+        if(scene == 2)
+        {
+            if (logosize < 0.8f)
+            {
+                logosize += 0.005f;
+            }
+        }
+        float amount = (float)gameTime.ElapsedGameTime.TotalSeconds * 6f;
+        lock (playerslock)
+        {
+            foreach(var item in players)
+            {
+                item.x = MathHelper.Lerp(item.x, item.newx, amount);
+                item.y = MathHelper.Lerp(item.y, item.newy, amount);
+                float normalized = MathHelper.WrapAngle(item.newrotation - item.rotation);
+                item.rotation = MathHelper.Lerp(item.rotation, item.rotation + normalized, amount);
+            }
+        }
+            foreach (var item in buttons)
+            {
+                if (!item.active) continue;
+                if (mouse.angle.IntersectsWith(item.angle))
+                {
+                    selectedbutton = item;
+                    selectedbutton.color = Microsoft.Xna.Framework.Color.Gray;
+                    break;
+                }
+                else
+                {
+                    if (selectedbutton != null)
+                    {
+                        selectedbutton.color = Microsoft.Xna.Framework.Color.White;
+                        selectedbutton = null;
+                    }
+                }
+            }
+
+            if (Mouse.GetState().LeftButton == ButtonState.Released && state.LeftButton == ButtonState.Pressed)
+            {
+                if (selectedbutton != null)
+                {
+                    if (selectedbutton.id == 1)
+                    {
+                        CreateGame();
+                    }
+                    if (selectedbutton.id == 2)
+                    {
+                        if (input.Trim() == "") return;
+                        JoinGame(input.Trim());
+                        input = "";
+                    }
+                    if (selectedbutton.id == 3)
+                    {
+                        LeaveGame();
+                    }
+                    if (selectedbutton.id == 4)
+                    {
+                        Disguise();
+                    }
+                    if(selectedbutton.id == 5)
+                    {
+                    Kill(target);
+                    }
+                    if(selectedbutton.id == 6)
+                    {
+                    GetTextById(7).active = false;
+                    GetButtonById(6).active = false;
+                    server.StartGame();
+                    }
+                }
+            }
+        
+        state = Mouse.GetState();
+        if (Keyboard.GetState().IsKeyUp(Keys.F11) && state2.IsKeyDown(Keys.F11))
+        {
+            ChangeFullScreen();
+        }
+        state2 = Keyboard.GetState();
+        if (scene == 1)
+        {
+            if(me != null)
+            {
+                foreach(var item in map.objects)
+                {
+                    if (item.collide)
+                    {
+                        if (item.angle.IntersectsWith(me.angle))
+                        {
+                            RectangleF leftrect = new RectangleF(item.angle.Left, item.angle.Top, 1, item.angle.Height);
+                            RectangleF rightrect = new RectangleF(item.angle.Right, item.angle.Top, 1, item.angle.Height);
+                            RectangleF bottomrect = new RectangleF(item.angle.Left, item.angle.Bottom, item.angle.Width, 1);
+                            RectangleF toprect = new RectangleF(item.angle.Left, item.angle.Top, item.angle.Width, 1);
+                            if (leftrect.IntersectsWith(me.angle))
+                            {
+                                me.x -= 4f;
+                            }
+                            if (rightrect.IntersectsWith(me.angle))
+                            {
+                                me.x += 4f;
+                            }
+                            if (toprect.IntersectsWith(me.angle))
+                            {
+                                me.y -= 4f;
+                            }
+                            if (bottomrect.IntersectsWith(me.angle))
+                            {
+                                me.y += 4f;
+                            }
+                        }
+                    }
+                }
+            }
+            if (!spectator)
+            {
+                cameraposx = me.x;
+                cameraposy = me.y;
+            }
+            else
+            {
+                if (Keyboard.GetState().IsKeyDown(Keys.W))
+                {
+                    cameraposy -= 8f;
+                }
+                if (Keyboard.GetState().IsKeyDown(Keys.S))
+                {
+                    cameraposy += 8f;
+                }
+                if (Keyboard.GetState().IsKeyDown(Keys.A))
+                {
+                    cameraposx -= 8f;
+                }
+                if (Keyboard.GetState().IsKeyDown(Keys.D))
+                {
+                    cameraposx += 8f;
+                }
+            }
+            if (server != null)
+            {
+                if (!server.gamestarted)
+                {
+                    if (server.players.Count > 1)
+                    {
+                        GetTextById(7).active = true;
+                        GetButtonById(6).active = true;
+                    }
+                    else
+                    {
+                        GetTextById(7).active = false;
+                        GetButtonById(6).active = false;
+                    }
+                }
+            }
+            if (gamestarted)
+            {
+                if (me != null)
+                {
+                    if (me.state == 2)
+                    {
+                        target = GetTarget();
+                        if (target != null)
+                        {
+                            if (go)
+                            {
+                                GetTextById(6).active = true;
+                                GetButtonById(5).active = true;
+                            }
+                            else
+                            {
+                                GetTextById(6).active = false;
+                                GetButtonById(5).active = false;
+                            }
+                        }
+                        else
+                        {
+                            GetTextById(6).active = false;
+                            GetButtonById(5).active = false;
+                        }
+                    }
+                }
+            }
+            if (!spectator)
+            {
+                if (gamestarted)
+                {
+                    if(me.state != 1)
+                    {
+                        if (go)
+                        {
+                            if (Keyboard.GetState().IsKeyDown(Keys.W))
+                            {
+                                me.y -= 4f;
+                            }
+                            if (Keyboard.GetState().IsKeyDown(Keys.S))
+                            {
+                                me.y += 4f;
+                            }
+                            if (Keyboard.GetState().IsKeyDown(Keys.A))
+                            {
+                                me.x -= 4f;
+                            }
+                            if (Keyboard.GetState().IsKeyDown(Keys.D))
+                            {
+                                me.x += 4f;
+                            }
+                        }
+                    }
+                }
+            }
+            if (spectator) return;
+            Matrix newmatrix2 = Matrix.Invert(GetWorldMatrix());
+            Vector2 mousenew2 = Vector2.Transform(new Vector2(Mouse.GetState().X, Mouse.GetState().Y), newmatrix2);
+            float newx = mousenew2.X - me.x;
+            float newy = mousenew2.Y - me.y;
+            me.rotation = (float)Math.Atan2(newy, newx);
+        }
+
+    }
+    protected override void Draw(GameTime gameTime)
+    {
+        GraphicsDevice.Clear(Microsoft.Xna.Framework.Color.Black);
+        if (scene == 2)
+        {
+            batch.Begin(transformMatrix: GetUIMatrix());
+            batch.Draw(logo, new Vector2(0, 0), null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(logo.Width / 2, logo.Height / 2), logosize, SpriteEffects.None, 0f);
+            batch.End();
+        }
+        if (scene == 1)
+        {
+            batch.Begin(SpriteSortMode.FrontToBack, transformMatrix: GetWorldMatrix());
+            foreach(var item in map.objects)
+            {
+                switch (item.type)
+                {
+                    case 0:
+                        batch.Draw(stone, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(stone.Width / 2, stone.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0f);
+                        break;
+                    case 1:
+                        batch.Draw(wall, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(wall.Width / 2, wall.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0.1f);
+                        break;
+                    case 2:
+                        batch.Draw(bed, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(bed.Width / 2, bed.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0.1f);
+                        break;
+                    case 3:
+                        batch.Draw(chair, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(chair.Width / 2, chair.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0.1f);
+                        break;
+                    case 4:
+                        batch.Draw(toilet, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(toilet.Width / 2, toilet.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0.1f);
+                        break;
+                }
+            }
+            if (me != null)
+            {
+                switch (me.state)
+                {
+                    case 3:
+                        batch.Draw(ball, new Vector2(me.x, me.y), null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(ball.Width / 2, ball.Height / 2), 0.5f, SpriteEffects.None, 0.2f);
+                        break;
+                    case 2:
+                        batch.Draw(ballmurderer, new Vector2(me.x, me.y), null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(ballmurderer.Width / 2, ballmurderer.Height / 2), 0.5f, SpriteEffects.None, 0.3f);
+                        break;
+                    case 1:
+                        batch.Draw(balltranslucent, new Vector2(me.x, me.y), null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(balltranslucent.Width / 2, balltranslucent.Height / 2), 0.5f, SpriteEffects.None, 1f);
+                        break;
+                    case 0:
+                        batch.Draw(balldied, new Vector2(me.x, me.y), null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(balldied.Width / 2, balldied.Height / 2), 0.5f, SpriteEffects.None, 0.1f);
+                        break;
+                }
+            }
+            lock (playerslock)
+            {
+                foreach (var item in players)
+                {
+                    switch (item.state)
+                    {
+                        case 3:
+                            batch.Draw(ball, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(ball.Width / 2, ball.Height / 2), 0.5f, SpriteEffects.None, 0.2f);
+                            break;
+                        case 2:
+                            batch.Draw(ballmurderer, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(ballmurderer.Width / 2, ballmurderer.Height / 2), 0.5f, SpriteEffects.None, 0.3f);
+                            break;
+                        case 1:
+                            batch.Draw(balltranslucent, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(balltranslucent.Width / 2, balltranslucent.Height / 2), 0.5f, SpriteEffects.None, 1f);
+                            break;
+                        case 0:
+                            batch.Draw(balldied, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(balldied.Width / 2, balldied.Height / 2), 0.5f, SpriteEffects.None, 0.1f);
+                            break;
+                    }
+                }
+            }
+                batch.End();
+            
+        }
+            batch.Begin(transformMatrix: GetUIMatrix());
+            foreach (var item in buttons)
+            {
+                if (!item.active) continue;
+                batch.Draw(squareui, new Vector2(item.x, item.y), null, item.color, 0f, new Vector2(squareui.Width / 2, squareui.Height / 2), new Vector2(item.scalex, item.scaley), SpriteEffects.None, 1f);
+            }
+            foreach (var item in squares)
+            {
+                batch.Draw(squareui, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(squareui.Width / 2, squareui.Height / 2), new Vector2(item.scalex, item.scaley), SpriteEffects.None, 1f);
+            }
+            foreach (var item in texts)
+            {
+                if (!item.active) continue;
+            if (item.fit)
+            {
+                Vector2 scaletext = font.MeasureString(item.text);
+                float targetscalex = item.scalex;
+                if (scaletext.X > 400)
+                {
+                    targetscalex = 1200f / scaletext.X;
+                }
+                batch.DrawString(font, item.text, new Vector2(item.x, item.y), item.color, 0f, new Vector2(scaletext.X / 2, scaletext.Y / 2), new Vector2(targetscalex, item.scaley), SpriteEffects.None, 0f);
+            }
+            else
+            {
+                batch.DrawString(font, item.text, new Vector2(item.x, item.y), item.color, 0f, new Vector2(font.MeasureString(item.text).X / 2, font.MeasureString(item.text).Y / 2), new Vector2(item.scalex, item.scaley), SpriteEffects.None, 0f);
+            }  
+            }
+
+            if (inputfield != null)
+            {
+                if (inputfield.active)
+                {
+
+                    Vector2 scaletext = font.MeasureString(input);
+                    float targetscalex = inputfield.scalex;
+                    if (scaletext.X > 250)
+                    {
+                        targetscalex = 750f / scaletext.X;
+                    }
+                    batch.DrawString(font, input, new Vector2(inputfield.x, inputfield.y), inputfield.color, 0f, new Vector2(scaletext.X / 2, scaletext.Y / 2), new Vector2(targetscalex, inputfield.scaley), SpriteEffects.None, 0f);
+                }
+            }
+            batch.End();
+        
+    }
+    Matrix GetUIMatrix()
+    {
+        return Matrix.CreateScale(new Vector3(GraphicsDevice.Viewport.Width / 1920f, GraphicsDevice.Viewport.Height / 1080f, 1f)) * Matrix.CreateTranslation(GraphicsDevice.Viewport.Width / 2, GraphicsDevice.Viewport.Height / 2, 0f);
+    }
+    Matrix GetWorldMatrix()
+    {
+        return Matrix.CreateTranslation(new Vector3(-cameraposx, -cameraposy, 0f)) * Matrix.CreateScale(new Vector3(GraphicsDevice.Viewport.Width / 1920f, GraphicsDevice.Viewport.Height / 1080f, 1f)) * Matrix.CreateTranslation(GraphicsDevice.Viewport.Width / 2, GraphicsDevice.Viewport.Height / 2, 0f);
+    }
+}
