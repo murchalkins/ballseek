@@ -58,13 +58,14 @@ class Protocol
             packet.Add(id);
             return BuildPacket(packet.ToArray());
         }
-        public static byte[] InstantiatePlayerPacket(byte id, float x, float y, float rotation)
+        public static byte[] InstantiatePlayerPacket(byte id, float x, float y, float rotation, byte state)
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(8));
             packet.AddRange(Converter.FloatToBytes(x));
             packet.AddRange(Converter.FloatToBytes(y));
             packet.AddRange(Converter.FloatToBytes(rotation));
+            packet.Add(state);
             packet.Add(id);
             return BuildPacket(packet.ToArray());
         }

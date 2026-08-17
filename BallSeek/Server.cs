@@ -53,8 +53,7 @@ class Server
                                 {
                                     if (!murderervision.Contains(thisplayer.id))
                                     {
-                                        murderer.client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(thisplayer.id, thisplayer.x, thisplayer.y, thisplayer.rotation));
-                                        murderer.client.GetStream().Write(Protocol.Server.ChangeStatePlayerPacket(thisplayer.id, 1));
+                                        murderer.client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(thisplayer.id, thisplayer.x, thisplayer.y, thisplayer.rotation, 1));
                                         murderervision.Add(thisplayer.id);
                                     }
                                 }
@@ -121,14 +120,17 @@ class Server
                     {
                         if (players[i].id == newid) continue;
                         if (players[i].disguised) continue;
-                        player.client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(players[i].id, players[i].x, players[i].y, players[i].rotation));
                         if (player.id == 0 && players[i].id != 0)
                         {
                             byte statka = GetPlayerState(players[i]);
-                            player.client.GetStream().Write(Protocol.Server.ChangeStatePlayerPacket(players[i].id, statka));
+                            player.client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(players[i].id, players[i].x, players[i].y, players[i].rotation, statka));
+                        }
+                        else
+                        {
+                            player.client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(players[i].id, players[i].x, players[i].y, players[i].rotation, 3));
                         }
                         if (player.id == 0) continue;
-                        players[i].client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(player.id, player.x, player.y, player.rotation));
+                        players[i].client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(player.id, player.x, player.y, player.rotation, 3));
                     }
                 }
             }
@@ -297,7 +299,7 @@ class Server
                 for(int j = 0; j < players.Count; j++)
                 {
                     if (players[i].id == players[j].id) continue;
-                    players[i].client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(players[j].id, players[j].x, players[j].y, players[j].rotation));
+                    players[i].client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(players[j].id, players[j].x, players[j].y, players[j].rotation, 3));
                 }
             }
         }
@@ -489,14 +491,14 @@ class Server
                         }
                         else
                         {
-                            GetPlayerMurderer().client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(player.id, player.x, player.y, player.rotation));
+                            GetPlayerMurderer().client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(player.id, player.x, player.y, player.rotation, 3));
                         }
                         lock (playerslock)
                         {
                             for (int i = 0; i < players.Count; i++)
                             {
                                 if (players[i].murderer || players[i].id == player.id) continue;
-                                players[i].client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(player.id, player.x, player.y, player.rotation));
+                                players[i].client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(player.id, player.x, player.y, player.rotation, 3));
                             }
                         }
                     }
@@ -532,18 +534,17 @@ class Server
                                     {
                                         if (!murderervision.Contains(victim.id))
                                         {
-                                            players[i].client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(victim.id, victim.x, victim.y, victim.rotation));
+                                            players[i].client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(victim.id, victim.x, victim.y, victim.rotation, 0));
                                         }
                                     }
                                     else
                                     {
                                         if (players[i].id != victim.id)
                                         {
-                                            players[i].client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(victim.id, victim.x, victim.y, victim.rotation));
+                                            players[i].client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(victim.id, victim.x, victim.y, victim.rotation, 0));
                                         }
                                     }
                                 }
-                                players[i].client.GetStream().Write(Protocol.Server.ChangeStatePlayerPacket(victim.id, 0));
                                 players[i].client.GetStream().Write(Protocol.Server.SoundPacket(0));
                                 if (players[i].id == victim.id)
                                 {
