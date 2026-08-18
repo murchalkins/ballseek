@@ -86,6 +86,11 @@ class GameClient : Game
         public float scalex;
         public float scaley;
     }
+    class Sound
+    {
+        public byte id;
+        public SoundEffectInstance instance;
+    }
     bool gamestarted;
     List<Player> players = [];
     readonly object playerslock = new object();
@@ -112,6 +117,7 @@ class GameClient : Game
     SoundEffect spectatorendgame;
     SoundEffect losegame;
     SoundEffect wingame;
+    SoundEffect countdownbeforehunt;
     float logosize;
     SpriteFont font;
     string input = "";
@@ -133,6 +139,8 @@ class GameClient : Game
     bool spectator;
     bool go;
     readonly Map map = new Map();
+    List<Sound> instancesounds = [];
+    readonly object instancesoundslock = new object();
     public GameClient()
     {
         devicemanager = new GraphicsDeviceManager(this);
@@ -159,6 +167,55 @@ class GameClient : Game
         devicemanager.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width / 2;
         devicemanager.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height / 2;
         devicemanager.ApplyChanges();
+    }
+    async void PlaySound(SoundEffectInstance instance, byte seconds, byte id)
+    {
+        Sound createdsound = new Sound{ id = id, instance = instance };
+        createdsound.instance.Play();
+        lock (instancesoundslock)
+        {
+            instancesounds.Add(createdsound);
+        }
+        await Task.Delay(seconds * 1000);
+        lock (instancesoundslock)
+        {
+            instancesounds.Remove(createdsound);
+        }
+    }
+    void StopSoundById(byte id)
+    {
+        lock (instancesoundslock)
+        {
+        back:
+            foreach (var item in instancesounds)
+            {
+                if(item.id == id)
+                {
+                    if (item.instance.State == SoundState.Playing)
+                    {
+                        item.instance.Stop();
+                    }
+                    instancesounds.Remove(item);
+                    goto back;
+                }
+            }
+        }
+    }
+    void StopAllSounds()
+    {
+        lock (instancesoundslock)
+        {
+        back:
+            foreach (var item in instancesounds)
+            {
+                if (item.instance.State == SoundState.Playing)
+                {
+                    item.instance.Stop();
+                }
+                instancesounds.Remove(item);
+                goto back;
+            }
+        }
     }
     void ChangeFullScreen()
     {
@@ -355,6 +412,8 @@ class GameClient : Game
                     }
                     break;
                 case 10:
+                    SoundEffectInstance countdownbeforehuntinstance = countdownbeforehunt.CreateInstance();
+                    PlaySound(countdownbeforehuntinstance, 36, 4);
                     gamestarted = true;
                     if(me.state == 3)
                     {
@@ -381,6 +440,7 @@ class GameClient : Game
                     me.id = idthis6;
                     break;
                 case 12:
+                    StopSoundById(4);
                     GetTextById(9).active = false;
                     if (me == null)
                     {
@@ -425,19 +485,19 @@ class GameClient : Game
                     {
                         case 0:
                             SoundEffectInstance instance = kill.CreateInstance();
-                            instance.Play();
+                            PlaySound(instance, 2, 0);
                             break;
                         case 1:
                             SoundEffectInstance instance2 = losegame.CreateInstance();
-                            instance2.Play();
+                            PlaySound(instance2, 4, 1);
                             break;
                         case 2:
                             SoundEffectInstance instance3 = wingame.CreateInstance();
-                            instance3.Play();
+                            PlaySound(instance3, 2, 2);
                             break;
                         case 3:
                             SoundEffectInstance instance4 = spectatorendgame.CreateInstance();
-                            instance4.Play();
+                            PlaySound(instance4, 5, 3);
                             break;
                     }
                     break;
@@ -544,6 +604,7 @@ class GameClient : Game
     {
         if (lefted) return;
         lefted = true;
+        StopAllSounds();
         if(server != null)
         {
             server.closing = true;
@@ -715,6 +776,7 @@ class GameClient : Game
         losegame = Content.Load<SoundEffect>("sounds/losegame");
         spectatorendgame = Content.Load<SoundEffect>("sounds/spectatorendgame");
         kill = Content.Load<SoundEffect>("sounds/kill");
+        countdownbeforehunt = Content.Load<SoundEffect>("sounds/countdownbeforehunt");
         ToScene(2);
         Task.Run(LogoRun);
     }
