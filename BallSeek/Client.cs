@@ -182,7 +182,7 @@ class GameClient : Game
             instancesounds.Remove(createdsound);
         }
     }
-    void StopSoundById(byte id)
+    void StopSoundsById(byte id)
     {
         lock (instancesoundslock)
         {
@@ -440,7 +440,7 @@ class GameClient : Game
                     me.id = idthis6;
                     break;
                 case 12:
-                    StopSoundById(4);
+                    StopSoundsById(4);
                     GetTextById(9).active = false;
                     if (me == null)
                     {
