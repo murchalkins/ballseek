@@ -19,7 +19,7 @@ class Server
     List<byte> murderervision = [];
     Random random = new Random();
     public bool gamestarted;
-    const int serverversion = 1;
+    const int serverversion = 2;
     public TcpListener servlistener;
     public bool closing;
     public GameClient clientlink;
@@ -276,33 +276,43 @@ class Server
                 }
             }
         }
-        if (GetPlayerMurderer() != null)
-        {
-            GetPlayerMurderer().murderer = false;
-        }
-        murderervision.Clear();
         lock (playerslock)
         {
+            for (int i = 0; i < players.Count; i++)
+            {
+                players[i].client.GetStream().Write(Protocol.Server.EndGamePacket());
+            }
+            for (int i = 0; i < players.Count; i++)
+            {
+                players[i].x = 0f;
+                players[i].y = 0f;
+            }
+            for (int i = 0; i < players.Count; i++)
+            {
+                if (players[i].id == 0)
+                {
+                    players[i].id = GenerateNewId(true);
+                }
+            }
+            for (int i = 0; i < players.Count; i++)
+            {
+                for (int j = 0; j < players.Count; j++)
+                {
+                    if (players[i].id == players[j].id) continue;
+                    players[i].client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(players[j].id, 0f, 0f, players[j].rotation, 3));
+                }
+            }
             for(int i = 0; i < players.Count; i++)
             {
                 players[i].died = false;
                 players[i].disguised = false;
-                players[i].client.GetStream().Write(Protocol.Server.EndGamePacket());
-                if (players[i].id == 0)
-                {
-                    players[i].id = GenerateNewId(true);
-                    players[i].client.GetStream().Write(Protocol.Server.GetMeIdPacket(players[i].id));
-                }
-            }
-            for(int i = 0; i < players.Count; i++)
-            {
-                for(int j = 0; j < players.Count; j++)
-                {
-                    if (players[i].id == players[j].id) continue;
-                    players[i].client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(players[j].id, players[j].x, players[j].y, players[j].rotation, 3));
-                }
             }
         }
+        if(GetPlayerMurderer() != null)
+        {
+            GetPlayerMurderer().murderer = false;
+        }
+        murderervision.Clear();
         gamestarted = false;
     }
     byte GenerateNewId(bool force)
@@ -393,7 +403,7 @@ class Server
                 LeavePlayer(player);
                 return;
             }
-                if(packetlength > 12)
+                if(packetlength > 13)
             {
                 LeavePlayer(player);
                 return;
@@ -432,6 +442,7 @@ class Server
                     if (player.died || player.disguised || player.id == 0) break;
                     float x = StreamReader.ReadFloat(stream);
                     float y = StreamReader.ReadFloat(stream);
+                    bool teleport = (byte)stream.ReadByte() == 1 ? true : false;
                     player.x = x;
                     player.y = y;
                     lock (playerslock)
@@ -440,7 +451,7 @@ class Server
                         {
                             if (players[i].id != player.id)
                             {
-                                players[i].client.GetStream().Write(Protocol.Server.TransformPositionPlayerPacket(player.id, player.x, player.y));
+                                players[i].client.GetStream().Write(Protocol.Server.TransformPositionPlayerPacket(player.id, player.x, player.y, teleport));
                             }
                         }
                     }
@@ -536,6 +547,10 @@ class Server
                                         {
                                             players[i].client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(victim.id, victim.x, victim.y, victim.rotation, 0));
                                         }
+                                        else
+                                        {
+                                            players[i].client.GetStream().Write(Protocol.Server.ChangeStatePlayerPacket(victim.id, 0));
+                                        }
                                     }
                                     else
                                     {
@@ -543,13 +558,21 @@ class Server
                                         {
                                             players[i].client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(victim.id, victim.x, victim.y, victim.rotation, 0));
                                         }
+                                        else
+                                        {
+                                            players[i].client.GetStream().Write(Protocol.Server.ChangeStatePlayerPacket(victim.id, 0));
+                                        }
                                     }
+                                }
+                                else
+                                {
+                                    players[i].client.GetStream().Write(Protocol.Server.ChangeStatePlayerPacket(victim.id, 0));
                                 }
                                 players[i].client.GetStream().Write(Protocol.Server.SoundPacket(0));
                                 if (players[i].id == victim.id)
                                 {
                                     players[i].client.GetStream().Write(Protocol.Server.TransformRotationPlayerPacket(players[i].id, players[i].rotation));
-                                    players[i].client.GetStream().Write(Protocol.Server.TransformPositionPlayerPacket(players[i].id, players[i].x, players[i].y));
+                                    players[i].client.GetStream().Write(Protocol.Server.TransformPositionPlayerPacket(players[i].id, players[i].x, players[i].y, true));
                                 }
                             }
                         }

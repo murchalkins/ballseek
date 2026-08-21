@@ -5,6 +5,7 @@ TransformPositionPlayerPacket(Идентификатор: 1)
 int - Идентификатор пакета
 float - Позиция X
 float - Позиция Y
+bool - Телепорт
 }
 TransformRotationPlayerPacket(Идентификатор: 2)
 {
@@ -30,6 +31,7 @@ int - Идентификатор пакета
 float - Позиция X
 float - Позиция Y
 byte - Идентификатор игрока
+bool - Телепорт
 }
 TransformRotationPlayerPacket(Идентификатор: 6)
 {

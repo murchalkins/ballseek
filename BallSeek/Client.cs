@@ -53,15 +53,13 @@ class GameClient : Game
         public byte id;
         public float x;
         public float y;
-        public float scalex;
-        public float scaley;
         public float width;
         public float height;
         public RectangleF angle
         {
             get
             {
-                return new RectangleF(x - (width / 2f), y - (height / 2f), width, height);
+                return new RectangleF(x - ((1621 * width) / 2f), y - ((278 * height) / 2f), (1621 * width), (278 * height));
             }
         }
         public bool active = true;
@@ -73,8 +71,8 @@ class GameClient : Game
         public string text;
         public float x;
         public float y;
-        public float scalex;
-        public float scaley;
+        public float width;
+        public float height;
         public bool active = true;
         public Microsoft.Xna.Framework.Color color = Microsoft.Xna.Framework.Color.Black;
         public bool fit;
@@ -83,8 +81,8 @@ class GameClient : Game
     {
         public float x;
         public float y;
-        public float scalex;
-        public float scaley;
+        public float width;
+        public float height;
     }
     class Sound
     {
@@ -132,7 +130,7 @@ class GameClient : Game
     bool fullscreen;
     bool lefted;
     Player target;
-    const int clientversion = 1;
+    const int clientversion = 2;
     int asyncid;
     int asyncid2;
     int asyncid3;
@@ -145,7 +143,7 @@ class GameClient : Game
     {
         devicemanager = new GraphicsDeviceManager(this);
         IsMouseVisible = true;
-        Window.Title = "BallSeek 1.0";
+        Window.Title = "BallSeek 1.0.1";
         Window.TextInput += (e, s) =>
         {
             if (scene != 0) return;
@@ -253,7 +251,7 @@ class GameClient : Game
                         {
                             if (go)
                             {
-                                clientme.GetStream().Write(Protocol.Client.TransformPositionPlayerPacket(me.x, me.y));
+                                clientme.GetStream().Write(Protocol.Client.TransformPositionPlayerPacket(me.x, me.y, false));
                             }
                         }
                     }
@@ -325,18 +323,25 @@ class GameClient : Game
                     float x = StreamReader.ReadFloat(stream);
                     float y = StreamReader.ReadFloat(stream);
                     byte idthis = (byte)stream.ReadByte();
+                    bool teleport = (byte)stream.ReadByte() == 1 ? true : false;
                     if (me != null)
                     {
-                        if (idthis == me.id)
-                        {
-                            me.x = x;
-                            me.y = y;
-                            break;
-                        }
+                      if (idthis == me.id)
+                      {
+                          me.x = x;
+                          me.y = y;
+                          break;
+                      }
                     }
+                    
                     Player player = GetPlayerById(idthis);
                     if(player != null)
                     {
+                        if (teleport)
+                        {
+                            player.x = x;
+                            player.y = y;
+                        }
                         player.newx = x;
                         player.newy = y;
                     }
@@ -440,21 +445,20 @@ class GameClient : Game
                     me.id = idthis6;
                     break;
                 case 12:
+                    go = false;
                     StopSoundsById(4);
                     GetTextById(9).active = false;
                     if (me == null)
                     {
                         me = new Player();
                     }
+                    me.state = 3;
                     me.x = 0f;
                     me.y = 0f;
-                    me.state = 3;
-                    clientme.GetStream().Write(Protocol.Client.TransformPositionPlayerPacket(me.x, me.y));
                     gamestarted = false;
                     target = null;
                     spectator = false;
                     asyncid++;
-                    go = false;
                     GetTextById(5).active = false;
                     GetButtonById(4).active = false;
                     GetTextById(6).active = false;
@@ -645,36 +649,36 @@ class GameClient : Game
         switch (scenenumber)
         {
             case 0:
-                texts.Add(new Text { text = "IP-адрес сервера", y = -150f, scalex = 3f, scaley = 3f, id = 3, color = Microsoft.Xna.Framework.Color.White });
-                texts.Add(new Text { y = -250f, scalex = 3f, scaley = 3f, id = 4, color = Microsoft.Xna.Framework.Color.Red });
-                buttons.Add(new Button { id = 1, y = 400, width = 1621 * 0.3f, height = 278 * 0.5f, scalex = 0.3f, scaley = 0.5f });
-                    texts.Add(new Text { text = "Создать игру", y = 400f, scalex = 3f, scaley = 3f, id = 1 });
+                texts.Add(new Text { text = "IP-адрес сервера", y = -150f, width = 3f, height = 3f, id = 3, color = Microsoft.Xna.Framework.Color.White });
+                texts.Add(new Text { y = -250f, width = 3f, height = 3f, id = 4, color = Microsoft.Xna.Framework.Color.Red });
+                buttons.Add(new Button { id = 1, y = 400, width = 0.3f, height = 0.5f });
+                    texts.Add(new Text { text = "Создать игру", y = 400f, width = 3f, height = 3f, id = 1 });
 
-                    buttons.Add(new Button { id = 2, y = 200, width = 1621 * 0.3f, height = 278 * 0.5f, scalex = 0.3f, scaley = 0.5f });
-                    texts.Add(new Text { text = "Зайти в игру", y = 200f, scalex = 3f, scaley = 3f, id = 2 });
+                    buttons.Add(new Button { id = 2, y = 200, width = 0.3f, height = 0.5f });
+                    texts.Add(new Text { text = "Зайти в игру", y = 200f, width = 3f, height = 3f, id = 2 });
 
-                    squares.Add(new Square { scalex = 0.6f, scaley = 0.5f });
+                    squares.Add(new Square { width = 0.6f, height = 0.5f });
                 
-                inputfield = new Text { scalex = 3f, scaley = 3f, id = 5 };
+                inputfield = new Text { width = 3f, height = 3f, id = 5 };
                 GetTextById(4).active = false;
                 GetTextById(4).fit = true;
                 break;
             case 1:
-                    buttons.Add(new Button { id = 3, x = -750, y = -450, width = 1621 * 0.3f, height = 278 * 0.5f, scalex = 0.2f, scaley = 0.4f });
-                    texts.Add(new Text { text = "Выйти", x = -750, y = -450f, scalex = 3f, scaley = 3f, id = 4 });
+                    buttons.Add(new Button { id = 3, x = -750, y = -450, width = 0.2f, height = 0.4f });
+                    texts.Add(new Text { text = "Выйти", x = -750, y = -450f, width = 3f, height = 3f, id = 4 });
 
-                    buttons.Add(new Button { id = 4, x = 750, y = 450, width = 1621 * 0.3f, height = 278 * 0.5f, scalex = 0.2f, scaley = 0.4f });
+                    buttons.Add(new Button { id = 4, x = 750, y = 450, width = 0.2f, height = 0.4f });
 
-                    texts.Add(new Text { text = "Скрыться", x = 750, y = 450f, scalex = 3f, scaley = 3f, id = 5 });
+                    texts.Add(new Text { text = "Скрыться", x = 750, y = 450f, width = 3f, height = 3f, id = 5 });
 
-                buttons.Add(new Button { id = 5, x = 750, y = 450, width = 1621 * 0.3f, height = 278 * 0.5f, scalex = 0.2f, scaley = 0.4f });
+                buttons.Add(new Button { id = 5, x = 750, y = 450, width = 0.2f, height = 0.4f });
 
-                texts.Add(new Text { text = "Убить", x = 750, y = 450f, scalex = 3f, scaley = 3f, id = 6 });
-                buttons.Add(new Button { id = 6, y = 200f, width = 1621 * 0.3f, height = 278 * 0.5f, scalex = 0.2f, scaley = 0.4f });
+                texts.Add(new Text { text = "Убить", x = 750, y = 450f, width = 3f, height = 3f, id = 6 });
+                buttons.Add(new Button { id = 6, y = 200f, width = 0.3f, height = 0.4f });
 
-                texts.Add(new Text { text = "Запустить игру", x = 0, y = 200f, scalex = 3f, scaley = 3f, id = 7 });
-                texts.Add(new Text { y = -200f, scalex = 3f, scaley = 3f, id = 8 });
-                texts.Add(new Text { x = 600f, y = -450f, scalex = 3f, scaley = 3f, id = 9 });
+                texts.Add(new Text { text = "Запустить игру", x = 0, y = 200f, width = 3f, height = 3f, id = 7 });
+                texts.Add(new Text { y = -200f, width = 3f, height = 3f, id = 8 });
+                texts.Add(new Text { x = 600f, y = -450f, width = 3f, height = 3f, id = 9 });
 
                 GetTextById(5).active = false;
                 GetButtonById(4).active = false;
@@ -695,7 +699,7 @@ class GameClient : Game
         if (boolmake)
         {
             GetTextById(5).text = "Появиться";
-            clientme.GetStream().Write(Protocol.Client.TransformPositionPlayerPacket(me.x, me.y));
+            clientme.GetStream().Write(Protocol.Client.TransformPositionPlayerPacket(me.x, me.y, true));
         }
         else
         {
@@ -707,6 +711,7 @@ class GameClient : Game
     {
         if(player != null)
         {
+            clientme.GetStream().Write(Protocol.Client.TransformPositionPlayerPacket(player.x, player.y, true));
             me.x = player.x;
             me.y = player.y;
             clientme.GetStream().Write(Protocol.Client.KillPlayerPacket(player.id));
@@ -873,31 +878,33 @@ class GameClient : Game
         {
             if(me != null)
             {
-                foreach(var item in map.objects)
-                {
-                    if (item.collide)
+                if(me.state == 3 || me.state == 2) {
+                    foreach (var item in map.objects)
                     {
-                        if (item.angle.IntersectsWith(me.angle))
+                        if (item.collide)
                         {
-                            RectangleF leftrect = new RectangleF(item.angle.Left, item.angle.Top, 1, item.angle.Height);
-                            RectangleF rightrect = new RectangleF(item.angle.Right, item.angle.Top, 1, item.angle.Height);
-                            RectangleF bottomrect = new RectangleF(item.angle.Left, item.angle.Bottom, item.angle.Width, 1);
-                            RectangleF toprect = new RectangleF(item.angle.Left, item.angle.Top, item.angle.Width, 1);
-                            if (leftrect.IntersectsWith(me.angle))
+                            if (item.angle.IntersectsWith(me.angle))
                             {
-                                me.x -= 6f;
-                            }
-                            if (rightrect.IntersectsWith(me.angle))
-                            {
-                                me.x += 6f;
-                            }
-                            if (toprect.IntersectsWith(me.angle))
-                            {
-                                me.y -= 6f;
-                            }
-                            if (bottomrect.IntersectsWith(me.angle))
-                            {
-                                me.y += 6f;
+                                RectangleF leftrect = new RectangleF(item.angle.Left, item.angle.Top, 1, item.angle.Height);
+                                RectangleF rightrect = new RectangleF(item.angle.Right, item.angle.Top, 1, item.angle.Height);
+                                RectangleF bottomrect = new RectangleF(item.angle.Left, item.angle.Bottom, item.angle.Width, 1);
+                                RectangleF toprect = new RectangleF(item.angle.Left, item.angle.Top, item.angle.Width, 1);
+                                if (leftrect.IntersectsWith(me.angle))
+                                {
+                                    me.x -= 6f;
+                                }
+                                if (rightrect.IntersectsWith(me.angle))
+                                {
+                                    me.x += 6f;
+                                }
+                                if (toprect.IntersectsWith(me.angle))
+                                {
+                                    me.y -= 6f;
+                                }
+                                if (bottomrect.IntersectsWith(me.angle))
+                                {
+                                    me.y += 6f;
+                                }
                             }
                         }
                     }
@@ -1094,11 +1101,11 @@ class GameClient : Game
             foreach (var item in buttons)
             {
                 if (!item.active) continue;
-                batch.Draw(squareui, new Vector2(item.x, item.y), null, item.color, 0f, new Vector2(squareui.Width / 2, squareui.Height / 2), new Vector2(item.scalex, item.scaley), SpriteEffects.None, 1f);
+                batch.Draw(squareui, new Vector2(item.x, item.y), null, item.color, 0f, new Vector2(squareui.Width / 2, squareui.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 1f);
             }
             foreach (var item in squares)
             {
-                batch.Draw(squareui, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(squareui.Width / 2, squareui.Height / 2), new Vector2(item.scalex, item.scaley), SpriteEffects.None, 1f);
+                batch.Draw(squareui, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(squareui.Width / 2, squareui.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 1f);
             }
             foreach (var item in texts)
             {
@@ -1106,16 +1113,16 @@ class GameClient : Game
             if (item.fit)
             {
                 Vector2 scaletext = font.MeasureString(item.text);
-                float targetscalex = item.scalex;
+                float targetscalex = item.width;
                 if (scaletext.X > 400)
                 {
                     targetscalex = 1200f / scaletext.X;
                 }
-                batch.DrawString(font, item.text, new Vector2(item.x, item.y), item.color, 0f, new Vector2(scaletext.X / 2, scaletext.Y / 2), new Vector2(targetscalex, item.scaley), SpriteEffects.None, 0f);
+                batch.DrawString(font, item.text, new Vector2(item.x, item.y), item.color, 0f, new Vector2(scaletext.X / 2, scaletext.Y / 2), new Vector2(targetscalex, item.height), SpriteEffects.None, 0f);
             }
             else
             {
-                batch.DrawString(font, item.text, new Vector2(item.x, item.y), item.color, 0f, new Vector2(font.MeasureString(item.text).X / 2, font.MeasureString(item.text).Y / 2), new Vector2(item.scalex, item.scaley), SpriteEffects.None, 0f);
+                batch.DrawString(font, item.text, new Vector2(item.x, item.y), item.color, 0f, new Vector2(font.MeasureString(item.text).X / 2, font.MeasureString(item.text).Y / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0f);
             }  
             }
 
@@ -1125,12 +1132,12 @@ class GameClient : Game
                 {
 
                     Vector2 scaletext = font.MeasureString(input);
-                    float targetscalex = inputfield.scalex;
+                    float targetscalex = inputfield.width;
                     if (scaletext.X > 250)
                     {
                         targetscalex = 750f / scaletext.X;
                     }
-                    batch.DrawString(font, input, new Vector2(inputfield.x, inputfield.y), inputfield.color, 0f, new Vector2(scaletext.X / 2, scaletext.Y / 2), new Vector2(targetscalex, inputfield.scaley), SpriteEffects.None, 0f);
+                    batch.DrawString(font, input, new Vector2(inputfield.x, inputfield.y), inputfield.color, 0f, new Vector2(scaletext.X / 2, scaletext.Y / 2), new Vector2(targetscalex, inputfield.height), SpriteEffects.None, 0f);
                 }
             }
             batch.End();
