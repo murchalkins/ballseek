@@ -641,7 +641,7 @@ class GameClient : Game
     }
     void ToScene(byte scenenumber)
     {
-
+        asyncid3++;
         buttons.Clear();
         squares.Clear();
         texts.Clear();
