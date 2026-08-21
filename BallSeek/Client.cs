@@ -1109,14 +1109,14 @@ class GameClient : Game
             }
             foreach (var item in texts)
             {
-                if (!item.active) continue;
+            if (!item.active) continue;
             if (item.fit)
             {
                 Vector2 scaletext = font.MeasureString(item.text);
                 float targetscalex = item.width;
-                if (scaletext.X > 400)
+                if (scaletext.X > 600)
                 {
-                    targetscalex = 1200f / scaletext.X;
+                    targetscalex = 1800f / scaletext.X;
                 }
                 batch.DrawString(font, item.text, new Vector2(item.x, item.y), item.color, 0f, new Vector2(scaletext.X / 2, scaletext.Y / 2), new Vector2(targetscalex, item.height), SpriteEffects.None, 0f);
             }
@@ -1133,9 +1133,9 @@ class GameClient : Game
 
                     Vector2 scaletext = font.MeasureString(input);
                     float targetscalex = inputfield.width;
-                    if (scaletext.X > 250)
+                    if (scaletext.X > 300)
                     {
-                        targetscalex = 750f / scaletext.X;
+                        targetscalex = 900f / scaletext.X;
                     }
                     batch.DrawString(font, input, new Vector2(inputfield.x, inputfield.y), inputfield.color, 0f, new Vector2(scaletext.X / 2, scaletext.Y / 2), new Vector2(targetscalex, inputfield.height), SpriteEffects.None, 0f);
                 }
