@@ -14,7 +14,7 @@ class Server
         public float y;
         public float rotation;
     }
-    readonly object playerslock = new object();
+    public readonly object playerslock = new object();
     public List<Player> players = [];
     List<byte> murderervision = [];
     Random random = new Random();
