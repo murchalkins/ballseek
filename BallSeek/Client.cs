@@ -156,6 +156,13 @@ class GameClient : Game
                     return;
                 }
             }
+            if(s.Key == Keys.Enter)
+            {
+                if (input.Trim() == "") return;
+                JoinGame(input);
+                input = "";
+                return;
+            }
             string allowedchars = "qwertyuiopasdfghjklzxcvbnm1234567890.:-";
             if (allowedchars.Contains(s.Character))
             {
