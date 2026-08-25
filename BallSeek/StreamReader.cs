@@ -32,6 +32,10 @@ class StreamReader
     public static string ReadString(MemoryStream stream)
     {
         int length = ReadInt(stream);
+        if(length > 29)
+        {
+            return "";
+        }
         byte[] bytes = new byte[length];
         for(int i = 0; i < length; i++)
         {

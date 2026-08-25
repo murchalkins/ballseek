@@ -291,6 +291,11 @@ class GameClient : Game
                     LeaveGame();
                     return;
                 }
+                if(packetlength > 38)
+                {
+                    LeaveGame();
+                    return;
+                }
             }
             catch
             {
@@ -490,6 +495,11 @@ class GameClient : Game
                 case 14:
                     byte colorid = (byte)stream.ReadByte();
                     string title = StreamReader.ReadString(stream);
+                    if(title == "")
+                    {
+                        LeaveGame();
+                        break;
+                    }
                     Task.Run(() => PushTitle(title, colorid));
                     break;
                 case 15:
