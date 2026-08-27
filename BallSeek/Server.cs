@@ -19,6 +19,7 @@ class Server
     List<byte> murderervision = [];
     Random random = new Random();
     public bool gamestarted;
+    bool ending;
     const int serverversion = 2;
     public TcpListener servlistener;
     public bool closing;
@@ -221,6 +222,7 @@ class Server
     }
     void EndGame(bool murdererwin)
     {
+        ending = true;
         asyncid++;
         if (murdererwin)
         {
@@ -314,6 +316,7 @@ class Server
         }
         murderervision.Clear();
         gamestarted = false;
+        ending = false;
     }
     byte GenerateNewId(bool force)
     {
@@ -440,6 +443,7 @@ class Server
             {
                 case 1:
                     if (player.died || player.disguised || player.id == 0) break;
+                    if (!gamestarted || ending) break;
                     float x = StreamReader.ReadFloat(stream);
                     float y = StreamReader.ReadFloat(stream);
                     bool teleport = (byte)stream.ReadByte() == 1 ? true : false;
@@ -527,6 +531,7 @@ class Server
                     player.disguised = disguise2;
                     break;
                 case 4:
+                    if (!gamestarted) break;
                     if (!player.murderer) break;
                     byte idplayer = (byte)stream.ReadByte();
                     Player victim = GetPlayerById(idplayer);
