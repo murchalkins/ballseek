@@ -433,6 +433,7 @@ class GameClient : Game
                     }
                     break;
                 case 10:
+                    GetTextById(10).active = true;
                     SoundEffectInstance countdownbeforehuntinstance = countdownbeforehunt.CreateInstance();
                     PlaySound(countdownbeforehuntinstance, 36, 4);
                     gamestarted = true;
@@ -440,11 +441,15 @@ class GameClient : Game
                     {
                         GetTextById(5).active = true;
                         GetButtonById(4).active = true;
+                        GetTextById(10).text = "Роль: Мирный";
+                        GetTextById(10).color = Microsoft.Xna.Framework.Color.Lime;
                         go = true;
                         PushTitle("Игра началась, прячься!", 1);
                     }
                     if (me.state == 2)
                     {
+                        GetTextById(10).text = "Роль: Убийца";
+                        GetTextById(10).color = Microsoft.Xna.Framework.Color.Red;
                         Task.Run(AllowingMove);
                         PushTitle("Ты выйдешь на охоту через 30 секунд", 1);
                     }
@@ -461,6 +466,7 @@ class GameClient : Game
                     me.id = idthis6;
                     break;
                 case 12:
+                    GetTextById(10).active = false;
                     go = false;
                     StopSoundsById(4);
                     GetTextById(9).active = false;
@@ -717,6 +723,7 @@ class GameClient : Game
                     texts.Add(new Text { text = "Запустить игру", x = 0, y = 200f, width = 3f, height = 3f, id = 7 });
                     texts.Add(new Text { y = -200f, width = 3f, height = 3f, id = 8 });
                     texts.Add(new Text { x = 600f, y = -450f, width = 3f, height = 3f, id = 9 });
+                    texts.Add(new Text { x = 600f, y = -400f, width = 3f, height = 3f, id = 10 });
                 }
                 GetTextById(5).active = false;
                 GetButtonById(4).active = false;
@@ -726,6 +733,7 @@ class GameClient : Game
                 GetButtonById(6).active = false;
                 GetTextById(8).active = false;
                 GetTextById(9).active = false;
+                GetTextById(10).active = false;
                 break;
         }
         scene = scenenumber;
