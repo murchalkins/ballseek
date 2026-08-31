@@ -11,7 +11,9 @@
 	  <StackTraceSupport>false</StackTraceSupport>
 	  <TrimMode>full</TrimMode>
 	  <OptimizationPreference>Size</OptimizationPreference>
-	  <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+	  <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+	  <DebugSymbols>false</DebugSymbols>
+	  <DebugType>none</DebugType>
 	  <ApplicationIcon>ball.ico</ApplicationIcon>
   </PropertyGroup>
 
