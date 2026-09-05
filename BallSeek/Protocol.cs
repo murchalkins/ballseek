@@ -2,7 +2,7 @@ class Protocol
 {
     public class Client 
     {
-        public static byte[] TransformPositionPlayerPacket(float x, float y, bool teleport)
+        public static byte[] SetTransformPositionPlayerPacket(float x, float y, bool teleport)
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(1));
@@ -11,14 +11,14 @@ class Protocol
             packet.Add(teleport ? (byte)1 : (byte)0);
             return BuildPacket(packet.ToArray());
         }
-        public static byte[] TransformRotationPlayerPacket(float rotation)
+        public static byte[] SetTransformRotationPlayerPacket(float rotation)
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(2));
             packet.AddRange(Converter.FloatToBytes(rotation));
             return BuildPacket(packet.ToArray());
         }
-        public static byte[] SwitchDisguisePacket(bool switcher)
+        public static byte[] SwitchDisguisePlayerPacket(bool switcher)
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(3));
@@ -35,7 +35,7 @@ class Protocol
     }
     public class Server
     {
-        public static byte[] TransformPositionPlayerPacket(byte id, float x, float y, bool teleport)
+        public static byte[] SetTransformPositionPlayerPacket(byte id, float x, float y, bool teleport)
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(5));
@@ -45,7 +45,7 @@ class Protocol
             packet.Add(teleport ? (byte)1 : (byte)0);
             return BuildPacket(packet.ToArray());
         }
-        public static byte[] TransformRotationPlayerPacket(byte id, float rotation)
+        public static byte[] SetTransformRotationPlayerPacket(byte id, float rotation)
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(6));
@@ -71,7 +71,7 @@ class Protocol
             packet.Add(id);
             return BuildPacket(packet.ToArray());
         }
-        public static byte[] ChangeStatePlayerPacket(byte id, byte state)
+        public static byte[] SetStatePlayerPacket(byte id, byte state)
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(9));
@@ -85,7 +85,7 @@ class Protocol
             packet.AddRange(Converter.IntToBytes(10));
             return BuildPacket(packet.ToArray());
         }
-        public static byte[] GetMeIdPacket(byte id)
+        public static byte[] SetPlayerIdPacket(byte id)
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(11));
@@ -98,14 +98,14 @@ class Protocol
             packet.AddRange(Converter.IntToBytes(12));
             return BuildPacket(packet.ToArray());
         }
-        public static byte[] VersionProtocolPacket(int version)
+        public static byte[] SendVersionProtocolPacket(int version)
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(13));
             packet.AddRange(Converter.IntToBytes(version));
             return BuildPacket(packet.ToArray());
         }
-        public static byte[] TitlePacket(string title, byte colorid)
+        public static byte[] SendTitlePacket(string title, byte colorid)
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(14));
@@ -113,14 +113,14 @@ class Protocol
             packet.AddRange(BuildStringForPacket(title));
             return BuildPacket(packet.ToArray());
         }
-        public static byte[] TimePacket(int time)
+        public static byte[] SetTimePacket(int time)
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(15));
             packet.AddRange(Converter.IntToBytes(time));
             return BuildPacket(packet.ToArray());
         }
-        public static byte[] SoundPacket(byte id)
+        public static byte[] SendSoundPacket(byte id)
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(16));

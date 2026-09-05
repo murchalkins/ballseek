@@ -129,7 +129,7 @@ class GameClient : Game
     bool fullscreen;
     bool lefted;
     Player target;
-    const int clientversion = 2;
+    const int clientversion = 3;
     int asyncid;
     int asyncid2;
     int asyncid3;
@@ -144,7 +144,7 @@ class GameClient : Game
     {
         devicemanager = new GraphicsDeviceManager(this);
         IsMouseVisible = true;
-        Window.Title = "BallSeek 1.0.1";
+        Window.Title = "BallSeek 1.0.2";
         Window.TextInput += (e, s) =>
         {
             if (scene != 0) return;
@@ -259,13 +259,13 @@ class GameClient : Game
                         {
                             if (go)
                             {
-                                clientme.GetStream().Write(Protocol.Client.TransformPositionPlayerPacket(me.x, me.y, false));
+                                clientme.GetStream().Write(Protocol.Client.SetTransformPositionPlayerPacket(me.x, me.y, false));
                             }
                         }
                     }
                     if (me.state == 2 || me.state == 3 || me.state == 1)
                     {
-                        clientme.GetStream().Write(Protocol.Client.TransformRotationPlayerPacket(me.rotation));
+                        clientme.GetStream().Write(Protocol.Client.SetTransformRotationPlayerPacket(me.rotation));
                     }
                 }
             }
@@ -367,6 +367,7 @@ class GameClient : Game
                         if (idthis2 == me.id)
                         {
                             me.rotation = rotation;
+                            break;
                         }
                     }
                     Player player2 = GetPlayerById(idthis2);
@@ -493,7 +494,7 @@ class GameClient : Game
                     break;
                 case 13:
                     int serverversion = StreamReader.ReadInt(stream);
-                    if(clientversion < serverversion)
+                    if(clientversion < serverversion || clientversion > serverversion)
                     {
                         LeaveGame();
                     }
@@ -745,19 +746,19 @@ class GameClient : Game
         if (boolmake)
         {
             GetTextById(5).text = "Появиться";
-            clientme.GetStream().Write(Protocol.Client.TransformPositionPlayerPacket(me.x, me.y, true));
+            clientme.GetStream().Write(Protocol.Client.SetTransformPositionPlayerPacket(me.x, me.y, false));
         }
         else
         {
             GetTextById(5).text = "Скрыться";
         }
-            clientme.GetStream().Write(Protocol.Client.SwitchDisguisePacket(boolmake));
+            clientme.GetStream().Write(Protocol.Client.SwitchDisguisePlayerPacket(boolmake));
     }
     void Kill(Player player)
     {
         if(player != null)
         {
-            clientme.GetStream().Write(Protocol.Client.TransformPositionPlayerPacket(player.x, player.y, true));
+            clientme.GetStream().Write(Protocol.Client.SetTransformPositionPlayerPacket(player.x, player.y, true));
             me.x = player.x;
             me.y = player.y;
             clientme.GetStream().Write(Protocol.Client.KillPlayerPacket(player.id));
@@ -765,28 +766,10 @@ class GameClient : Game
     }
     Player GetTarget()
     {
-        Player hidedplayer;
         lock (playerslock)
         {
-            hidedplayer = players.FirstOrDefault(item => item.state == 1);
+            return players.FirstOrDefault(item => item.state == 1 || (item.state == 3 && GetDistance(item.x, item.y, me.x, me.y) <= 200));
         }
-        if(hidedplayer != null)
-        {
-            return hidedplayer;
-        }
-        else
-        {
-            Player playersnearest;
-            lock (playerslock)
-            {
-                playersnearest = players.Where(item => item.state == 3).FirstOrDefault(item => GetDistance(me.x, me.y, item.x, item.y) <= 200);
-            }
-            if (playersnearest != null)
-            {
-                return playersnearest;
-            }
-        }
-        return null;
     }
     Player GetPlayerById(byte id)
     {

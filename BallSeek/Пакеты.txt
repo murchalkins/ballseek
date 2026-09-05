@@ -1,18 +1,18 @@
 Пакеты, которые отправляет клиент
 {
-TransformPositionPlayerPacket(Идентификатор: 1) 13 байтов
+SetTransformPositionPlayerPacket(Идентификатор: 1) 13 байтов
 {
 int - Идентификатор пакета
 float - Позиция X
 float - Позиция Y
 bool - Телепорт
 }
-TransformRotationPlayerPacket(Идентификатор: 2) 8 байтов
+SetTransformRotationPlayerPacket(Идентификатор: 2) 8 байтов
 {
 int - Идентификатор пакета
 float - Вращение
 }
-SwitchDisguisePacket(Идентификатор: 3) 5 байтов
+SwitchDisguisePlayerPacket(Идентификатор: 3) 5 байтов
 {
 int - Идентификатор пакета
 bool - Маскировка
@@ -25,7 +25,7 @@ byte - Идентификатор игрока
 }
 Пакеты, которые отправляет сервер
 {
-TransformPositionPlayerPacket(Идентификатор: 5) 14 байтов
+SetTransformPositionPlayerPacket(Идентификатор: 5) 14 байтов
 {
 int - Идентификатор пакета
 float - Позиция X
@@ -33,7 +33,7 @@ float - Позиция Y
 byte - Идентификатор игрока
 bool - Телепорт
 }
-TransformRotationPlayerPacket(Идентификатор: 6) 9 байтов
+SetTransformRotationPlayerPacket(Идентификатор: 6) 9 байтов
 {
 int - Идентификатор пакета
 float - Вращение
@@ -53,7 +53,7 @@ float - Вращение
 byte - Идентификатор состояния
 byte - Идентификатор игрока
 }
-ChangeStatePlayerPacket(Идентификатор: 9) 6 байтов
+SetStatePlayerPacket(Идентификатор: 9) 6 байтов
 {
 int - Идентификатор пакета
 byte - Идентификатор состояния
@@ -63,7 +63,7 @@ StartGamePacket(Идентификатор: 10) 4 байта
 {
 int - Идентификатор пакета
 }
-GetMeIdPacket(Идентификатор: 11) 5 байтов
+SetPlayerIdPacket(Идентификатор: 11) 5 байтов
 {
 int - Идентификатор пакета
 byte - Идентификатор игрока
@@ -72,23 +72,23 @@ EndGamePacket(Идентификатор: 12) 4 байта
 {
 int - Идентификатор пакета
 }
-VersionProtocolPacket(Идентификатор: 13) 8 байтов
+SendVersionProtocolPacket(Идентификатор: 13) 8 байтов
 {
 int - Идентификатор пакета
 int - Версия протокола сервера
 }
-TitlePacket(Идентификатор: 14) 9-38 байтов
+SendTitlePacket(Идентификатор: 14) 9-38 байтов
 {
 int - Идентификатор пакета
 byte - Идентификатор цвета
 string - Текст
 }
-TimePacket(Идентификатор: 15) 8 байтов
+SetTimePacket(Идентификатор: 15) 8 байтов
 {
 int - Идентификатор пакета
 int - Секунды
 }
-SoundPacket(Идентификатор: 16) 5 байтов
+SendSoundPacket(Идентификатор: 16) 5 байтов
 {
 int - Идентификатор пакета
 byte - Идентификатор звука

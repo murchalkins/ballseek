@@ -19,7 +19,7 @@ class Server
     List<byte> murderervision = [];
     Random random = new Random();
     public bool gamestarted;
-    const int serverversion = 2;
+    const int serverversion = 3;
     public TcpListener servlistener;
     public bool closing;
     public GameClient clientlink;
@@ -108,11 +108,11 @@ class Server
                 Player player = new Player { client = client, id = newid };
                 JoinPlayer(player);
                 Task.Run(() => PlayerHandler(newid));
-                player.client.GetStream().Write(Protocol.Server.VersionProtocolPacket(serverversion));
-                player.client.GetStream().Write(Protocol.Server.GetMeIdPacket(newid));
+                player.client.GetStream().Write(Protocol.Server.SendVersionProtocolPacket(serverversion));
+                player.client.GetStream().Write(Protocol.Server.SetPlayerIdPacket(newid));
                 if (gamestarted)
                 {
-                    player.client.GetStream().Write(Protocol.Server.TimePacket(timer));
+                    player.client.GetStream().Write(Protocol.Server.SetTimePacket(timer));
                 }
                 lock (playerslock)
                 {
@@ -191,9 +191,9 @@ class Server
         {
             for (int i = 0; i < players.Count; i++)
             {
-                players[i].client.GetStream().Write(Protocol.Server.ChangeStatePlayerPacket(randomplayer.id, 2));
+                players[i].client.GetStream().Write(Protocol.Server.SetStatePlayerPacket(randomplayer.id, 2));
                 players[i].client.GetStream().Write(Protocol.Server.StartGamePacket());
-                players[i].client.GetStream().Write(Protocol.Server.TimePacket(timer));
+                players[i].client.GetStream().Write(Protocol.Server.SetTimePacket(timer));
             }
         }
         Task.Run(TimeHandler);
@@ -213,7 +213,7 @@ class Server
             {
                  for (int i = 0; i < players.Count; i++)
                  {
-                     players[i].client.GetStream().Write(Protocol.Server.TimePacket(timer));
+                     players[i].client.GetStream().Write(Protocol.Server.SetTimePacket(timer));
                  }
             }
         }
@@ -230,20 +230,20 @@ class Server
                 {
                     if (players[i].id == 0)
                     {
-                        players[i].client.GetStream().Write(Protocol.Server.TitlePacket("Убийца выиграл", 1));
-                        players[i].client.GetStream().Write(Protocol.Server.SoundPacket(3));
+                        players[i].client.GetStream().Write(Protocol.Server.SendTitlePacket("Убийца выиграл", 1));
+                        players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(3));
                     }
                     else
                     {
                         if (players[i].murderer)
                         {
-                            players[i].client.GetStream().Write(Protocol.Server.TitlePacket("Победа", 2));
-                            players[i].client.GetStream().Write(Protocol.Server.SoundPacket(2));
+                            players[i].client.GetStream().Write(Protocol.Server.SendTitlePacket("Победа", 2));
+                            players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(2));
                         }
                         else
                         {
-                            players[i].client.GetStream().Write(Protocol.Server.TitlePacket("Поражение", 0));
-                            players[i].client.GetStream().Write(Protocol.Server.SoundPacket(1));
+                            players[i].client.GetStream().Write(Protocol.Server.SendTitlePacket("Поражение", 0));
+                            players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(1));
                         }
                     }
                 }
@@ -257,20 +257,20 @@ class Server
                 {
                     if (players[i].id == 0)
                     {
-                        players[i].client.GetStream().Write(Protocol.Server.TitlePacket("Мирные выиграли", 1));
-                        players[i].client.GetStream().Write(Protocol.Server.SoundPacket(3));
+                        players[i].client.GetStream().Write(Protocol.Server.SendTitlePacket("Мирные выиграли", 1));
+                        players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(3));
                     }
                     else
                     {
                         if (players[i].murderer)
                         {
-                            players[i].client.GetStream().Write(Protocol.Server.TitlePacket("Поражение", 0));
-                            players[i].client.GetStream().Write(Protocol.Server.SoundPacket(1));
+                            players[i].client.GetStream().Write(Protocol.Server.SendTitlePacket("Поражение", 0));
+                            players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(1));
                         }
                         else
                         {
-                            players[i].client.GetStream().Write(Protocol.Server.TitlePacket("Победа", 2));
-                            players[i].client.GetStream().Write(Protocol.Server.SoundPacket(2));
+                            players[i].client.GetStream().Write(Protocol.Server.SendTitlePacket("Победа", 2));
+                            players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(2));
                         }
                     }
                 }
@@ -292,6 +292,7 @@ class Server
                 if (players[i].id == 0)
                 {
                     players[i].id = GenerateNewId(true);
+                    players[i].client.GetStream().Write(Protocol.Server.SetPlayerIdPacket(players[i].id));
                 }
             }
             for (int i = 0; i < players.Count; i++)
@@ -452,7 +453,7 @@ class Server
                         {
                             if (players[i].id != player.id)
                             {
-                                players[i].client.GetStream().Write(Protocol.Server.TransformPositionPlayerPacket(player.id, player.x, player.y, teleport));
+                                players[i].client.GetStream().Write(Protocol.Server.SetTransformPositionPlayerPacket(player.id, player.x, player.y, teleport));
                             }
                         }
                     }
@@ -471,7 +472,7 @@ class Server
                                 {
                                     if (murderervision.Contains(player.id))
                                     {
-                                        players[i].client.GetStream().Write(Protocol.Server.TransformRotationPlayerPacket(player.id, player.rotation));
+                                        players[i].client.GetStream().Write(Protocol.Server.SetTransformRotationPlayerPacket(player.id, player.rotation));
                                     }
                                 }
                             }
@@ -482,7 +483,7 @@ class Server
                             {
                                 if (players[i].id != player.id)
                                 {
-                                    players[i].client.GetStream().Write(Protocol.Server.TransformRotationPlayerPacket(player.id, player.rotation));
+                                    players[i].client.GetStream().Write(Protocol.Server.SetTransformRotationPlayerPacket(player.id, player.rotation));
                                 }
                             }
                         }
@@ -498,7 +499,7 @@ class Server
                     {
                         if (murderervision.Contains(player.id))
                         {
-                            GetPlayerMurderer().client.GetStream().Write(Protocol.Server.ChangeStatePlayerPacket(player.id, 3));
+                            GetPlayerMurderer().client.GetStream().Write(Protocol.Server.SetStatePlayerPacket(player.id, 3));
                             murderervision.Remove(player.id);
                         }
                         else
@@ -521,7 +522,25 @@ class Server
                             for (int i = 0; i < players.Count; i++)
                             {
                                 if (players[i].id == player.id) continue;
-                                players[i].client.GetStream().Write(Protocol.Server.DestroyPlayerPacket(player.id));
+                                if (players[i].murderer)
+                                {
+                                    if (GetDistance(players[i].x, players[i].y, player.x, player.y) <= 200)
+                                    {
+                                        if (!murderervision.Contains(player.id))
+                                        {
+                                            players[i].client.GetStream().Write(Protocol.Server.SetStatePlayerPacket(player.id, 1));
+                                            murderervision.Add(player.id);
+                                        }
+                                    }
+                                    else
+                                    {
+                                        players[i].client.GetStream().Write(Protocol.Server.DestroyPlayerPacket(player.id));
+                                    }
+                                }
+                                else
+                                {
+                                    players[i].client.GetStream().Write(Protocol.Server.DestroyPlayerPacket(player.id));
+                                }
                             }
                         }
                     }
@@ -551,7 +570,7 @@ class Server
                                         }
                                         else
                                         {
-                                            players[i].client.GetStream().Write(Protocol.Server.ChangeStatePlayerPacket(victim.id, 0));
+                                            players[i].client.GetStream().Write(Protocol.Server.SetStatePlayerPacket(victim.id, 0));
                                         }
                                     }
                                     else
@@ -562,19 +581,19 @@ class Server
                                         }
                                         else
                                         {
-                                            players[i].client.GetStream().Write(Protocol.Server.ChangeStatePlayerPacket(victim.id, 0));
+                                            players[i].client.GetStream().Write(Protocol.Server.SetStatePlayerPacket(victim.id, 0));
                                         }
                                     }
                                 }
                                 else
                                 {
-                                    players[i].client.GetStream().Write(Protocol.Server.ChangeStatePlayerPacket(victim.id, 0));
+                                    players[i].client.GetStream().Write(Protocol.Server.SetStatePlayerPacket(victim.id, 0));
                                 }
-                                players[i].client.GetStream().Write(Protocol.Server.SoundPacket(0));
+                                players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(0));
                                 if (players[i].id == victim.id)
                                 {
-                                    players[i].client.GetStream().Write(Protocol.Server.TransformRotationPlayerPacket(players[i].id, players[i].rotation));
-                                    players[i].client.GetStream().Write(Protocol.Server.TransformPositionPlayerPacket(players[i].id, players[i].x, players[i].y, true));
+                                    players[i].client.GetStream().Write(Protocol.Server.SetTransformRotationPlayerPacket(players[i].id, players[i].rotation));
+                                    players[i].client.GetStream().Write(Protocol.Server.SetTransformPositionPlayerPacket(players[i].id, players[i].x, players[i].y, true));
                                 }
                             }
                         }
