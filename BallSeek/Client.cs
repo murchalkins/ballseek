@@ -343,6 +343,8 @@ class GameClient : Game
                       {
                           me.x = x;
                           me.y = y;
+                          cameraposx = x;
+                          cameraposy = y;
                           break;
                       }
                     }
@@ -478,6 +480,8 @@ class GameClient : Game
                     me.state = 3;
                     me.x = 0f;
                     me.y = 0f;
+                    cameraposx = 0f;
+                    cameraposy = 0f;
                     gamestarted = false;
                     target = null;
                     spectator = false;
@@ -653,6 +657,8 @@ class GameClient : Game
         spectator = false;
         go = false;
         me = null;
+        cameraposx = 0f;
+        cameraposy = 0f;
         asyncid++;
         asyncid2++;
         lock (playerslock)

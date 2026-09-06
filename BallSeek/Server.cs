@@ -526,11 +526,8 @@ class Server
                                 {
                                     if (GetDistance(players[i].x, players[i].y, player.x, player.y) <= 200)
                                     {
-                                        if (!murderervision.Contains(player.id))
-                                        {
-                                            players[i].client.GetStream().Write(Protocol.Server.SetStatePlayerPacket(player.id, 1));
-                                            murderervision.Add(player.id);
-                                        }
+                                       players[i].client.GetStream().Write(Protocol.Server.SetStatePlayerPacket(player.id, 1));
+                                       murderervision.Add(player.id);
                                     }
                                     else
                                     {
