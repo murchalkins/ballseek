@@ -25,6 +25,8 @@ class Server
     public GameClient clientlink;
     int timer;
     public int asyncid;
+    public int asyncid2;
+    byte holidayid;
     public Server(GameClient gameclient)
     {
         clientlink = gameclient;
@@ -96,6 +98,17 @@ class Server
             closing = true;
             return;
         }
+        int day = DateTime.Now.Day;
+        int month = DateTime.Now.Month;
+        if (day == 31 && month == 10)
+        {
+            holidayid = 1;
+        }
+        if ((day == 25 && month == 12) || (day == 26 && month == 12) || (day == 27 && month == 12) || (day == 28 && month == 12) || (day == 29 && month == 12) || (day == 30 && month == 12) || (day == 31 && month == 12) || (day == 1 && month == 1))
+        {
+            holidayid = 2;
+        }
+        Task.Run(Ticking);
         clientlink.JoinGame("127.0.0.1");
         while (true)
         {
@@ -110,6 +123,10 @@ class Server
                 Task.Run(() => PlayerHandler(newid));
                 player.client.GetStream().Write(Protocol.Server.SendVersionProtocolPacket(serverversion));
                 player.client.GetStream().Write(Protocol.Server.SetPlayerIdPacket(newid));
+                if (holidayid != 0)
+                {
+                    player.client.GetStream().Write(Protocol.Server.SetHolidayPacket(holidayid));
+                }
                 if (gamestarted)
                 {
                     player.client.GetStream().Write(Protocol.Server.SetTimePacket(timer));
@@ -197,6 +214,64 @@ class Server
             }
         }
         Task.Run(TimeHandler);
+    }
+    async void Ticking()
+    {
+        int thisid = asyncid2;
+        while (true)
+        {
+            await Task.Delay(5000);
+            if (thisid != asyncid2)
+            {
+                return;
+            }
+            int day = DateTime.Now.Day;
+            int month = DateTime.Now.Month;
+            bool changed = false;
+            bool haveholiday = false;
+            if (day == 31 && month == 10)
+            {
+                if (holidayid != 1)
+                {
+                    changed = true;
+                    holidayid = 1;
+                }
+                haveholiday = true;
+            }
+            if ((day == 25 && month == 12) || (day == 26 && month == 12) || (day == 27 && month == 12) || (day == 28 && month == 12) || (day == 29 && month == 12) || (day == 30 && month == 12) || (day == 31 && month == 12) || (day == 1 && month == 1))
+            {
+                if (holidayid != 2)
+                {
+                    changed = true;
+                    holidayid = 2;
+                }
+                haveholiday = true;
+            }
+            if (!haveholiday)
+            {
+                if (holidayid != 0)
+                {
+                    holidayid = 0;
+                    lock (playerslock)
+                    {
+                        for (int i = 0; i < players.Count; i++)
+                        {
+                            players[i].client.GetStream().Write(Protocol.Server.SetHolidayPacket(holidayid));
+                        }
+                    }
+                }
+            }
+            if (changed)
+            {
+                lock (playerslock)
+                {
+                    for (int i = 0; i < players.Count; i++)
+                    {
+                        players[i].client.GetStream().Write(Protocol.Server.SetHolidayPacket(holidayid));
+                    }
+                }
+            }
+        }
     }
     async void TimeHandler()
     {

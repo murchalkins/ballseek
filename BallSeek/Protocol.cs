@@ -127,6 +127,13 @@ class Protocol
             packet.Add(id);
             return BuildPacket(packet.ToArray());
         }
+        public static byte[] SetHolidayPacket(byte id)
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(17));
+            packet.Add(id);
+            return BuildPacket(packet.ToArray());
+        }
     }
     static byte[] BuildPacket(byte[] packet)
     {

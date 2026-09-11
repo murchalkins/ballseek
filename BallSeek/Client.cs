@@ -135,7 +135,7 @@ class GameClient : Game
     int asyncid3;
     bool spectator;
     bool go;
-    readonly Map map = new Map();
+    Map map = new Map();
     List<Sound> instancesounds = [];
     readonly object instancesoundslock = new object();
     readonly object uilock = new object();
@@ -540,6 +540,25 @@ class GameClient : Game
                             break;
                     }
                     break;
+                case 17:
+                    byte holidayid = (byte)stream.ReadByte();
+                    map.DefaultMap();
+                    switch (holidayid)
+                    {
+                        case 1:
+                            lock (map.lockobjects)
+                            {
+                                map.objects.Add(new Map.Object());
+                            }
+                            break;
+                        case 2:
+                            lock (map.lockobjects)
+                            {
+                                map.objects.Add(new Map.Object());
+                            }
+                            break;
+                    }
+                    break;
             }
         }
     }
@@ -669,6 +688,7 @@ class GameClient : Game
         if(server != null)
         {
             server.asyncid++;
+            server.asyncid2++;
             lock (server.playerslock)
             {
                 foreach (var item in server.players)
@@ -922,31 +942,33 @@ class GameClient : Game
             if(me != null)
             {
                 if(me.state == 3 || me.state == 2) {
-                    foreach (var item in map.objects)
-                    {
-                        if (item.collide)
+                    lock (map.lockobjects) {
+                        foreach (var item in map.objects)
                         {
-                            if (item.angle.IntersectsWith(me.angle))
+                            if (item.collide)
                             {
-                                RectangleF leftrect = new RectangleF(item.angle.Left, item.angle.Top, 1, item.angle.Height);
-                                RectangleF rightrect = new RectangleF(item.angle.Right, item.angle.Top, 1, item.angle.Height);
-                                RectangleF bottomrect = new RectangleF(item.angle.Left, item.angle.Bottom, item.angle.Width, 1);
-                                RectangleF toprect = new RectangleF(item.angle.Left, item.angle.Top, item.angle.Width, 1);
-                                if (leftrect.IntersectsWith(me.angle))
+                                if (item.angle.IntersectsWith(me.angle))
                                 {
-                                    me.x -= 6f;
-                                }
-                                if (rightrect.IntersectsWith(me.angle))
-                                {
-                                    me.x += 6f;
-                                }
-                                if (toprect.IntersectsWith(me.angle))
-                                {
-                                    me.y -= 6f;
-                                }
-                                if (bottomrect.IntersectsWith(me.angle))
-                                {
-                                    me.y += 6f;
+                                    RectangleF leftrect = new RectangleF(item.angle.Left, item.angle.Top, 1, item.angle.Height);
+                                    RectangleF rightrect = new RectangleF(item.angle.Right, item.angle.Top, 1, item.angle.Height);
+                                    RectangleF bottomrect = new RectangleF(item.angle.Left, item.angle.Bottom, item.angle.Width, 1);
+                                    RectangleF toprect = new RectangleF(item.angle.Left, item.angle.Top, item.angle.Width, 1);
+                                    if (leftrect.IntersectsWith(me.angle))
+                                    {
+                                        me.x -= 6f;
+                                    }
+                                    if (rightrect.IntersectsWith(me.angle))
+                                    {
+                                        me.x += 6f;
+                                    }
+                                    if (toprect.IntersectsWith(me.angle))
+                                    {
+                                        me.y -= 6f;
+                                    }
+                                    if (bottomrect.IntersectsWith(me.angle))
+                                    {
+                                        me.y += 6f;
+                                    }
                                 }
                             }
                         }

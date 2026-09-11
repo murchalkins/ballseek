@@ -1,6 +1,6 @@
 using System.Drawing;
 
-struct Map
+class Map
 {
     public struct Object
     {
@@ -23,37 +23,45 @@ struct Map
             height = 1f;
         }
     }
-    public Object[] objects;
+    public List<Object> objects = [];
+    public readonly object lockobjects = new object();
     public Map()
     {
-        objects = new Object[28];
-        objects[0] = new Object { x = 0f, y = 0f, width = 19.3382f, height = 7.2397f }; // Пол
-        objects[1] = new Object { x = 2.73f, y = -3745.2f, width = 19.34434f, height = 0.3064292f, collide = true, type = 1 }; // Стена
-        objects[2] = new Object { x = 2.73f, y = 3720f, width = 19.34434f, height = 0.3064292f, collide = true, type = 1 }; // Стена
-        objects[3] = new Object { x = -8428f, y = -2800f, width = 0.7147f, collide = true, type = 2 }; // Кровать
-        objects[4] = new Object { x = -7270f, y = -2800f, width = 0.7147f, collide = true, type = 2 }; // Кровать
-        objects[5] = new Object { x = -6070f, y = -2800f, width = 0.7147f, collide = true, type = 2 }; // Кровать
-        objects[6] = new Object { x = -9510f, y = -13.7f, width = 0.3447549f, height = 7.762675f, collide = true, type = 1 }; // Стена
-        objects[7] = new Object { x = 9520f, y = -13.7f, width = 0.3447549f, height = 7.762675f, collide = true, type = 1 }; // Стена
-        objects[8] = new Object { x = -7927.5f, y = -997.69f, width = 3.481043f, height = 0.279857f, collide = true, type = 1 }; // Стена
-        objects[9] = new Object { x = -5021.05f, y = -2367.2f, width = 0.3447549f, height = 3.055389f, collide = true, type = 1 }; // Стена
-        objects[10] = new Object { x = -2748.03f, y = -997.69f, width = 2.737144f, height = 0.279857f, collide = true, type = 1 }; // Стена
-        objects[11] = new Object { x = -1550f, y = -2367.2f, width = 0.3447549f, height = 3.055389f, collide = true, type = 1 }; // Стена
-        objects[12] = new Object { x = -60.71f, y = -997.69f, width = 3.335629f, height = 0.279857f, collide = true, type = 1 }; // Стена
-        objects[13] = new Object { x = 2690f, y = -2367.2f, width = 0.3447549f, height = 3.055389f, collide = true, type = 1 }; // Стена
-        objects[14] = new Object { x = 3823.59f, y = -997.69f, width = 2.582778f, height = 0.279857f, collide = true, type = 1 }; // Стена
-        objects[15] = new Object { x = 6240f, y = -2367.2f, width = 0.3447549f, height = 3.055389f, collide = true, type = 1 }; // Стена
-        objects[16] = new Object { x = 8546.3f, y = -997.69f, width = 2.284209f, height = 0.279857f, collide = true, type = 1 }; // Стена
-        objects[17] = new Object { x = -459.84f, y = 2071f, width = 18.41966f, height = 0.2959f, collide = true, type = 1 }; // Стена
-        objects[18] = new Object { x = 8611f, y = 2526.18f, width = 0.2747355f, height = 1.221519f, collide = true, type = 1 }; // Стена
-        objects[19] = new Object { x = 7404.71f, y = 2642f, width = 2.70377f, height = 0.2024142f, collide = true, type = 1 }; // Стена
-        objects[20] = new Object { x = 5060f, y = 2224f, width = 0.1997316f, height = 0.6070115f, collide = true, type = 1 }; // Стена
-        objects[21] = new Object { x = -1925.79f, y = 3080f, width = 15.47141f, height = 0.2024142f, collide = true, type = 1 }; // Стена
-        objects[22] = new Object { x = 1970f, y = 2877f, width = 0.1997316f, height = 0.6070115f, collide = true, type = 1 }; // Стена
-        objects[23] = new Object { x = -1709f, y = 2303.13f, width = 0.1997316f, height = 0.757061f, collide = true, type = 1 }; // Стена
-        objects[24] = new Object { x = -2239f, y = 2877f, width = 0.1997316f, height = 0.6070115f, collide = true, type = 1 }; // Стена
-        objects[25] = new Object { x = -6250.96f, y = 2597f, width = 6.871903f, height = 0.2024142f, collide = true, type = 1 }; // Стена
-        objects[26] = new Object { x = -3310f, y = -2330f, width = 0.6894809f, height = 0.6813906f, collide = true, type = 3 }; // Кресло
-        objects[27] = new Object { x = -733f, y = -2977f, width = 0.6206576f, height = 0.732279f, collide = true, type = 4 }; // Унитаз
+        DefaultMap();
+    }
+    public void DefaultMap()
+    {
+        lock (lockobjects)
+        {
+            objects.Clear();
+            objects.Add(new Object { x = 0f, y = 0f, width = 19.3382f, height = 7.2397f }); // Пол
+            objects.Add(new Object { x = 2.73f, y = -3745.2f, width = 19.34434f, height = 0.3064292f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = 2.73f, y = 3720f, width = 19.34434f, height = 0.3064292f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = -8428f, y = -2800f, width = 0.7147f, collide = true, type = 2 }); // Кровать
+            objects.Add(new Object { x = -7270f, y = -2800f, width = 0.7147f, collide = true, type = 2 }); // Кровать
+            objects.Add(new Object { x = -6070f, y = -2800f, width = 0.7147f, collide = true, type = 2 }); // Кровать
+            objects.Add(new Object { x = -9510f, y = -13.7f, width = 0.3447549f, height = 7.762675f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = 9520f, y = -13.7f, width = 0.3447549f, height = 7.762675f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = -7927.5f, y = -997.69f, width = 3.481043f, height = 0.279857f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = -5021.05f, y = -2367.2f, width = 0.3447549f, height = 3.055389f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = -2748.03f, y = -997.69f, width = 2.737144f, height = 0.279857f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = -1550f, y = -2367.2f, width = 0.3447549f, height = 3.055389f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = -60.71f, y = -997.69f, width = 3.335629f, height = 0.279857f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = 2690f, y = -2367.2f, width = 0.3447549f, height = 3.055389f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = 3823.59f, y = -997.69f, width = 2.582778f, height = 0.279857f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = 6240f, y = -2367.2f, width = 0.3447549f, height = 3.055389f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = 8546.3f, y = -997.69f, width = 2.284209f, height = 0.279857f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = -459.84f, y = 2071f, width = 18.41966f, height = 0.2959f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = 8611f, y = 2526.18f, width = 0.2747355f, height = 1.221519f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = 7404.71f, y = 2642f, width = 2.70377f, height = 0.2024142f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = 5060f, y = 2224f, width = 0.1997316f, height = 0.6070115f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = -1925.79f, y = 3080f, width = 15.47141f, height = 0.2024142f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = 1970f, y = 2877f, width = 0.1997316f, height = 0.6070115f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = -1709f, y = 2303.13f, width = 0.1997316f, height = 0.757061f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = -2239f, y = 2877f, width = 0.1997316f, height = 0.6070115f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = -6250.96f, y = 2597f, width = 6.871903f, height = 0.2024142f, collide = true, type = 1 }); // Стена
+            objects.Add(new Object { x = -3310f, y = -2330f, width = 0.6894809f, height = 0.6813906f, collide = true, type = 3 }); // Кресло
+            objects.Add(new Object { x = -733f, y = -2977f, width = 0.6206576f, height = 0.732279f, collide = true, type = 4 }); // Унитаз
+        }
     }
 }
