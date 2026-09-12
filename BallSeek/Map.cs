@@ -9,6 +9,7 @@ class Map
         public float y;
         public float width;
         public float height;
+        public float rotation;
         public bool collide;
         public RectangleF angle
         {
@@ -25,15 +26,39 @@ class Map
     }
     public List<Object> objects = [];
     public readonly object lockobjects = new object();
-    public Map()
-    {
-        DefaultMap();
-    }
-    public void DefaultMap()
+    public void DefaultMapTheme()
     {
         lock (lockobjects)
         {
             objects.Clear();
+            AddObjectsMap();
+        }
+    }
+    public void HalloweenMapTheme()
+    {
+        lock (lockobjects)
+        {
+            objects.Clear();
+            AddObjectsMap();
+            objects.Add(new Object { x = -1150f, y = -1315f, width = 1.4482f, height = 1.428f, type = 5, rotation = 0.101037110398f }); // Тыква
+            objects.Add(new Object { x = -9069f, y = -3330f, width = 1.4482f, height = 1.428f, type = 5, rotation = -0.412002423226f }); // Тыква
+            objects.Add(new Object { x = -1911f, y = 2309f, width = 1.4482f, height = 1.428f, type = 5, rotation = -0.312675735495f }); // Тыква
+            objects.Add(new Object { x = -9235f, y = 3477f, width = 1.4482f, height = 1.428f, type = 5, rotation = 0.308469491997f }); // Тыква
+            objects.Add(new Object { x = 8363f, y = 2452f, width = 1.4482f, height = 1.428f, type = 5, rotation = 0.0723613507877f }); // Тыква
+            objects.Add(new Object { x = 9205f, y = -3415f, width = 1.4482f, height = 1.428f, type = 5, rotation = -1.15167296022f }); // Тыква
+            objects.Add(new Object { x = 3099f, y = -1283f, width = 1.4482f, height = 1.428f, type = 5, rotation = -0.0479616478448f }); // Тыква
+        }
+    }
+    public void NewYearMapTheme()
+    {
+        lock (lockobjects)
+        {
+            objects.Clear();
+            AddObjectsMap();
+        }
+    }
+    void AddObjectsMap()
+    {
             objects.Add(new Object { x = 0f, y = 0f, width = 19.3382f, height = 7.2397f }); // Пол
             objects.Add(new Object { x = 2.73f, y = -3745.2f, width = 19.34434f, height = 0.3064292f, collide = true, type = 1 }); // Стена
             objects.Add(new Object { x = 2.73f, y = 3720f, width = 19.34434f, height = 0.3064292f, collide = true, type = 1 }); // Стена
@@ -62,6 +87,5 @@ class Map
             objects.Add(new Object { x = -6250.96f, y = 2597f, width = 6.871903f, height = 0.2024142f, collide = true, type = 1 }); // Стена
             objects.Add(new Object { x = -3310f, y = -2330f, width = 0.6894809f, height = 0.6813906f, collide = true, type = 3 }); // Кресло
             objects.Add(new Object { x = -733f, y = -2977f, width = 0.6206576f, height = 0.732279f, collide = true, type = 4 }); // Унитаз
-        }
     }
 }
