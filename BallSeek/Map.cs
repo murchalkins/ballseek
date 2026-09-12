@@ -55,6 +55,7 @@ class Map
         {
             objects.Clear();
             AddObjectsMap();
+            objects.Add(new Object { x = -787f, y = 14f, width = 0.8378667f, height = 1.010175f, collide = true, type = 6 }); // Ёлка
         }
     }
     void AddObjectsMap()

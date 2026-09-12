@@ -111,6 +111,7 @@ class GameClient : Game
     Texture2D chair;
     Texture2D toilet;
     Texture2D pumpkin;
+    Texture2D tree;
     SoundEffect kill;
     SoundEffect spectatorendgame;
     SoundEffect losegame;
@@ -549,9 +550,17 @@ class GameClient : Game
                             map.DefaultMapTheme();
                             break;
                         case 1:
+                            if (pumpkin == null)
+                            {
+                                pumpkin = Content.Load<Texture2D>("sprites/pumpkin");
+                            }
                             map.HalloweenMapTheme();
                             break;
                         case 2:
+                            if (tree == null)
+                            {
+                                tree = Content.Load<Texture2D>("sprites/tree");
+                            }
                             map.NewYearMapTheme();
                             break;
                     }
@@ -839,7 +848,6 @@ class GameClient : Game
         bed = Content.Load<Texture2D>("sprites/bed");
         chair = Content.Load<Texture2D>("sprites/chair");
         toilet = Content.Load<Texture2D>("sprites/toilet");
-        pumpkin = Content.Load<Texture2D>("sprites/pumpkin");
         wingame = Content.Load<SoundEffect>("sounds/wingame");
         losegame = Content.Load<SoundEffect>("sounds/losegame");
         spectatorendgame = Content.Load<SoundEffect>("sounds/spectatorendgame");
@@ -1123,8 +1131,18 @@ class GameClient : Game
                                 batch.Draw(toilet, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(toilet.Width / 2, toilet.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0.1f);
                             break;
                         case 5:
-                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1400)
-                                batch.Draw(pumpkin, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(pumpkin.Width / 2, pumpkin.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0.1f);
+                            if (pumpkin != null)
+                            {
+                                if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1400)
+                                    batch.Draw(pumpkin, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(pumpkin.Width / 2, pumpkin.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0.1f);
+                            }
+                            break;
+                        case 6:
+                            if (tree != null)
+                            {
+                                if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1400)
+                                    batch.Draw(tree, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(tree.Width / 2, tree.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0.1f);
+                            }
                             break;
                     }
                 }

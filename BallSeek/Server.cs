@@ -98,13 +98,12 @@ class Server
             closing = true;
             return;
         }
-        int day = DateTime.Now.Day;
         int month = DateTime.Now.Month;
-        if (day == 31 && month == 10)
+        if (month == 10 || month == 11)
         {
             holidayid = 1;
         }
-        if ((day == 25 && month == 12) || (day == 26 && month == 12) || (day == 27 && month == 12) || (day == 28 && month == 12) || (day == 29 && month == 12) || (day == 30 && month == 12) || (day == 31 && month == 12) || (day == 1 && month == 1))
+        if (month == 12 || month == 1)
         {
             holidayid = 2;
         }
@@ -225,11 +224,10 @@ class Server
             {
                 return;
             }
-            int day = DateTime.Now.Day;
             int month = DateTime.Now.Month;
             bool changed = false;
             bool haveholiday = false;
-             if (day == 31 && month == 10)
+             if (month == 10 || month == 11)
              {
                 if (holidayid != 1)
                 {
@@ -238,7 +236,7 @@ class Server
                 }
                 haveholiday = true;
              }
-            if ((day == 25 && month == 12) || (day == 26 && month == 12) || (day == 27 && month == 12) || (day == 28 && month == 12) || (day == 29 && month == 12) || (day == 30 && month == 12) || (day == 31 && month == 12) || (day == 1 && month == 1))
+            if (month == 12 || month == 1)
             {
                 if (holidayid != 2)
                 {
