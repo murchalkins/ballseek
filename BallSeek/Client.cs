@@ -795,7 +795,6 @@ class GameClient : Game
     {
         if(player != null)
         {
-            clientme.GetStream().Write(Protocol.Client.SetTransformPositionPlayerPacket(player.x, player.y, true));
             me.x = player.x;
             me.y = player.y;
             clientme.GetStream().Write(Protocol.Client.KillPlayerPacket(player.id));
@@ -1140,7 +1139,7 @@ class GameClient : Game
                         case 6:
                             if (tree != null)
                             {
-                                if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1400)
+                                if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1600)
                                     batch.Draw(tree, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(tree.Width / 2, tree.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0.1f);
                             }
                             break;

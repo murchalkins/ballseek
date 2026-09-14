@@ -621,6 +621,13 @@ class Server
                     if (!player.murderer) break;
                     byte idplayer = (byte)stream.ReadByte();
                     Player victim = GetPlayerById(idplayer);
+                    lock (playerslock)
+                    {
+                        for (int i = 0; i < players.Count; i++)
+                        {
+                            players[i].client.GetStream().Write(Protocol.Server.SetTransformPositionPlayerPacket(GetPlayerMurderer().id, victim.x, victim.y, true));
+                        }
+                    }
                     if(victim != null)
                     {
                         if (player.id == idplayer) break;
