@@ -137,7 +137,7 @@ class GameClient : Game
     int asyncid3;
     bool spectator;
     bool go;
-    Map map = new Map();
+    readonly Map map = new Map();
     List<Sound> instancesounds = [];
     readonly object instancesoundslock = new object();
     readonly object uilock = new object();
@@ -1118,15 +1118,15 @@ class GameClient : Game
                             batch.Draw(wall, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(wall.Width / 2, wall.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0.1f);
                             break;
                         case 2:
-                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1400)
+                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1600)
                                 batch.Draw(bed, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(bed.Width / 2, bed.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0.1f);
                             break;
                         case 3:
-                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1400)
+                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1500)
                                 batch.Draw(chair, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(chair.Width / 2, chair.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0.1f);
                             break;
                         case 4:
-                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1400)
+                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1500)
                                 batch.Draw(toilet, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(toilet.Width / 2, toilet.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0.1f);
                             break;
                         case 5:
@@ -1171,19 +1171,19 @@ class GameClient : Game
                     switch (item.state)
                     {
                         case 3:
-                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1400)
+                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1300)
                                 batch.Draw(ball, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(ball.Width / 2, ball.Height / 2), 0.5f, SpriteEffects.None, 0.3f);
                             break;
                         case 2:
-                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1400)
+                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1300)
                                 batch.Draw(ballmurderer, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(ballmurderer.Width / 2, ballmurderer.Height / 2), 0.5f, SpriteEffects.None, 0.4f);
                             break;
                         case 1:
-                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1400)
+                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1300)
                                 batch.Draw(balltranslucent, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(balltranslucent.Width / 2, balltranslucent.Height / 2), 0.5f, SpriteEffects.None, 1f);
                             break;
                         case 0:
-                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1400)
+                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1300)
                                 batch.Draw(balldied, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(balldied.Width / 2, balldied.Height / 2), 0.5f, SpriteEffects.None, 0.2f);
                             break;
                     }
