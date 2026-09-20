@@ -1118,7 +1118,7 @@ class GameClient : Game
                             batch.Draw(wall, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(wall.Width / 2, wall.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0.1f);
                             break;
                         case 2:
-                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1600)
+                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1700)
                                 batch.Draw(bed, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(bed.Width / 2, bed.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0.1f);
                             break;
                         case 3:
