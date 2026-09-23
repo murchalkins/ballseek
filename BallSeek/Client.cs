@@ -1093,15 +1093,6 @@ class GameClient : Game
     protected override void Draw(GameTime gameTime)
     {
         GraphicsDevice.Clear(Microsoft.Xna.Framework.Color.Black);
-        if (scene == 2)
-        {
-            batch.Begin(transformMatrix: GetUIMatrix());
-            lock (uilock)
-            {
-                batch.Draw(logo, new Vector2(0, 0), null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(logo.Width / 2, logo.Height / 2), logosize, SpriteEffects.None, 0f);
-            }
-            batch.End();
-        }
         if (scene == 1)
         {
             batch.Begin(SpriteSortMode.FrontToBack, transformMatrix: GetWorldMatrix());
@@ -1192,7 +1183,14 @@ class GameClient : Game
                 batch.End();
             
         }
-            batch.Begin(transformMatrix: GetUIMatrix());
+        batch.Begin(transformMatrix: GetUIMatrix());
+        if (scene == 2)
+        {
+            lock (uilock)
+            {
+                batch.Draw(logo, new Vector2(0, 0), null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(logo.Width / 2, logo.Height / 2), logosize, SpriteEffects.None, 0f);
+            }
+        }
         lock (uilock)
         {
             foreach (var item in buttons)
