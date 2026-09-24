@@ -635,8 +635,6 @@ class Server
                     {
                         if (player.id == idplayer) break;
                         if (victim.id == 0) break;
-                        victim.client.GetStream().Write(Protocol.Server.SetTransformRotationPlayerPacket(victim.id, victim.rotation));
-                        victim.client.GetStream().Write(Protocol.Server.SetTransformPositionPlayerPacket(victim.id, victim.x, victim.y));
                         victim.died = true;
                         lock (playerslock)
                         {
@@ -664,6 +662,8 @@ class Server
                                         else
                                         {
                                             players[i].client.GetStream().Write(Protocol.Server.SetStatePlayerPacket(victim.id, 0));
+                                            players[i].client.GetStream().Write(Protocol.Server.SetTransformRotationPlayerPacket(victim.id, victim.rotation));
+                                            players[i].client.GetStream().Write(Protocol.Server.SetTransformPositionPlayerPacket(victim.id, victim.x, victim.y));
                                         }
                                     }
                                 }
