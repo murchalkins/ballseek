@@ -26,6 +26,14 @@ class GameClient : Game
         public float newy;
         public float rotation;
         public float newrotation;
+    }
+    class PlayerMe
+    {
+        public byte id;
+        public byte state = 3;
+        public float x;
+        public float y;
+        public float rotation;
         public RectangleF angle
         {
             get
@@ -91,7 +99,7 @@ class GameClient : Game
     }
     bool gamestarted;
     List<Player> players = [];
-    Player me;
+    PlayerMe me;
     float cameraposx;
     float cameraposy;
     TcpClient clientme;
@@ -261,7 +269,7 @@ class GameClient : Game
                         {
                             if (go)
                             {
-                                clientme.GetStream().Write(Protocol.Client.SetTransformPositionPlayerPacket(me.x, me.y, false));
+                                clientme.GetStream().Write(Protocol.Client.SetTransformPositionPlayerPacket(me.x, me.y));
                             }
                         }
                     }
@@ -338,29 +346,30 @@ class GameClient : Game
                     float x = StreamReader.ReadFloat(stream);
                     float y = StreamReader.ReadFloat(stream);
                     byte idthis = (byte)stream.ReadByte();
-                    bool teleport = (byte)stream.ReadByte() == 1 ? true : false;
-                    if (me != null)
+                    if (me.id == idthis)
                     {
-                      if (idthis == me.id)
-                      {
-                          me.x = x;
-                          me.y = y;
-                          cameraposx = x;
-                          cameraposy = y;
-                          break;
-                      }
+                        me.x = x;
+                        me.y = y;
                     }
-                    
-                    Player player = GetPlayerById(idthis);
-                    if(player != null)
+                    else
                     {
-                        if (teleport)
+                        bool teleport = (byte)stream.ReadByte() == 1 ? true : false;
+                        Player player = GetPlayerById(idthis);
+                        if(player != null)
                         {
-                            player.x = x;
-                            player.y = y;
+                            if (teleport)
+                            {
+                                player.x = x;
+                                player.y = y;
+                                player.newx = x;
+                                player.newy = y;
+                            }
+                            else
+                            {
+                                player.newx = x;
+                                player.newy = y;
+                            }
                         }
-                        player.newx = x;
-                        player.newy = y;
                     }
                     break;
                 case 6:
@@ -477,7 +486,7 @@ class GameClient : Game
                     GetTextById(9).active = false;
                     if (me == null)
                     {
-                        me = new Player();
+                        me = new PlayerMe();
                     }
                     me.state = 3;
                     me.x = 0f;
@@ -659,7 +668,7 @@ class GameClient : Game
             PushTitleUI(e.Message);
             return;
         }
-        me = new Player();
+        me = new PlayerMe();
         ToScene(1);
         Task.Run(PacketManager);
         Task.Run(PacketPusher);
@@ -783,7 +792,7 @@ class GameClient : Game
         if (boolmake)
         {
             GetTextById(5).text = "Появиться";
-            clientme.GetStream().Write(Protocol.Client.SetTransformPositionPlayerPacket(me.x, me.y, false));
+            clientme.GetStream().Write(Protocol.Client.SetTransformPositionPlayerPacket(me.x, me.y));
         }
         else
         {
@@ -795,8 +804,6 @@ class GameClient : Game
     {
         if(player != null)
         {
-            me.x = player.x;
-            me.y = player.y;
             clientme.GetStream().Write(Protocol.Client.KillPlayerPacket(player.id));
         }
     }

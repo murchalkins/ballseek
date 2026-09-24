@@ -2,13 +2,12 @@ class Protocol
 {
     public class Client 
     {
-        public static byte[] SetTransformPositionPlayerPacket(float x, float y, bool teleport)
+        public static byte[] SetTransformPositionPlayerPacket(float x, float y)
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(1));
             packet.AddRange(Converter.FloatToBytes(x));
             packet.AddRange(Converter.FloatToBytes(y));
-            packet.Add(teleport ? (byte)1 : (byte)0);
             return BuildPacket(packet.ToArray());
         }
         public static byte[] SetTransformRotationPlayerPacket(float rotation)
@@ -43,6 +42,15 @@ class Protocol
             packet.AddRange(Converter.FloatToBytes(y));
             packet.Add(id);
             packet.Add(teleport ? (byte)1 : (byte)0);
+            return BuildPacket(packet.ToArray());
+        }
+        public static byte[] SetTransformPositionPlayerPacket(byte id, float x, float y)
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(5));
+            packet.AddRange(Converter.FloatToBytes(x));
+            packet.AddRange(Converter.FloatToBytes(y));
+            packet.Add(id);
             return BuildPacket(packet.ToArray());
         }
         public static byte[] SetTransformRotationPlayerPacket(byte id, float rotation)

@@ -517,7 +517,6 @@ class Server
                     if (!gamestarted) break;
                     float x = StreamReader.ReadFloat(stream);
                     float y = StreamReader.ReadFloat(stream);
-                    bool teleport = (byte)stream.ReadByte() == 1 ? true : false;
                     player.x = x;
                     player.y = y;
                     lock (playerslock)
@@ -526,7 +525,7 @@ class Server
                         {
                             if (players[i].id != player.id)
                             {
-                                players[i].client.GetStream().Write(Protocol.Server.SetTransformPositionPlayerPacket(player.id, player.x, player.y, teleport));
+                                players[i].client.GetStream().Write(Protocol.Server.SetTransformPositionPlayerPacket(player.id, player.x, player.y, false));
                             }
                         }
                     }
@@ -621,17 +620,23 @@ class Server
                     if (!player.murderer) break;
                     byte idplayer = (byte)stream.ReadByte();
                     Player victim = GetPlayerById(idplayer);
+                    player.client.GetStream().Write(Protocol.Server.SetTransformPositionPlayerPacket(player.id, victim.x, victim.y));
                     lock (playerslock)
                     {
                         for (int i = 0; i < players.Count; i++)
                         {
-                            players[i].client.GetStream().Write(Protocol.Server.SetTransformPositionPlayerPacket(GetPlayerMurderer().id, victim.x, victim.y, true));
+                            if (players[i].id != player.id)
+                            {
+                                players[i].client.GetStream().Write(Protocol.Server.SetTransformPositionPlayerPacket(player.id, victim.x, victim.y, true));
+                            }
                         }
                     }
                     if(victim != null)
                     {
                         if (player.id == idplayer) break;
                         if (victim.id == 0) break;
+                        victim.client.GetStream().Write(Protocol.Server.SetTransformRotationPlayerPacket(victim.id, victim.rotation));
+                        victim.client.GetStream().Write(Protocol.Server.SetTransformPositionPlayerPacket(victim.id, victim.x, victim.y));
                         victim.died = true;
                         lock (playerslock)
                         {
@@ -667,11 +672,6 @@ class Server
                                     players[i].client.GetStream().Write(Protocol.Server.SetStatePlayerPacket(victim.id, 0));
                                 }
                                 players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(0));
-                                if (players[i].id == victim.id)
-                                {
-                                    players[i].client.GetStream().Write(Protocol.Server.SetTransformRotationPlayerPacket(players[i].id, players[i].rotation));
-                                    players[i].client.GetStream().Write(Protocol.Server.SetTransformPositionPlayerPacket(players[i].id, players[i].x, players[i].y, true));
-                                }
                             }
                         }
                         victim.disguised = false;
