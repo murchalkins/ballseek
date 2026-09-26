@@ -9,19 +9,8 @@ class StreamReader
         int totalReaded = 0;
         while (totalReaded < 4)
         {
-            try
-            {
-                int bytesReaded = stream.Read(buffer, totalReaded, 4 - totalReaded);
-                if(bytesReaded == 0)
-                {
-                    return 0;
-                }
-                totalReaded += bytesReaded;
-            }
-            catch
-            {
-                return 0;
-            }
+           int bytesReaded = stream.Read(buffer, totalReaded, 4 - totalReaded);
+           totalReaded += bytesReaded;
         }
         if (BitConverter.IsLittleEndian)
         {

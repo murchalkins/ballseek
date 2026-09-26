@@ -19,9 +19,8 @@ class Server
     List<byte> murderervision = [];
     Random random = new Random();
     public bool gamestarted;
-    const int serverversion = 3;
-    public TcpListener servlistener;
-    public bool closing;
+    const int serverversion = 4;
+    public TcpListener servlistener = null!;
     public GameClient clientlink;
     int timer;
     public int asyncid;
@@ -30,10 +29,10 @@ class Server
     public Server(GameClient gameclient)
     {
         clientlink = gameclient;
-        CreateServer();
+        _ = CreateServer();
         Task.Run(ProcessServer);
     }
-    async void ProcessServer()
+    async Task ProcessServer()
     {
         while (true)
         {
@@ -85,7 +84,7 @@ class Server
         await Task.Delay(50);
         }
     }
-    async void CreateServer()
+    async Task CreateServer()
     {
         servlistener = new TcpListener(IPAddress.Any, 8080);
         try
@@ -94,8 +93,7 @@ class Server
         }
         catch(Exception e)
         {
-            clientlink.PushTitleUI(e.Message);
-            closing = true;
+            _ = clientlink.PushTitleUI(e.Message);
             return;
         }
         int month = DateTime.Now.Month;
@@ -107,7 +105,7 @@ class Server
         {
             holidayid = 2;
         }
-        Task.Run(Ticking);
+        _ = Task.Run(Ticking);
         clientlink.JoinGame("127.0.0.1");
         while (true)
         {
@@ -119,7 +117,7 @@ class Server
                 byte newid = GenerateNewId(false);
                 Player player = new Player { client = client, id = newid };
                 JoinPlayer(player);
-                Task.Run(() => PlayerHandler(newid));
+                _ = Task.Run(() => PlayerHandler(newid));
                 player.client.GetStream().Write(Protocol.Server.SendVersionProtocolPacket(serverversion));
                 player.client.GetStream().Write(Protocol.Server.SetPlayerIdPacket(newid));
                 if (holidayid != 0)
@@ -176,14 +174,14 @@ class Server
     {
         lock (playerslock)
         {
-            return players.FirstOrDefault(item => item.id == id);
+            return players.FirstOrDefault(item => item.id == id)!;
         }
     }
     Player GetPlayerMurderer()
     {
         lock (playerslock)
         {
-            return players.FirstOrDefault(item => item.murderer);
+            return players.FirstOrDefault(item => item.murderer)!;
         }
     }
     Player[] GetPlayersAlives()
@@ -214,7 +212,7 @@ class Server
         }
         Task.Run(TimeHandler);
     }
-    async void Ticking()
+    async Task Ticking()
     {
         int thisid = asyncid2;
         while (true)
@@ -271,7 +269,7 @@ class Server
             }
         }
     }
-    async void TimeHandler()
+    async Task TimeHandler()
     {
         int thisid = asyncid;
         while (gamestarted && timer > 0)
@@ -432,7 +430,6 @@ class Server
             lock (playerslock) {
                 for (int i = 0; i < players.Count; i++)
                 {
-                    if (closing) return;
                     if (players[i] != player)
                     {
                         if (player.disguised)
