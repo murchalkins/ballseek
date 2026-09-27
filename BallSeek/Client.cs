@@ -87,8 +87,6 @@ class GameClient : Game
     }
     class Square
     {
-        public float x;
-        public float y;
         public float width;
         public float height;
     }
@@ -132,7 +130,7 @@ class GameClient : Game
     List<Text> texts = [];
     List<Square> squares = [];
     Text inputfield = null!;
-    Empty mouse = new Empty { width = 1, height = 1 };
+    readonly Empty mouse = new Empty { width = 1, height = 1 };
     Button selectedbutton = null!;
     MouseState state = new MouseState();
     KeyboardState state2 = new KeyboardState();
@@ -285,9 +283,13 @@ class GameClient : Game
         {
             int packetlength = 0;
             packetlength = StreamReader.ReadInt(stream);
-            if(packetlength > 38)
+            if(packetlength == -1)
             {
-                LeaveGame();
+                return;
+            }
+            if(packetlength > 109)
+            {
+                LeaveGame(false);
                 return;
             }
             
@@ -473,22 +475,15 @@ class GameClient : Game
                         players.Clear();
                     }
                     break;
-                case 13:
-                    int serverversion = StreamReader.ReadInt(stream);
-                    if(clientversion < serverversion || clientversion > serverversion)
-                    {
-                        LeaveGame();
-                    }
-                    break;
                 case 14:
                     byte colorid = (byte)stream.ReadByte();
                     string title = StreamReader.ReadString(stream);
                     if(title == "")
                     {
-                        LeaveGame();
+                        LeaveGame(false);
                         break;
                     }
-                    Task.Run(() => PushTitle(title, colorid));
+                    _ = PushTitle(title, colorid);
                     break;
                 case 15:
                     float time = (float)Math.Round(StreamReader.ReadInt(stream) / 60f, 1);
@@ -539,6 +534,10 @@ class GameClient : Game
                             map.NewYearMapTheme();
                             break;
                     }
+                    break;
+                case 18:
+                    string reason = StreamReader.ReadString(stream);
+                    KickedFromGame(reason);
                     break;
             }
         }
@@ -598,7 +597,60 @@ class GameClient : Game
     }
     void CreateGame()
     {
-        // Переписать
+        if (server == null)
+        {
+            server = new Server(this);
+        }
+    }
+    void KickedFromGame(string reason)
+    {
+        LeaveGame(true);
+        _ = PushTitleUI(reason);
+    }
+    void LeaveGame(bool kicked)
+    {
+        if (!kicked)
+        {
+            clientme.GetStream().Write(Protocol.Client.LeaveServerPacket());
+        }
+        gamestarted = false;
+        spectator = false;
+        go = false;
+        clientme.Close();
+        clientme = null!;
+        me = null!;
+        cameraposx = 0f;
+        cameraposy = 0f;
+        asyncid++;
+        asyncid2++;
+        lock (playerslock)
+        {
+            players.Clear();
+        }
+        lock (map.lockobjects)
+        {
+            map.objects.Clear();
+        }
+        if (!kicked)
+        {
+            if (server != null)
+            {
+                lock (server.playerslock)
+                {
+                back:
+                    foreach (var item in server.players)
+                    {
+                        server.KickPlayer(item, "Создатель вышел из сервера");
+                        goto back;
+                    }
+                }
+                server.servlistener.Stop();
+                server.servlistener.Dispose();
+                server = null!;
+            }
+        }
+        StopAllSounds();
+        ToScene(0);
     }
     public void JoinGame(string ip)
     {
@@ -622,14 +674,11 @@ class GameClient : Game
             _ = PushTitleUI(e.Message);
             return;
         }
+        client.GetStream().Write(Protocol.Client.JoinServerPacket(clientversion));
         me = new PlayerMe();
         ToScene(1);
         Task.Run(PacketManager);
         Task.Run(PacketPusher);
-    }
-    void LeaveGame()
-    {
-        // Переписать
     }
     void ToScene(byte scenenumber)
     {
@@ -839,7 +888,7 @@ class GameClient : Game
                     }
                     if (selectedbutton.id == 3)
                     {
-                        LeaveGame();
+                        LeaveGame(false);
                     }
                     if (selectedbutton.id == 4)
                     {
@@ -933,7 +982,7 @@ class GameClient : Game
             {
                 if (!server.gamestarted)
                 {
-                    if (server.players.Count > 1)
+                    if (server.GetPlayersAuthorized() > 1)
                     {
                         GetTextById(7).active = true;
                         GetButtonById(6).active = true;
@@ -1114,7 +1163,7 @@ class GameClient : Game
         {
             lock (uilock)
             {
-                batch.Draw(logo, new Vector2(0, 0), null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(logo.Width / 2, logo.Height / 2), logosize, SpriteEffects.None, 0f);
+                batch.Draw(logo, Vector2.Zero, null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(logo.Width / 2, logo.Height / 2), logosize, SpriteEffects.None, 0f);
             }
         }
         lock (uilock)
@@ -1126,7 +1175,7 @@ class GameClient : Game
             }
             foreach (var item in squares)
             {
-                batch.Draw(squareui, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(squareui.Width / 2, squareui.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 1f);
+                batch.Draw(squareui, Vector2.Zero, null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(squareui.Width / 2, squareui.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 1f);
             }
             foreach (var item in texts)
             {

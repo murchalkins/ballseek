@@ -10,6 +10,7 @@ class StreamReader
         while (totalReaded < 4)
         {
            int bytesReaded = stream.Read(buffer, totalReaded, 4 - totalReaded);
+            if (bytesReaded == 0) return -1;
            totalReaded += bytesReaded;
         }
         if (BitConverter.IsLittleEndian)
@@ -21,7 +22,7 @@ class StreamReader
     public static string ReadString(MemoryStream stream)
     {
         int length = ReadInt(stream);
-        if(length > 29)
+        if(length > 100)
         {
             return "";
         }

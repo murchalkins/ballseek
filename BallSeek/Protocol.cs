@@ -31,6 +31,19 @@ class Protocol
             packet.Add(id);
             return BuildPacket(packet.ToArray());
         }
+        public static byte[] LeaveServerPacket()
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(19));
+            return BuildPacket(packet.ToArray());
+        }
+        public static byte[] JoinServerPacket(int version)
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(13));
+            packet.AddRange(Converter.IntToBytes(version));
+            return BuildPacket(packet.ToArray());
+        }
     }
     public class Server
     {
@@ -106,13 +119,6 @@ class Protocol
             packet.AddRange(Converter.IntToBytes(12));
             return BuildPacket(packet.ToArray());
         }
-        public static byte[] SendVersionProtocolPacket(int version)
-        {
-            List<byte> packet = [];
-            packet.AddRange(Converter.IntToBytes(13));
-            packet.AddRange(Converter.IntToBytes(version));
-            return BuildPacket(packet.ToArray());
-        }
         public static byte[] SendTitlePacket(string title, byte colorid)
         {
             List<byte> packet = [];
@@ -140,6 +146,13 @@ class Protocol
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(17));
             packet.Add(id);
+            return BuildPacket(packet.ToArray());
+        }
+        public static byte[] KickPlayerPacket(string reason)
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(18));
+            packet.AddRange(BuildStringForPacket(reason));
             return BuildPacket(packet.ToArray());
         }
     }
