@@ -85,11 +85,6 @@ class GameClient : Game
         public Microsoft.Xna.Framework.Color color = Microsoft.Xna.Framework.Color.Black;
         public bool fit;
     }
-    class Square
-    {
-        public float width;
-        public float height;
-    }
     class Sound
     {
         public byte id;
@@ -101,7 +96,7 @@ class GameClient : Game
     float cameraposx;
     float cameraposy;
     TcpClient clientme = null!;
-    Server server = null!;
+    public Server server = null!;
     readonly GraphicsDeviceManager? devicemanager;
     byte scene;
     SpriteBatch batch = null!;
@@ -125,10 +120,8 @@ class GameClient : Game
     SoundEffect countdownbeforehunt = null!;
     float logosize;
     SpriteFont font = null!;
-    string input = "";
     List<Button> buttons = [];
     List<Text> texts = [];
-    List<Square> squares = [];
     Text inputfield = null!;
     readonly Empty mouse = new Empty { width = 1, height = 1 };
     Button selectedbutton = null!;
@@ -154,26 +147,31 @@ class GameClient : Game
         Window.Title = "BallSeek 1.1";
         Window.TextInput += (e, s) =>
         {
-            if (scene != 0) return;
-            if(s.Key == Keys.Back)
+            if (scene == 0)
             {
-                if (input.Length > 0)
+                if (s.Key == Keys.Back)
                 {
-                    input = input.Substring(0, input.Length - 1);
+                    if (inputfield.text.Length > 0)
+                    {
+                        inputfield.text = inputfield.text.Substring(0, inputfield.text.Length - 1);
+                        return;
+                    }
+                }
+                if (s.Key == Keys.Enter)
+                {
+                    if (inputfield.text.Trim() == "") return;
+                    JoinGame(inputfield.text);
+                    if (inputfield != null)
+                    {
+                        inputfield.text = "";
+                    }
                     return;
                 }
-            }
-            if(s.Key == Keys.Enter)
-            {
-                if (input.Trim() == "") return;
-                JoinGame(input);
-                input = "";
-                return;
-            }
-            string allowedchars = "qwertyuiopasdfghjklzxcvbnm1234567890.:-";
-            if (allowedchars.Contains(s.Character))
-            {
-                input += s.Character;
+                string allowedchars = "qwertyuiopasdfghjklzxcvbnm1234567890.:-";
+                if (allowedchars.Contains(s.Character))
+                {
+                    inputfield.text += s.Character;
+                }
             }
         };
         devicemanager.HardwareModeSwitch = false;
@@ -601,6 +599,14 @@ class GameClient : Game
         {
             server = new Server(this);
         }
+        else
+        {
+            if (server.disposed)
+            {
+                server.servlistener.Dispose();
+                server = new Server(this);
+            }
+        }
     }
     void KickedFromGame(string reason)
     {
@@ -644,7 +650,7 @@ class GameClient : Game
                         goto back;
                     }
                 }
-                server.servlistener.Stop();
+                server.asyncid2++;
                 server.servlistener.Dispose();
                 server = null!;
             }
@@ -674,6 +680,14 @@ class GameClient : Game
             _ = PushTitleUI(e.Message);
             return;
         }
+        if (server != null)
+        {
+            if (server.disposed)
+            {
+                server.servlistener.Dispose();
+                server = new Server(this);
+            }
+        }
         client.GetStream().Write(Protocol.Client.JoinServerPacket(clientversion));
         me = new PlayerMe();
         ToScene(1);
@@ -686,7 +700,6 @@ class GameClient : Game
         lock (uilock)
         {
             buttons.Clear();
-            squares.Clear();
             texts.Clear();
             inputfield = null!;
         }
@@ -699,12 +712,8 @@ class GameClient : Game
                     texts.Add(new Text { y = -250f, width = 3f, height = 3f, id = 4, color = Microsoft.Xna.Framework.Color.Red });
                     buttons.Add(new Button { id = 1, y = 400, width = 0.3f, height = 0.5f });
                     texts.Add(new Text { text = "Создать игру", y = 400f, width = 3f, height = 3f, id = 1 });
-
                     buttons.Add(new Button { id = 2, y = 200, width = 0.3f, height = 0.5f });
                     texts.Add(new Text { text = "Зайти в игру", y = 200f, width = 3f, height = 3f, id = 2 });
-
-                    squares.Add(new Square { width = 0.6f, height = 0.5f });
-
                     inputfield = new Text { width = 3f, height = 3f, id = 5 };
                 }
                 GetTextById(4).active = false;
@@ -882,9 +891,12 @@ class GameClient : Game
                     }
                     if (selectedbutton.id == 2)
                     {
-                        if (input.Trim() == "") return;
-                        JoinGame(input.Trim());
-                        input = "";
+                        if (inputfield.text.Trim() == "") return;
+                        JoinGame(inputfield.text.Trim());
+                        if (inputfield != null)
+                        {
+                        inputfield.text = "";
+                        }
                     }
                     if (selectedbutton.id == 3)
                     {
@@ -1173,13 +1185,10 @@ class GameClient : Game
                 if (!item.active) continue;
                 batch.Draw(squareui, new Vector2(item.x, item.y), null, item.color, 0f, new Vector2(squareui.Width / 2, squareui.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 1f);
             }
-            foreach (var item in squares)
-            {
-                batch.Draw(squareui, Vector2.Zero, null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(squareui.Width / 2, squareui.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 1f);
-            }
             foreach (var item in texts)
             {
                 if (!item.active) continue;
+                if (item.text == "") continue;
                 if (item.fit)
                 {
                     Vector2 scaletext = font.MeasureString(item.text);
@@ -1200,13 +1209,17 @@ class GameClient : Game
             {
                 if (inputfield.active)
                 {
-                    Vector2 scaletext = font.MeasureString(input);
-                    float targetscalex = inputfield.width;
-                    if (scaletext.X > 300)
+                    batch.Draw(squareui, new Vector2(inputfield.x, inputfield.y), null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(squareui.Width / 2, squareui.Height / 2), new Vector2(0.6f, 0.5f), SpriteEffects.None, 1f);
+                    if (inputfield.text != "")
                     {
-                        targetscalex = 900f / scaletext.X;
+                        Vector2 scaletext = font.MeasureString(inputfield.text);
+                        float targetscalex = inputfield.width;
+                        if (scaletext.X > 300)
+                        {
+                            targetscalex = 900f / scaletext.X;
+                        }
+                        batch.DrawString(font, inputfield.text, new Vector2(inputfield.x, inputfield.y), inputfield.color, 0f, new Vector2(scaletext.X / 2, scaletext.Y / 2), new Vector2(targetscalex, inputfield.height), SpriteEffects.None, 0f);
                     }
-                    batch.DrawString(font, input, new Vector2(inputfield.x, inputfield.y), inputfield.color, 0f, new Vector2(scaletext.X / 2, scaletext.Y / 2), new Vector2(targetscalex, inputfield.height), SpriteEffects.None, 0f);
                 }
             }
         }

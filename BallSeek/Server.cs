@@ -27,6 +27,7 @@ class Server
     public int asyncid;
     public int asyncid2;
     byte holidayid;
+    public bool disposed;
     public Server(GameClient gameclient)
     {
         clientlink = gameclient;
@@ -96,6 +97,7 @@ class Server
         catch(Exception e)
         {
             _ = clientlink.PushTitleUI(e.Message);
+            disposed = true;
             return;
         }
         int month = DateTime.Now.Month;
@@ -472,6 +474,7 @@ class Server
     }
     void JoinPlayer(Player player)
     {
+        if (player == null) return;
         player.authorized = true;
         byte newid = GenerateNewId(false);
         player.id = newid;
