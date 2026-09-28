@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using static Server;
 
 class Client
 {
@@ -20,54 +21,58 @@ class GameClient : Game
     {
         public byte id;
         public byte state = 3;
-        public float x;
-        public float y;
-        public float newx;
-        public float newy;
+        public Vector2 position;
+        public Vector2 newposition;
         public float rotation;
         public float newrotation;
+        public RectangleF angle
+        {
+            get
+            {
+                return new RectangleF(position.X - (400f / 2), position.Y - (400f / 2), 400f, 400f);
+            }
+        }
     }
     class PlayerMe
     {
         public byte id;
         public byte state = 3;
-        public float x;
-        public float y;
+        public Vector2 position;
         public float rotation;
         public RectangleF angle
         {
             get
             {
-                return new RectangleF(x - ((400f * 0.5f) / 2), y - ((400f * 0.5f) / 2), (400f * 0.5f), (400f * 0.5f));
+                return new RectangleF(position.X - ((400f * 0.5f) / 2), position.Y - ((400f * 0.5f) / 2), (400f * 0.5f), (400f * 0.5f));
             }
         }
     }
     class Empty
     {
-        public float x;
-        public float y;
-        public float width;
-        public float height;
+        public Vector2 position;
+        public Vector2 size;
         public RectangleF angle
         {
             get
             {
-                return new RectangleF(x - (width / 2), y - (height / 2), width, height);
+                return new RectangleF(position.X - (size.X / 2), position.Y - (size.Y / 2), size.X, size.Y);
             }
+        }
+        public Empty()
+        {
+            size = new Vector2(1f, 1f);
         }
     }
     class Button
     {
         public byte id;
-        public float x;
-        public float y;
-        public float width;
-        public float height;
+        public Vector2 position;
+        public Vector2 size;
         public RectangleF angle
         {
             get
             {
-                return new RectangleF(x - ((1621 * width) / 2f), y - ((278 * height) / 2f), (1621 * width), (278 * height));
+                return new RectangleF(position.X - ((1621 * size.X) / 2f), position.Y - ((278 * size.Y) / 2f), (1621 * size.X), (278 * size.Y));
             }
         }
         public bool active = true;
@@ -77,10 +82,8 @@ class GameClient : Game
     {
         public byte id;
         public string text = "";
-        public float x;
-        public float y;
-        public float width;
-        public float height;
+        public Vector2 position;
+        public Vector2 size;
         public bool active = true;
         public Microsoft.Xna.Framework.Color color = Microsoft.Xna.Framework.Color.Black;
         public bool fit;
@@ -90,11 +93,20 @@ class GameClient : Game
         public byte id;
         public SoundEffectInstance instance = null!;
     }
+    class Camera
+    {
+        public Vector2 position;
+        public RectangleF angle
+        {
+            get
+            {
+                return new RectangleF(position.X - (1920f / 2f), position.Y - (1080f / 2f), 1920f, 1080f);
+            }
+        }
+    }
     bool gamestarted;
     List<Player> players = [];
     PlayerMe me = null!;
-    float cameraposx;
-    float cameraposy;
     TcpClient clientme = null!;
     public Server server = null!;
     readonly GraphicsDeviceManager? devicemanager;
@@ -123,7 +135,7 @@ class GameClient : Game
     List<Button> buttons = [];
     List<Text> texts = [];
     Text inputfield = null!;
-    readonly Empty mouse = new Empty { width = 1, height = 1 };
+    readonly Empty mouse = new Empty();
     Button selectedbutton = null!;
     MouseState state = new MouseState();
     KeyboardState state2 = new KeyboardState();
@@ -135,6 +147,7 @@ class GameClient : Game
     int asyncid3;
     bool spectator;
     bool go;
+    Camera camera = null!;
     readonly Map map = new Map();
     List<Sound> instancesounds = [];
     readonly object instancesoundslock = new object();
@@ -262,7 +275,7 @@ class GameClient : Game
                     {
                         if (go)
                         {
-                            clientme.GetStream().Write(Protocol.Client.SetTransformPositionPlayerPacket(me.x, me.y));
+                            clientme.GetStream().Write(Protocol.Client.SetTransformPositionPlayerPacket(me.position.X, me.position.Y));
                         }
                     }
                 }
@@ -314,8 +327,7 @@ class GameClient : Game
                     byte idthis = (byte)stream.ReadByte();
                     if (me.id == idthis)
                     {
-                        me.x = x;
-                        me.y = y;
+                        me.position = new Vector2(x, y);
                     }
                     else
                     {
@@ -325,15 +337,12 @@ class GameClient : Game
                         {
                             if (teleport)
                             {
-                                player.x = x;
-                                player.y = y;
-                                player.newx = x;
-                                player.newy = y;
+                                player.position = new Vector2(x, y);
+                                player.newposition = new Vector2(x, y);
                             }
                             else
                             {
-                                player.newx = x;
-                                player.newy = y;
+                                player.newposition = new Vector2(x, y);
                             }
                         }
                     }
@@ -373,10 +382,8 @@ class GameClient : Game
                     byte stateid = (byte)stream.ReadByte();
                     byte idthis4 = (byte)stream.ReadByte();
                     Player newplayer = new Player();
-                    newplayer.x = x2;
-                    newplayer.y = y2;
-                    newplayer.newx = x2;
-                    newplayer.newy = y2;
+                    newplayer.position = new Vector2(x2, y2);
+                    newplayer.newposition = new Vector2(x2, y2);
                     newplayer.rotation = rotation2;
                     newplayer.newrotation = rotation2;
                     newplayer.id = idthis4;
@@ -455,10 +462,8 @@ class GameClient : Game
                         me = new PlayerMe();
                     }
                     me.state = 3;
-                    me.x = 0f;
-                    me.y = 0f;
-                    cameraposx = 0f;
-                    cameraposy = 0f;
+                    me.position = Vector2.Zero;
+                    camera.position = Vector2.Zero;
                     gamestarted = false;
                     target = null!;
                     spectator = false;
@@ -597,14 +602,14 @@ class GameClient : Game
     {
         if (server == null)
         {
-            server = new Server(this);
-        }
-        else
-        {
-            if (server.disposed)
+            try
             {
-                server.servlistener.Dispose();
                 server = new Server(this);
+            }
+            catch(Exception e)
+            {
+                _ = PushTitleUI(e.Message);
+                server = null!;
             }
         }
     }
@@ -625,8 +630,7 @@ class GameClient : Game
         clientme.Close();
         clientme = null!;
         me = null!;
-        cameraposx = 0f;
-        cameraposy = 0f;
+        camera = null!;
         asyncid++;
         asyncid2++;
         lock (playerslock)
@@ -680,14 +684,6 @@ class GameClient : Game
             _ = PushTitleUI(e.Message);
             return;
         }
-        if (server != null)
-        {
-            if (server.disposed)
-            {
-                server.servlistener.Dispose();
-                server = new Server(this);
-            }
-        }
         client.GetStream().Write(Protocol.Client.JoinServerPacket(clientversion));
         me = new PlayerMe();
         ToScene(1);
@@ -708,37 +704,38 @@ class GameClient : Game
             case 0:
                 lock (uilock)
                 {
-                    texts.Add(new Text { text = "IP-адрес сервера", y = -150f, width = 3f, height = 3f, id = 3, color = Microsoft.Xna.Framework.Color.White });
-                    texts.Add(new Text { y = -250f, width = 3f, height = 3f, id = 4, color = Microsoft.Xna.Framework.Color.Red });
-                    buttons.Add(new Button { id = 1, y = 400, width = 0.3f, height = 0.5f });
-                    texts.Add(new Text { text = "Создать игру", y = 400f, width = 3f, height = 3f, id = 1 });
-                    buttons.Add(new Button { id = 2, y = 200, width = 0.3f, height = 0.5f });
-                    texts.Add(new Text { text = "Зайти в игру", y = 200f, width = 3f, height = 3f, id = 2 });
-                    inputfield = new Text { width = 3f, height = 3f, id = 5 };
+                    texts.Add(new Text { text = "IP-адрес сервера", position = new Vector2(0f, -150f), size = new Vector2(3f, 3f), id = 3, color = Microsoft.Xna.Framework.Color.White });
+                    texts.Add(new Text { position = new Vector2(0f, -250f), size = new Vector2(3f, 3f), id = 4, color = Microsoft.Xna.Framework.Color.Red });
+                    buttons.Add(new Button { id = 1, position = new Vector2(0f, 400f), size = new Vector2(0.3f, 0.5f) });
+                    texts.Add(new Text { text = "Создать игру", position = new Vector2(0f, 400f), size = new Vector2(3f, 3f), id = 1 });
+                    buttons.Add(new Button { id = 2, position = new Vector2(0f, 200f), size = new Vector2(0.3f, 0.5f) });
+                    texts.Add(new Text { text = "Зайти в игру", position = new Vector2(0f, 200f), size = new Vector2(3f, 3f), id = 2 });
+                    inputfield = new Text { size = new Vector2(3f, 3f), id = 5 };
                 }
                 GetTextById(4).active = false;
                 GetTextById(4).fit = true;
                 break;
             case 1:
+                camera = new Camera();
                 map.DefaultMapTheme();
                 lock (uilock)
                 {
-                    buttons.Add(new Button { id = 3, x = -750, y = -450, width = 0.2f, height = 0.4f });
-                    texts.Add(new Text { text = "Выйти", x = -750, y = -450f, width = 3f, height = 3f, id = 4 });
+                    buttons.Add(new Button { id = 3, position = new Vector2(-750f, -450f), size = new Vector2(0.2f, 0.4f) });
+                    texts.Add(new Text { text = "Выйти", position = new Vector2(-750f, -450f), size = new Vector2(3f, 3f), id = 4 });
 
-                    buttons.Add(new Button { id = 4, x = 750, y = 450, width = 0.2f, height = 0.4f });
+                    buttons.Add(new Button { id = 4, position = new Vector2(750f, 450f), size = new Vector2(0.2f, 0.4f) });
 
-                    texts.Add(new Text { text = "Скрыться", x = 750, y = 450f, width = 3f, height = 3f, id = 5 });
+                    texts.Add(new Text { text = "Скрыться", position = new Vector2(750f, 450f), size = new Vector2(3f, 3f), id = 5 });
 
-                    buttons.Add(new Button { id = 5, x = 750, y = 450, width = 0.2f, height = 0.4f });
+                    buttons.Add(new Button { id = 5, position = new Vector2(750f, 450f), size = new Vector2(0.2f, 0.4f) });
 
-                    texts.Add(new Text { text = "Убить", x = 750, y = 450f, width = 3f, height = 3f, id = 6 });
-                    buttons.Add(new Button { id = 6, y = 200f, width = 0.3f, height = 0.4f });
+                    texts.Add(new Text { text = "Убить", position = new Vector2(750f, 450f), size = new Vector2(3f, 3f), id = 6 });
+                    buttons.Add(new Button { id = 6, position = new Vector2(0f, 200f), size = new Vector2(0.3f, 0.4f) });
 
-                    texts.Add(new Text { text = "Запустить игру", x = 0, y = 200f, width = 3f, height = 3f, id = 7 });
-                    texts.Add(new Text { y = -200f, width = 3f, height = 3f, id = 8 });
-                    texts.Add(new Text { x = 600f, y = -450f, width = 3f, height = 3f, id = 9 });
-                    texts.Add(new Text { x = 600f, y = -400f, width = 3f, height = 3f, id = 10 });
+                    texts.Add(new Text { text = "Запустить игру", position = new Vector2(0f, 200f), size = new Vector2(3f, 3f), id = 7 });
+                    texts.Add(new Text { position = new Vector2(0f, -200f), size = new Vector2(3f, 3f), id = 8 });
+                    texts.Add(new Text { position = new Vector2(600f, -450f), size = new Vector2(3f, 3f), id = 9 });
+                    texts.Add(new Text { position = new Vector2(600f, -400f), size = new Vector2(3f, 3f), id = 10 });
                 }
                 GetTextById(5).active = false;
                 GetButtonById(4).active = false;
@@ -760,7 +757,7 @@ class GameClient : Game
         if (boolmake)
         {
             GetTextById(5).text = "Появиться";
-            clientme.GetStream().Write(Protocol.Client.SetTransformPositionPlayerPacket(me.x, me.y));
+            clientme.GetStream().Write(Protocol.Client.SetTransformPositionPlayerPacket(me.position.X, me.position.Y));
         }
         else
         {
@@ -779,7 +776,7 @@ class GameClient : Game
     {
         lock (playerslock)
         {
-            return players.FirstOrDefault(item => item.state == 1 || (item.state == 3 && GetDistance(item.x, item.y, me.x, me.y) <= 200))!;
+            return players.FirstOrDefault(item => item.state == 1 || (item.state == 3 && GetDistance(item.position, me.position) <= 200))!;
         }
     }
     Player GetPlayerById(byte id)
@@ -789,9 +786,9 @@ class GameClient : Game
             return players.FirstOrDefault(item => item.id == id)!;
         }
     }
-    float GetDistance(float x1, float y1, float x2, float y2)
+    float GetDistance(Vector2 from, Vector2 to)
     {
-        return (float)Math.Sqrt(Math.Pow(x2 - x1, 2) + Math.Pow(y2 - y1, 2));
+        return (float)Math.Sqrt(Math.Pow(to.X - from.X, 2) + Math.Pow(to.Y - from.Y, 2));
     }
     Text GetTextById(byte id)
     {
@@ -838,9 +835,7 @@ class GameClient : Game
     protected override void Update(GameTime gameTime)
     {
         Matrix newmatrix = Matrix.Invert(GetUIMatrix());
-        Vector2 mousenew = Vector2.Transform(new Vector2(Mouse.GetState().X, Mouse.GetState().Y), newmatrix);
-        mouse.x = mousenew.X;
-        mouse.y = mousenew.Y;
+        mouse.position = Vector2.Transform(new Vector2(Mouse.GetState().X, Mouse.GetState().Y), newmatrix);
         if(scene == 2)
         {
             if (logosize < 0.8f)
@@ -853,8 +848,7 @@ class GameClient : Game
         {
             foreach(var item in players)
             {
-                item.x = MathHelper.Lerp(item.x, item.newx, amount);
-                item.y = MathHelper.Lerp(item.y, item.newy, amount);
+                item.position = Vector2.Lerp(item.position, item.newposition, amount);
                 float normalized = MathHelper.WrapAngle(item.newrotation - item.rotation);
                 item.rotation = MathHelper.Lerp(item.rotation, item.rotation + normalized, amount);
             }
@@ -943,19 +937,19 @@ class GameClient : Game
                                     RectangleF toprect = new RectangleF(item.angle.Left, item.angle.Top, item.angle.Width, 1);
                                     if (leftrect.IntersectsWith(me.angle))
                                     {
-                                        me.x -= 6f;
+                                        me.position.X -= 6f;
                                     }
                                     if (rightrect.IntersectsWith(me.angle))
                                     {
-                                        me.x += 6f;
+                                        me.position.X += 6f;
                                     }
                                     if (toprect.IntersectsWith(me.angle))
                                     {
-                                        me.y -= 6f;
+                                        me.position.Y -= 6f;
                                     }
                                     if (bottomrect.IntersectsWith(me.angle))
                                     {
-                                        me.y += 6f;
+                                        me.position.Y += 6f;
                                     }
                                 }
                             }
@@ -967,27 +961,26 @@ class GameClient : Game
             {
                 if (me != null)
                 {
-                    cameraposx = me.x;
-                    cameraposy = me.y;
+                    camera.position = Vector2.Lerp(camera.position, me.position, amount);
                 }
             }
             else
             {
                 if (Keyboard.GetState().IsKeyDown(Keys.W))
                 {
-                    cameraposy -= 12f;
+                    camera.position.Y -= 12f;
                 }
                 if (Keyboard.GetState().IsKeyDown(Keys.S))
                 {
-                    cameraposy += 12f;
+                    camera.position.Y += 12f;
                 }
                 if (Keyboard.GetState().IsKeyDown(Keys.A))
                 {
-                    cameraposx -= 12f;
+                    camera.position.X -= 12f;
                 }
                 if (Keyboard.GetState().IsKeyDown(Keys.D))
                 {
-                    cameraposx += 12f;
+                    camera.position.X += 12f;
                 }
             }
             if (server != null)
@@ -1046,19 +1039,19 @@ class GameClient : Game
                             {
                                 if (Keyboard.GetState().IsKeyDown(Keys.W))
                                 {
-                                    me.y -= 6f;
+                                    me.position.Y -= 6f;
                                 }
                                 if (Keyboard.GetState().IsKeyDown(Keys.S))
                                 {
-                                    me.y += 6f;
+                                    me.position.Y += 6f;
                                 }
                                 if (Keyboard.GetState().IsKeyDown(Keys.A))
                                 {
-                                    me.x -= 6f;
+                                    me.position.X -= 6f;
                                 }
                                 if (Keyboard.GetState().IsKeyDown(Keys.D))
                                 {
-                                    me.x += 6f;
+                                    me.position.X += 6f;
                                 }
                             }
                         }
@@ -1070,8 +1063,8 @@ class GameClient : Game
             Vector2 mousenew2 = Vector2.Transform(new Vector2(Mouse.GetState().X, Mouse.GetState().Y), newmatrix2);
             if (me != null)
             {
-                float newx = mousenew2.X - me.x;
-                float newy = mousenew2.Y - me.y;
+                float newx = mousenew2.X - me.position.X;
+                float newy = mousenew2.Y - me.position.Y;
                 me.rotation = (float)Math.Atan2(newy, newx);
             }
         }
@@ -1082,45 +1075,43 @@ class GameClient : Game
         GraphicsDevice.Clear(Microsoft.Xna.Framework.Color.Black);
         if (scene == 1)
         {
-            batch.Begin(SpriteSortMode.FrontToBack, transformMatrix: GetWorldMatrix());
+            batch.Begin(SpriteSortMode.FrontToBack, transformMatrix: GetWorldMatrix()); // Мир
             lock (map.lockobjects)
             {
                 foreach (var item in map.objects) // Объекты карты
                 {
-                    switch (item.type)
+                    if (camera.angle.IntersectsWith(item.angle))
                     {
-                        case 0:
-                            batch.Draw(stone, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(stone.Width / 2, stone.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0f);
-                            break;
-                        case 1:
-                            batch.Draw(wall, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(wall.Width / 2, wall.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0.1f);
-                            break;
-                        case 2:
-                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1700)
-                                batch.Draw(bed, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(bed.Width / 2, bed.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0.1f);
-                            break;
-                        case 3:
-                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1500)
-                                batch.Draw(chair, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(chair.Width / 2, chair.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0.1f);
-                            break;
-                        case 4:
-                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1500)
-                                batch.Draw(toilet, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(toilet.Width / 2, toilet.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0.1f);
-                            break;
-                        case 5:
-                            if (pumpkin != null)
-                            {
-                                if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1400)
-                                    batch.Draw(pumpkin, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(pumpkin.Width / 2, pumpkin.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0.1f);
-                            }
-                            break;
-                        case 6:
-                            if (tree != null)
-                            {
-                                if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1600)
-                                    batch.Draw(tree, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(tree.Width / 2, tree.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0.1f);
-                            }
-                            break;
+                        switch (item.type)
+                        {
+                            case 0:
+                                batch.Draw(stone, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(stone.Width / 2, stone.Height / 2), item.size, SpriteEffects.None, 0f);
+                                break;
+                            case 1:
+                                batch.Draw(wall, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(wall.Width / 2, wall.Height / 2), item.size, SpriteEffects.None, 0.1f);
+                                break;
+                            case 2:
+                                   batch.Draw(bed, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(bed.Width / 2, bed.Height / 2), item.size, SpriteEffects.None, 0.1f);
+                                break;
+                            case 3:
+                                   batch.Draw(chair, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(chair.Width / 2, chair.Height / 2), item.size, SpriteEffects.None, 0.1f);
+                                break;
+                            case 4:
+                                   batch.Draw(toilet, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(toilet.Width / 2, toilet.Height / 2), item.size, SpriteEffects.None, 0.1f);
+                                break;
+                            case 5:
+                                if (pumpkin != null)
+                                {
+                                   batch.Draw(pumpkin, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(pumpkin.Width / 2, pumpkin.Height / 2), item.size, SpriteEffects.None, 0.1f);
+                                }
+                                break;
+                            case 6:
+                                if (tree != null)
+                                {
+                                   batch.Draw(tree, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(tree.Width / 2, tree.Height / 2), item.size, SpriteEffects.None, 0.1f);
+                                }
+                                break;
+                        }
                     }
                 }
             }
@@ -1129,16 +1120,16 @@ class GameClient : Game
                 switch (me.state)
                 {
                     case 3:
-                        batch.Draw(ball, new Vector2(me.x, me.y), null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(ball.Width / 2, ball.Height / 2), 0.5f, SpriteEffects.None, 0.3f);
+                        batch.Draw(ball, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(ball.Width / 2, ball.Height / 2), 0.5f, SpriteEffects.None, 0.3f);
                         break;
                     case 2:
-                        batch.Draw(ballmurderer, new Vector2(me.x, me.y), null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(ballmurderer.Width / 2, ballmurderer.Height / 2), 0.5f, SpriteEffects.None, 0.4f);
+                        batch.Draw(ballmurderer, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(ballmurderer.Width / 2, ballmurderer.Height / 2), 0.5f, SpriteEffects.None, 0.4f);
                         break;
                     case 1:
-                        batch.Draw(balltranslucent, new Vector2(me.x, me.y), null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(balltranslucent.Width / 2, balltranslucent.Height / 2), 0.5f, SpriteEffects.None, 1f);
+                        batch.Draw(balltranslucent, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(balltranslucent.Width / 2, balltranslucent.Height / 2), 0.5f, SpriteEffects.None, 1f);
                         break;
                     case 0:
-                        batch.Draw(balldied, new Vector2(me.x, me.y), null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(balldied.Width / 2, balldied.Height / 2), 0.5f, SpriteEffects.None, 0.2f);
+                        batch.Draw(balldied, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(balldied.Width / 2, balldied.Height / 2), 0.5f, SpriteEffects.None, 0.2f);
                         break;
                 }
             }
@@ -1146,31 +1137,29 @@ class GameClient : Game
             {
                 foreach (var item in players) // Чужие силуэты
                 {
-                    switch (item.state)
+                    if (camera.angle.IntersectsWith(item.angle))
                     {
-                        case 3:
-                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1300)
-                                batch.Draw(ball, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(ball.Width / 2, ball.Height / 2), 0.5f, SpriteEffects.None, 0.3f);
-                            break;
-                        case 2:
-                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1300)
-                                batch.Draw(ballmurderer, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(ballmurderer.Width / 2, ballmurderer.Height / 2), 0.5f, SpriteEffects.None, 0.4f);
-                            break;
-                        case 1:
-                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1300)
-                                batch.Draw(balltranslucent, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(balltranslucent.Width / 2, balltranslucent.Height / 2), 0.5f, SpriteEffects.None, 1f);
-                            break;
-                        case 0:
-                            if (GetDistance(cameraposx, cameraposy, item.x, item.y) <= 1300)
-                                batch.Draw(balldied, new Vector2(item.x, item.y), null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(balldied.Width / 2, balldied.Height / 2), 0.5f, SpriteEffects.None, 0.2f);
-                            break;
+                        switch (item.state)
+                        {
+                            case 3:
+                                    batch.Draw(ball, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(ball.Width / 2, ball.Height / 2), 0.5f, SpriteEffects.None, 0.3f);
+                                break;
+                            case 2:
+                                    batch.Draw(ballmurderer, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(ballmurderer.Width / 2, ballmurderer.Height / 2), 0.5f, SpriteEffects.None, 0.4f);
+                                break;
+                            case 1:
+                                    batch.Draw(balltranslucent, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(balltranslucent.Width / 2, balltranslucent.Height / 2), 0.5f, SpriteEffects.None, 1f);
+                                break;
+                            case 0:
+                                    batch.Draw(balldied, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(balldied.Width / 2, balldied.Height / 2), 0.5f, SpriteEffects.None, 0.2f);
+                                break;
+                        }
                     }
                 }
             }
-                batch.End();
-            
+            batch.End();
         }
-        batch.Begin(transformMatrix: GetUIMatrix());
+        batch.Begin(transformMatrix: GetUIMatrix()); // Интерфейс
         if (scene == 2)
         {
             lock (uilock)
@@ -1183,7 +1172,7 @@ class GameClient : Game
             foreach (var item in buttons)
             {
                 if (!item.active) continue;
-                batch.Draw(squareui, new Vector2(item.x, item.y), null, item.color, 0f, new Vector2(squareui.Width / 2, squareui.Height / 2), new Vector2(item.width, item.height), SpriteEffects.None, 1f);
+                batch.Draw(squareui, item.position, null, item.color, 0f, new Vector2(squareui.Width / 2, squareui.Height / 2), item.size, SpriteEffects.None, 1f);
             }
             foreach (var item in texts)
             {
@@ -1192,16 +1181,16 @@ class GameClient : Game
                 if (item.fit)
                 {
                     Vector2 scaletext = font.MeasureString(item.text);
-                    float targetscalex = item.width;
+                    float targetscalex = item.size.X;
                     if (scaletext.X > 600)
                     {
                         targetscalex = 1800f / scaletext.X;
                     }
-                    batch.DrawString(font, item.text, new Vector2(item.x, item.y), item.color, 0f, new Vector2(scaletext.X / 2, scaletext.Y / 2), new Vector2(targetscalex, item.height), SpriteEffects.None, 0f);
+                    batch.DrawString(font, item.text, item.position, item.color, 0f, new Vector2(scaletext.X / 2, scaletext.Y / 2), new Vector2(targetscalex, item.size.Y), SpriteEffects.None, 0f);
                 }
                 else
                 {
-                    batch.DrawString(font, item.text, new Vector2(item.x, item.y), item.color, 0f, new Vector2(font.MeasureString(item.text).X / 2, font.MeasureString(item.text).Y / 2), new Vector2(item.width, item.height), SpriteEffects.None, 0f);
+                    batch.DrawString(font, item.text, item.position, item.color, 0f, new Vector2(font.MeasureString(item.text).X / 2, font.MeasureString(item.text).Y / 2), item.size, SpriteEffects.None, 0f);
                 }
             }
 
@@ -1209,22 +1198,21 @@ class GameClient : Game
             {
                 if (inputfield.active)
                 {
-                    batch.Draw(squareui, new Vector2(inputfield.x, inputfield.y), null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(squareui.Width / 2, squareui.Height / 2), new Vector2(0.6f, 0.5f), SpriteEffects.None, 1f);
+                    batch.Draw(squareui, inputfield.position, null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(squareui.Width / 2, squareui.Height / 2), new Vector2(0.6f, 0.5f), SpriteEffects.None, 1f);
                     if (inputfield.text != "")
                     {
                         Vector2 scaletext = font.MeasureString(inputfield.text);
-                        float targetscalex = inputfield.width;
+                        float targetscalex = inputfield.size.X;
                         if (scaletext.X > 300)
                         {
                             targetscalex = 900f / scaletext.X;
                         }
-                        batch.DrawString(font, inputfield.text, new Vector2(inputfield.x, inputfield.y), inputfield.color, 0f, new Vector2(scaletext.X / 2, scaletext.Y / 2), new Vector2(targetscalex, inputfield.height), SpriteEffects.None, 0f);
+                        batch.DrawString(font, inputfield.text, inputfield.position, inputfield.color, 0f, new Vector2(scaletext.X / 2, scaletext.Y / 2), new Vector2(targetscalex, inputfield.size.Y), SpriteEffects.None, 0f);
                     }
                 }
             }
         }
-            batch.End();
-        
+        batch.End();
     }
     Matrix GetUIMatrix()
     {
@@ -1232,6 +1220,6 @@ class GameClient : Game
     }
     Matrix GetWorldMatrix()
     {
-        return Matrix.CreateTranslation(new Vector3(-cameraposx, -cameraposy, 0f)) * Matrix.CreateScale(new Vector3(GraphicsDevice.Viewport.Width / 1920f, GraphicsDevice.Viewport.Height / 1080f, 1f)) * Matrix.CreateTranslation(GraphicsDevice.Viewport.Width / 2, GraphicsDevice.Viewport.Height / 2, 0f);
+        return Matrix.CreateTranslation(new Vector3(-camera.position.X, -camera.position.Y, 0f)) * Matrix.CreateScale(new Vector3(GraphicsDevice.Viewport.Width / 1920f, GraphicsDevice.Viewport.Height / 1080f, 1f)) * Matrix.CreateTranslation(GraphicsDevice.Viewport.Width / 2, GraphicsDevice.Viewport.Height / 2, 0f);
     }
 }
