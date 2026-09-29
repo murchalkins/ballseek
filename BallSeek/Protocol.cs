@@ -44,6 +44,12 @@ class Protocol
             packet.AddRange(Converter.IntToBytes(version));
             return BuildPacket(packet.ToArray());
         }
+        public static byte[] SendKeepAlivePacket()
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(20));
+            return BuildPacket(packet.ToArray());
+        }
     }
     public class Server
     {
@@ -153,6 +159,12 @@ class Protocol
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(18));
             packet.AddRange(BuildStringForPacket(reason));
+            return BuildPacket(packet.ToArray());
+        }
+        public static byte[] SendKeepAlivePacket()
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(21));
             return BuildPacket(packet.ToArray());
         }
     }

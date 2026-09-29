@@ -160,6 +160,10 @@ class GameClient : Game
     readonly object instancesoundslock = new object();
     readonly object uilock = new object();
     readonly object playerslock = new object();
+    float keepalivetimer = 10f;
+    bool pushedkeepalive;
+    bool keepalived;
+
     public GameClient()
     {
         devicemanager = new GraphicsDeviceManager(this);
@@ -561,6 +565,9 @@ class GameClient : Game
                     string reason = StreamReader.ReadString(stream);
                     KickedFromGame(reason);
                     break;
+                case 21:
+                    keepalived = true;
+                    break;
             }
         }
     }
@@ -673,6 +680,9 @@ class GameClient : Game
         client = null!;
         me = null!;
         camera = null!;
+        keepalivetimer = 10f;
+        keepalived = false;
+        pushedkeepalive = false;
         asyncid++;
         asyncid2++;
         lock (playerslock)
@@ -683,8 +693,6 @@ class GameClient : Game
         {
             map.objects.Clear();
         }
-        if (!kicked)
-        {
             if (server != null)
             {
                 lock (server.playerslock)
@@ -700,14 +708,13 @@ class GameClient : Game
                 server.servlistener.Dispose();
                 server = null!;
             }
-        }
+        
         StopAllSounds();
         ToScene(0);
     }
     public void JoinGame(string ip)
     {
         TcpClient client = new TcpClient();
-        this.client = client;
         client.NoDelay = true;
         string[] iparray = ip.Split(':');
         string address = iparray[0].Trim();
@@ -726,12 +733,13 @@ class GameClient : Game
             _ = PushTitleUI(e.Message);
             return;
         }
-        if (client.Connected)
-            client.GetStream().Write(Protocol.Client.JoinServerPacket(clientversion));
+        this.client = client;
         me = new PlayerMe();
         ToScene(1);
         Task.Run(PacketManager);
         Task.Run(PacketPusher);
+        if (client.Connected)
+            client.GetStream().Write(Protocol.Client.JoinServerPacket(clientversion));
     }
     void ToScene(byte scenenumber)
     {
@@ -898,14 +906,43 @@ class GameClient : Game
                 logosize += 0.005f;
             }
         }
-        float amount = (float)gameTime.ElapsedGameTime.TotalSeconds * 6f;
+        float amount = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        if(client != null)
+        {
+            if (pushedkeepalive)
+            {
+                if (keepalivetimer <= 0f)
+                {
+                    if (keepalived)
+                    {
+                        pushedkeepalive = false;
+                        keepalived = false;
+                    }
+                    else
+                    {
+                        KickedFromGame("Превышено время ожидания");
+                    }
+                }
+                else
+                {
+                    keepalivetimer -= amount;
+                }
+            }
+            else
+            {
+                keepalivetimer = 10f;
+                if (client.Connected)
+                    client.GetStream().Write(Protocol.Client.SendKeepAlivePacket());
+                pushedkeepalive = true;
+            }
+        }
         lock (playerslock)
         {
             foreach(var item in players)
             {
-                item.position = Vector2.Lerp(item.position, item.newposition, amount);
+                item.position = Vector2.Lerp(item.position, item.newposition, amount * 6f);
                 float normalized = MathHelper.WrapAngle(item.newrotation - item.rotation);
-                item.rotation = MathHelper.Lerp(item.rotation, item.rotation + normalized, amount);
+                item.rotation = MathHelper.Lerp(item.rotation, item.rotation + normalized, amount * 6f);
             }
         }
         lock (uilock)
@@ -1027,7 +1064,7 @@ class GameClient : Game
             {
                 if (me != null)
                 {
-                    camera.position = Vector2.Lerp(camera.position, me.position, amount);
+                    camera.position = Vector2.Lerp(camera.position, me.position, amount * 6f);
                 }
             }
             else

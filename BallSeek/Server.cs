@@ -14,6 +14,7 @@ class Server
         public float y;
         public float rotation;
         public bool authorized;
+        public short ticks = 300;
     }
     public readonly object playerslock = new object();
     public List<Player> players = [];
@@ -46,11 +47,11 @@ class Server
             holidayid = 2;
         }
         clientlink.JoinGame("127.0.0.1");
-        Task.Run(Ticking);
+        Task.Run(HolidayListener);
         Task.Run(PlayerListener);
-        Task.Run(ProcessServer);
+        Task.Run(GameListener);
     }
-    async Task ProcessServer()
+    async Task GameListener()
     {
         try
         {
@@ -213,9 +214,9 @@ class Server
                 }
             }
         }
-        Task.Run(TimeHandler);
+        Task.Run(TimeListener);
     }
-    async Task Ticking()
+    async Task HolidayListener()
     {
         try
         {
@@ -283,7 +284,7 @@ class Server
             return;
         }
     }
-    async Task TimeHandler()
+    async Task TimeListener()
     {
         try
         {
@@ -518,11 +519,34 @@ class Server
         if (player.client.Connected)
             player.client.Close();
     }
+    async Task KeepAliveManager(Player player)
+    {
+        try
+        {
+            while (players.Contains(player))
+            {
+                if(player.ticks <= 0)
+                {
+                    RemovePlayer(player);
+                }
+                else
+                {
+                    player.ticks--;
+                }
+                    await Task.Delay(50);
+            }
+        }
+        catch
+        {
+            return;
+        }
+    }
     void JoinPlayer(Player player)
     {
         if (player == null) return;
             player.authorized = true;
-            byte newid = GenerateNewId(false);
+        Task.Run(() => KeepAliveManager(player));
+        byte newid = GenerateNewId(false);
             player.id = newid;
         if (player.client.Connected)
             player.client.GetStream().Write(Protocol.Server.SetPlayerIdPacket(newid));
@@ -575,7 +599,7 @@ class Server
     void PlayerPacketHandler(Player player)
     {
             NetworkStream stream = player.client.GetStream();
-            while (true)
+            while (players.Contains(player))
             {
                 Task.Run(() => PacketWaiter(player));
                 int packetlength = StreamReader.ReadInt(stream);
@@ -596,11 +620,11 @@ class Server
                     totalReaded += bytesReaded;
 
                 }
-                HandlePacket(buffer, player);
+                HandledPacket(buffer, player);
             }
         }
     
-    void HandlePacket(byte[] packet, Player player)
+    void HandledPacket(byte[] packet, Player player)
     {
         using (MemoryStream stream = new MemoryStream(packet))
         {
@@ -608,6 +632,7 @@ class Server
             switch (packetid)
             {
                 case 1:
+                    if (!player.authorized) break;
                     if (player.died || player.disguised || player.id == 0) break;
                     if (!gamestarted) break;
                     float x = StreamReader.ReadFloat(stream);
@@ -628,6 +653,7 @@ class Server
                     }
                     break;
                 case 2:
+                    if (!player.authorized) break;
                     if (player.died || player.id == 0) break;
                     float rotation = StreamReader.ReadFloat(stream);
                     player.rotation = rotation;
@@ -663,6 +689,7 @@ class Server
                     }
                     break;
                 case 3:
+                    if (!player.authorized) break;
                     if (!gamestarted) break;
                     if (player.died || player.murderer || player.id == 0) break;
                     byte disguise = (byte)stream.ReadByte();
@@ -725,6 +752,7 @@ class Server
                     player.disguised = disguise2;
                     break;
                 case 4:
+                    if (!player.authorized) break;
                     if (!gamestarted) break;
                     if (!player.murderer) break;
                     byte idplayer = (byte)stream.ReadByte();
@@ -813,6 +841,12 @@ class Server
                     {
                         JoinPlayer(player);
                     }
+                    break;
+                case 20:
+                    if (!player.authorized) break;
+                    player.ticks = 300;
+                    if (player.client.Connected)
+                        player.client.GetStream().Write(Protocol.Server.SendKeepAlivePacket());
                     break;
             }
         }
