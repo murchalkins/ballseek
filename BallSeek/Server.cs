@@ -24,7 +24,7 @@ class Server
     public TcpListener servlistener = null!;
     public GameClient clientlink;
     int timer;
-    public int asyncid;
+    int asyncid;
     public int asyncid2;
     byte holidayid;
     public Server(GameClient gameclient)
