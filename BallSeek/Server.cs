@@ -515,7 +515,8 @@ class Server
             {
                 players.Remove(player);
             }
-            player.client.Dispose();
+        if (player.client.Connected)
+            player.client.Close();
     }
     void JoinPlayer(Player player)
     {

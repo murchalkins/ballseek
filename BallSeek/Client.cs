@@ -111,10 +111,10 @@ class GameClient : Game
         public Vector2 size;
         public bool active = true;
     }
+    TcpClient client = null!;
     bool gamestarted;
     List<Player> players = [];
     PlayerMe me = null!;
-    TcpClient clientme = null!;
     Server server = null!;
     readonly GraphicsDeviceManager? devicemanager;
     byte scene;
@@ -291,13 +291,15 @@ class GameClient : Game
                         {
                             if (go)
                             {
-                                clientme.GetStream().Write(Protocol.Client.SetTransformPositionPlayerPacket(me.position.X, me.position.Y));
+                                if(client.Connected)
+                                   client.GetStream().Write(Protocol.Client.SetTransformPositionPlayerPacket(me.position.X, me.position.Y));
                             }
                         }
                     }
                     if (me.state == 2 || me.state == 3 || me.state == 1)
                     {
-                        clientme.GetStream().Write(Protocol.Client.SetTransformRotationPlayerPacket(me.rotation));
+                        if (client.Connected)
+                            client.GetStream().Write(Protocol.Client.SetTransformRotationPlayerPacket(me.rotation));
                     }
                 }
                 await Task.Delay(50);
@@ -310,7 +312,7 @@ class GameClient : Game
     }
     void PacketManager()
     {
-        NetworkStream stream = clientme.GetStream();
+        NetworkStream stream = client.GetStream();
         while (true)
         {
             int packetlength = 0;
@@ -660,13 +662,15 @@ class GameClient : Game
     {
         if (!kicked)
         {
-            clientme.GetStream().Write(Protocol.Client.LeaveServerPacket());
+            if (client.Connected)
+                client.GetStream().Write(Protocol.Client.LeaveServerPacket());
         }
         gamestarted = false;
         spectator = false;
         go = false;
-        clientme.Close();
-        clientme = null!;
+        if (client.Connected)
+            client.Close();
+        client = null!;
         me = null!;
         camera = null!;
         asyncid++;
@@ -703,7 +707,7 @@ class GameClient : Game
     public void JoinGame(string ip)
     {
         TcpClient client = new TcpClient();
-        clientme = client;
+        this.client = client;
         client.NoDelay = true;
         string[] iparray = ip.Split(':');
         string address = iparray[0].Trim();
@@ -722,7 +726,8 @@ class GameClient : Game
             _ = PushTitleUI(e.Message);
             return;
         }
-        client.GetStream().Write(Protocol.Client.JoinServerPacket(clientversion));
+        if (client.Connected)
+            client.GetStream().Write(Protocol.Client.JoinServerPacket(clientversion));
         me = new PlayerMe();
         ToScene(1);
         Task.Run(PacketManager);
@@ -748,8 +753,8 @@ class GameClient : Game
                     texts.Add(new Text { text = "Создать сервер", position = new Vector2(0f, 400f), size = new Vector2(3f, 3f), id = 3 });
                     buttons.Add(new Button { id = 2, position = new Vector2(0f, 200f), size = new Vector2(0.3f, 0.5f) });
                     texts.Add(new Text { text = "Зайти на сервер", position = new Vector2(0f, 200f), size = new Vector2(3f, 3f), id = 4 });
-                    buttons.Add(new Button { id = 3, position = new Vector2(650f, 400f), size = new Vector2(0.3f, 0.5f) });
-                    texts.Add(new Text { text = "Выйти из игры", position = new Vector2(650f, 400f), size = new Vector2(3f, 3f), id = 5 });
+                    buttons.Add(new Button { id = 3, position = new Vector2(650f, 420f), size = new Vector2(0.3f, 0.5f) });
+                    texts.Add(new Text { text = "Выйти из игры", position = new Vector2(650f, 420f), size = new Vector2(3f, 3f), id = 5 });
                     inputfield = new InputField { size = new Vector2(3f, 3f), id = 1 };
                 }
                 GetTextById(2).active = false;
@@ -797,19 +802,22 @@ class GameClient : Game
         if (boolmake)
         {
             GetTextById(2).text = "Появиться";
-            clientme.GetStream().Write(Protocol.Client.SetTransformPositionPlayerPacket(me.position.X, me.position.Y));
+            if (client.Connected)
+                client.GetStream().Write(Protocol.Client.SetTransformPositionPlayerPacket(me.position.X, me.position.Y));
         }
         else
         {
             GetTextById(2).text = "Скрыться";
         }
-            clientme.GetStream().Write(Protocol.Client.SwitchDisguisePlayerPacket(boolmake));
+        if (client.Connected)
+            client.GetStream().Write(Protocol.Client.SwitchDisguisePlayerPacket(boolmake));
     }
     void Kill(Player player)
     {
         if(player != null)
         {
-            clientme.GetStream().Write(Protocol.Client.KillPlayerPacket(player.id));
+            if (client.Connected)
+                client.GetStream().Write(Protocol.Client.KillPlayerPacket(player.id));
         }
     }
     Player GetTarget()
@@ -1218,15 +1226,15 @@ class GameClient : Game
             batch.End();
         }
         batch.Begin(transformMatrix: GetUIMatrix()); // Интерфейс
-        if (scene == 2)
-        {
-            lock (uilock)
-            {
-                batch.Draw(logo, Vector2.Zero, null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(logo.Width / 2, logo.Height / 2), logosize, SpriteEffects.None, 0f);
-            }
-        }
         lock (uilock)
         {
+            if (scene == 2)
+            {
+                lock (uilock)
+                {
+                    batch.Draw(logo, Vector2.Zero, null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(logo.Width / 2, logo.Height / 2), logosize, SpriteEffects.None, 0f);
+                }
+            }
             foreach (var item in buttons)
             {
                 if (!item.active) continue;
