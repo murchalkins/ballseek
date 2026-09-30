@@ -352,25 +352,26 @@ class GameClient : Game
                     float x = StreamReader.ReadFloat(stream);
                     float y = StreamReader.ReadFloat(stream);
                     byte idthis = (byte)stream.ReadByte();
-                    if (me.id == idthis)
+                    if(me != null)
                     {
-                        me.position = new Vector2(x, y);
-                    }
-                    else
-                    {
-                        bool teleport = (byte)stream.ReadByte() == 1 ? true : false;
-                        Player player = GetPlayerById(idthis);
-                        if(player != null)
+                        if(me.id == idthis)
                         {
-                            if (teleport)
-                            {
-                                player.position = new Vector2(x, y);
-                                player.newposition = new Vector2(x, y);
-                            }
-                            else
-                            {
-                                player.newposition = new Vector2(x, y);
-                            }
+                            me.position = new Vector2(x, y);
+                            break;
+                        }
+                    }
+                    bool teleport = (byte)stream.ReadByte() == 1 ? true : false;
+                    Player player = GetPlayerById(idthis);
+                    if (player != null)
+                    {
+                        if (teleport)
+                        {
+                            player.position = new Vector2(x, y);
+                            player.newposition = new Vector2(x, y);
+                        }
+                        else
+                        {
+                            player.newposition = new Vector2(x, y);
                         }
                     }
                     break;
