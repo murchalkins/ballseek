@@ -991,7 +991,7 @@ class GameClient : Game
                     {
                         Environment.Exit(0);
                     }
-                    return;
+                    goto next;
                 }
                 if (scene == 1)
                 {
@@ -1016,7 +1016,7 @@ class GameClient : Game
                 }
             }
             }
-        
+    next:
         state = Mouse.GetState();
         if (Keyboard.GetState().IsKeyUp(Keys.F11) && state2.IsKeyDown(Keys.F11))
         {
