@@ -972,51 +972,50 @@ class GameClient : Game
             {
             if (selectedbutton != null)
             {
-                if (scene == 0)
+                switch (scene)
                 {
-                    if (selectedbutton.id == 1)
-                    {
-                        CreateGame();
-                    }
-                    if (selectedbutton.id == 2)
-                    {
-                        if (inputfield.text.Trim() == "") return;
-                        JoinGame(inputfield.text.Trim());
-                        if (inputfield != null)
+                    case 0:
+                        if (selectedbutton.id == 1)
                         {
-                            inputfield.text = "";
+                            CreateGame();
                         }
-                    }
-                    if(selectedbutton.id == 3)
-                    {
-                        Environment.Exit(0);
-                    }
-                    goto next;
-                }
-                if (scene == 1)
-                {
-                    if (selectedbutton.id == 1)
-                    {
-                        LeaveGame(false);
-                    }
-                    if (selectedbutton.id == 2)
-                    {
-                        Disguise();
-                    }
-                    if (selectedbutton.id == 3)
-                    {
-                        Kill(target);
-                    }
-                    if (selectedbutton.id == 4)
-                    {
-                        GetTextById(4).active = false;
-                        GetButtonById(4).active = false;
-                        server.StartGame();
-                    }
+                        if (selectedbutton.id == 2)
+                        {
+                            if (inputfield.text.Trim() == "") return;
+                            JoinGame(inputfield.text.Trim());
+                            if (inputfield != null)
+                            {
+                                inputfield.text = "";
+                            }
+                        }
+                        if (selectedbutton.id == 3)
+                        {
+                            Environment.Exit(0);
+                        }
+                        break;
+                    case 1:
+                        if (selectedbutton.id == 1)
+                        {
+                            LeaveGame(false);
+                        }
+                        if (selectedbutton.id == 2)
+                        {
+                            Disguise();
+                        }
+                        if (selectedbutton.id == 3)
+                        {
+                            Kill(target);
+                        }
+                        if (selectedbutton.id == 4)
+                        {
+                            GetTextById(4).active = false;
+                            GetButtonById(4).active = false;
+                            server.StartGame();
+                        }
+                        break;
                 }
             }
-            }
-    next:
+        }
         state = Mouse.GetState();
         if (Keyboard.GetState().IsKeyUp(Keys.F11) && state2.IsKeyDown(Keys.F11))
         {
