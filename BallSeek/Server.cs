@@ -21,22 +21,20 @@ class Server
     List<byte> murderervision = [];
     Random random = new Random();
     public bool gamestarted;
-    const int serverversion = 4;
-    public TcpListener servlistener = null!;
-    public GameClient clientlink;
     int timer;
     int asyncid;
     public int asyncid2;
     byte holidayid;
-    public Server(GameClient gameclient)
+    public TcpListener serverlistener = null!;
+    const int serverversion = 4;
+    public Server()
     {
-        clientlink = gameclient;
         CreateServer();
     }
     void CreateServer()
     {
-        servlistener = new TcpListener(IPAddress.Any, 8080);
-        servlistener.Start();
+        serverlistener = new TcpListener(IPAddress.Any, 8080);
+        serverlistener.Start();
         int month = DateTime.Now.Month;
         if (month == 10 || month == 11)
         {
@@ -46,7 +44,7 @@ class Server
         {
             holidayid = 2;
         }
-        clientlink.JoinGame("127.0.0.1");
+        References.gameclient.JoinGame("127.0.0.1");
         Task.Run(HolidayListener);
         Task.Run(PlayerListener);
         Task.Run(GameListener);
@@ -119,7 +117,7 @@ class Server
             {
                 try
                 {
-                    TcpClient client = await servlistener.AcceptTcpClientAsync();
+                    TcpClient client = await serverlistener.AcceptTcpClientAsync();
                     client.NoDelay = true;
                     if (players.Count + 1 > 255)
                     {
