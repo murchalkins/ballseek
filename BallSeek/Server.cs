@@ -14,7 +14,7 @@ class Server
         public float y;
         public float rotation;
         public bool authorized;
-        public short ticks = 300;
+        public short ticks = 400;
     }
     public readonly object playerslock = new object();
     public List<Player> players = [];
@@ -842,7 +842,7 @@ class Server
                     break;
                 case 20:
                     if (!player.authorized) break;
-                    player.ticks = 300;
+                    player.ticks = 400;
                     if (player.client.Connected)
                         player.client.GetStream().Write(Protocol.Server.SendKeepAlivePacket());
                     break;
