@@ -143,6 +143,7 @@ class GameClient : Game
     float keepalivetimer = 10f;
     bool pushedkeepalive;
     bool keepalived;
+    Dictionary<string, bool> settings = [];
     const int clientversion = 4;
 
     public GameClient()
@@ -153,7 +154,7 @@ class GameClient : Game
         Window.Title = "BallSeek 1.1";
         Window.TextInput += (e, s) =>
         {
-            if (scene == 0)
+            if (scene == 1)
             {
                 if (s.Key == Keys.Back)
                 {
@@ -180,10 +181,24 @@ class GameClient : Game
                 }
             }
         };
+        LoadSettings();
         devicemanager.HardwareModeSwitch = false;
         devicemanager.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width / 2;
         devicemanager.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height / 2;
         devicemanager.ApplyChanges();
+    }
+    void LoadSettings()
+    {
+        string userspath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        string folderpath = Path.Combine(userspath + @"\AppData\Local\BallSeek");
+        string settingspath = Path.Combine(folderpath + @"\settings.txt");
+        if (!Directory.Exists(folderpath))
+        {
+            Directory.CreateDirectory(folderpath);
+            File.WriteAllText(settingspath, "sound=true");
+        }
+        string[][] content = File.ReadAllText(settingspath).Split('\n').Select(item => item.Split('=')).ToArray();
+        Dictionary<string, bool> dictionarycontent = content.ToDictionary(item => item[0].Trim(), item => bool.Parse(item[1].Trim()));
     }
     async Task PlaySound(SoundEffectInstance instance, byte seconds, byte id)
     {
@@ -439,14 +454,14 @@ class GameClient : Game
                         GetTextById(7).text = "Роль: Мирный";
                         GetTextById(7).color = Microsoft.Xna.Framework.Color.Lime;
                         go = true;
-                        _ = PushTitleScene1("Матч начался, прячься!", 1);
+                        _ = PushTitleScene2("Матч начался, прячься!", 1);
                     }
                     if (me.state == 2)
                     {
                         GetTextById(7).text = "Роль: Убийца";
                         GetTextById(7).color = Microsoft.Xna.Framework.Color.Red;
                         Task.Run(AllowingMove);
-                        _ = PushTitleScene1("Ты выйдешь на охоту через 30 секунд", 1);
+                        _ = PushTitleScene2("Ты выйдешь на охоту через 30 секунд", 1);
                     }
                     break;
                 case 11:
@@ -492,7 +507,7 @@ class GameClient : Game
                         LeaveGame(false);
                         break;
                     }
-                    _ = PushTitleScene1(title, colorid);
+                    _ = PushTitleScene2(title, colorid);
                     break;
                 case 15:
                     float time = (float)Math.Round(StreamReader.ReadInt(stream) / 60f, 1);
@@ -558,14 +573,14 @@ class GameClient : Game
                 return;
             }
             go = true;
-            _ = PushTitleScene1("Ты вышел на охоту!", 1);
+            _ = PushTitleScene2("Ты вышел на охоту!", 1);
         }
         catch
         {
             return;
         }
     }
-    async Task PushTitleScene1(string text, byte color)
+    async Task PushTitleScene2(string text, byte color)
     {
         try
         {
@@ -599,7 +614,7 @@ class GameClient : Game
             return;
         }
     }
-    public async Task PushTitleScene0(string text)
+    public async Task PushTitleScene1(string text)
     {
         try
         {
@@ -630,7 +645,7 @@ class GameClient : Game
             }
             catch(Exception e)
             {
-                _ = PushTitleScene0(e.Message);
+                _ = PushTitleScene1(e.Message);
                 References.server = null!;
             }
         }
@@ -638,7 +653,7 @@ class GameClient : Game
     void KickedFromGame(string reason)
     {
         LeaveGame(true);
-        _ = PushTitleScene0(reason);
+        _ = PushTitleScene1(reason);
     }
     void LeaveGame(bool kicked)
     {
@@ -685,7 +700,7 @@ class GameClient : Game
             }
         
         StopAllSounds();
-        ToScene(0);
+        ToScene(1);
     }
     public void JoinGame(string ip)
     {
@@ -705,12 +720,12 @@ class GameClient : Game
         }
         catch(Exception e)
         {
-            _ = PushTitleScene0(e.Message);
+            _ = PushTitleScene1(e.Message);
             return;
         }
         this.client = client;
         me = new PlayerMe();
-        ToScene(1);
+        ToScene(2);
         Task.Run(PacketManager);
         Task.Run(PacketPusher);
         if (client.Connected)
@@ -727,7 +742,7 @@ class GameClient : Game
         }
         switch (scenenumber)
         {
-            case 0:
+            case 1:
                 lock (uilock)
                 {
                     texts.Add(new Text { text = "IP-адрес сервера", position = new Vector2(0f, -150f), size = new Vector2(3f, 3f), id = 1, color = Microsoft.Xna.Framework.Color.White });
@@ -743,7 +758,7 @@ class GameClient : Game
                 GetTextById(2).active = false;
                 GetTextById(2).fit = true;
                 break;
-            case 1:
+            case 2:
                 camera = new Camera();
                 map.DefaultMapTheme();
                 lock (uilock)
@@ -841,7 +856,6 @@ class GameClient : Game
         References.texturemanager = new TextureManager();
         References.soundmanager = new SoundManager();
         font = Content.Load<SpriteFont>("fonts/font");
-        ToScene(2);
         Task.Run(LogoRun);
     }
     async Task LogoRun()
@@ -849,7 +863,7 @@ class GameClient : Game
         try
         {
             await Task.Delay(3000);
-            ToScene(0);
+            ToScene(1);
         }
         catch
         {
@@ -860,7 +874,7 @@ class GameClient : Game
     {
         Matrix newmatrix = Matrix.Invert(GetUIMatrix());
         mouse.position = Vector2.Transform(new Vector2(Mouse.GetState().X, Mouse.GetState().Y), newmatrix);
-        if(scene == 2)
+        if(scene == 0)
         {
             if (logosize < 0.8f)
             {
@@ -934,7 +948,7 @@ class GameClient : Game
             {
                 switch (scene)
                 {
-                    case 0:
+                    case 1:
                         if (selectedbutton.id == 1)
                         {
                             CreateGame();
@@ -953,7 +967,7 @@ class GameClient : Game
                             Environment.Exit(0);
                         }
                         break;
-                    case 1:
+                    case 2:
                         if (selectedbutton.id == 1)
                         {
                             LeaveGame(false);
@@ -982,7 +996,7 @@ class GameClient : Game
             ChangeFullScreen();
         }
         state2 = Keyboard.GetState();
-        if (scene == 1)
+        if (scene == 2)
         {
             if(me != null)
             {
@@ -1136,7 +1150,7 @@ class GameClient : Game
     protected override void Draw(GameTime gameTime)
     {
         GraphicsDevice.Clear(Microsoft.Xna.Framework.Color.Black);
-        if (scene == 1)
+        if (scene == 2)
         {
             batch.Begin(SpriteSortMode.FrontToBack, transformMatrix: GetWorldMatrix()); // Мир
             lock (map.lockobjects)
@@ -1197,7 +1211,7 @@ class GameClient : Game
         batch.Begin(transformMatrix: GetUIMatrix()); // Интерфейс
         lock (uilock)
         {
-            if (scene == 2)
+            if (scene == 0)
             {
                 lock (uilock)
                 {
