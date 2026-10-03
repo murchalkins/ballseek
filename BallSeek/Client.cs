@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Net;
 using System.Net.Sockets;
+using System.Runtime.InteropServices;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
@@ -143,6 +144,7 @@ class GameClient : Game
     float keepalivetimer = 10f;
     bool pushedkeepalive;
     bool keepalived;
+    bool pressedcopy;
     Dictionary<string, bool> settings = [];
     const int clientversion = 4;
 
@@ -168,10 +170,6 @@ class GameClient : Game
                 {
                     if (inputfield.text.Trim() == "") return;
                     JoinGame(inputfield.text);
-                    if (inputfield != null)
-                    {
-                        inputfield.text = "";
-                    }
                     return;
                 }
                 string allowedchars = "qwertyuiopasdfghjklzxcvbnm1234567890.:-";
@@ -187,6 +185,20 @@ class GameClient : Game
         devicemanager.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height / 2;
         devicemanager.ApplyChanges();
     }
+    [DllImport("user32.dll", SetLastError = true)]
+    static extern bool OpenClipboard(IntPtr hWndNewOwner);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    static extern IntPtr GetClipboardData(uint uFormat);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern IntPtr GlobalLock(IntPtr hMem);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool GlobalUnlock(IntPtr handle);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    static extern bool CloseClipboard();
     void LoadSettings()
     {
         string userspath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -309,6 +321,34 @@ class GameClient : Game
         catch
         {
             return;
+        }
+    }
+    string Paste()
+    {
+        if (!OpenClipboard(IntPtr.Zero))
+        {
+            return null!;
+        }
+        try
+        {
+            IntPtr address = GetClipboardData(13);
+            IntPtr lockedaddress = GlobalLock(address);
+            if(lockedaddress == IntPtr.Zero)
+            {
+                return null!;
+            }
+            try
+            {
+                return Marshal.PtrToStringUni(lockedaddress)!;
+            }
+            finally
+            {
+                GlobalUnlock(address);
+            }
+        }
+        finally
+        {
+            CloseClipboard();
         }
     }
     void PacketManager()
@@ -720,6 +760,7 @@ class GameClient : Game
         }
         catch(Exception e)
         {
+            inputfield.text = "";
             _ = PushTitleScene1(e.Message);
             return;
         }
@@ -957,10 +998,6 @@ class GameClient : Game
                         {
                             if (inputfield.text.Trim() == "") return;
                             JoinGame(inputfield.text.Trim());
-                            if (inputfield != null)
-                            {
-                                inputfield.text = "";
-                            }
                         }
                         if (selectedbutton.id == 3)
                         {
@@ -996,12 +1033,56 @@ class GameClient : Game
             ChangeFullScreen();
         }
         state2 = Keyboard.GetState();
+        if (scene == 1)
+        {
+            if (Keyboard.GetState().IsKeyDown(Keys.LeftControl) && Keyboard.GetState().IsKeyDown(Keys.V))
+            {
+                if (!pressedcopy)
+                {
+                    pressedcopy = true;
+                    Task.Run(async () =>
+                    {
+                        string allowedchars = "qwertyuiopasdfghjklzxcvbnm1234567890.:-";
+                        while (pressedcopy)
+                        {
+                            if (inputfield != null)
+                            {
+                                string text = Paste();
+                                if (text != null)
+                                {
+                                    foreach (var item in text)
+                                    {
+                                        if (!allowedchars.Contains(item))
+                                        {
+                                            goto back;
+                                        }
+                                    }
+                                    inputfield.text += text;
+                                }
+                            }
+                            back:
+                            await Task.Delay(300);
+                        }
+                    });
+                }
+            }
+            else
+            {
+                pressedcopy = false;
+            }
+        }
+        else
+        {
+            pressedcopy = false;
+        }
         if (scene == 2)
         {
-            if(me != null)
+            if (me != null)
             {
-                if(me.state == 3 || me.state == 2) {
-                    lock (map.lockobjects) {
+                if (me.state == 3 || me.state == 2)
+                {
+                    lock (map.lockobjects)
+                    {
                         foreach (var item in map.objects)
                         {
                             if (item.collide)
