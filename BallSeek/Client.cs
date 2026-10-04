@@ -415,7 +415,7 @@ class GameClient : Game
             int packetid = StreamReader.ReadInt(stream);
             switch (packetid)
             {
-                case 5:
+                case 8:
                     float x = StreamReader.ReadFloat(stream);
                     float y = StreamReader.ReadFloat(stream);
                     byte idthis = (byte)stream.ReadByte();
@@ -442,7 +442,7 @@ class GameClient : Game
                         }
                     }
                     break;
-                case 6:
+                case 9:
                     float rotation = StreamReader.ReadFloat(stream);
                     byte idthis2 = (byte)stream.ReadByte();
                     if (me != null)
@@ -459,7 +459,7 @@ class GameClient : Game
                         player2.newrotation = rotation;
                     }
                     break;
-                case 7:
+                case 10:
                     byte idthis3 = (byte)stream.ReadByte();
                     Player player3 = GetPlayerById(idthis3);
                     lock (playerslock)
@@ -470,7 +470,7 @@ class GameClient : Game
                         }
                     }
                     break;
-                case 8:
+                case 11:
                     float x2 = StreamReader.ReadFloat(stream);
                     float y2 = StreamReader.ReadFloat(stream);
                     float rotation2 = StreamReader.ReadFloat(stream);
@@ -488,7 +488,7 @@ class GameClient : Game
                         players.Add(newplayer);
                     }
                     break;
-                case 9:
+                case 12:
                     byte state = (byte)stream.ReadByte();
                     byte idthis5 = (byte)stream.ReadByte();
                     if (me != null)
@@ -512,7 +512,7 @@ class GameClient : Game
                         }
                     }
                     break;
-                case 10:
+                case 13:
                     GetTextById(7).active = true;
                     SoundEffectInstance countdownbeforehuntinstance = General.soundmanager.countdownbeforehunt.CreateInstance();
                     _ = PlaySound(countdownbeforehuntinstance, 36, 4);
@@ -534,7 +534,7 @@ class GameClient : Game
                         _ = PushTitleScene2("Ты выйдешь на охоту через 30 секунд", 1);
                     }
                     break;
-                case 11:
+                case 14:
                     byte idthis6 = (byte)stream.ReadByte();
                     if(idthis6 == 0)
                     {
@@ -545,7 +545,7 @@ class GameClient : Game
                     }
                     me.id = idthis6;
                     break;
-                case 12:
+                case 15:
                     go = false;
                     StopSoundsById(4);
                     if (me == null)
@@ -569,7 +569,7 @@ class GameClient : Game
                         players.Clear();
                     }
                     break;
-                case 14:
+                case 16:
                     byte colorid = (byte)stream.ReadByte();
                     string title = StreamReader.ReadString(stream);
                     if(title == "")
@@ -579,12 +579,12 @@ class GameClient : Game
                     }
                     _ = PushTitleScene2(title, colorid);
                     break;
-                case 15:
+                case 17:
                     float time = (float)Math.Round(StreamReader.ReadInt(stream) / 60f, 1);
                     GetTextById(6).active = true;
                     GetTextById(6).text = $"Осталось времени: {time}м";
                     break;
-                case 16:
+                case 18:
                     byte soundid = (byte)stream.ReadByte();
                     switch (soundid)
                     {
@@ -606,7 +606,7 @@ class GameClient : Game
                             break;
                     }
                     break;
-                case 17:
+                case 19:
                     byte holidayid = (byte)stream.ReadByte();
                     switch (holidayid)
                     {
@@ -621,7 +621,7 @@ class GameClient : Game
                             break;
                     }
                     break;
-                case 18:
+                case 20:
                     string reason = StreamReader.ReadString(stream);
                     KickedFromGame(reason);
                     break;

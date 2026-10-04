@@ -823,10 +823,10 @@ class Server
                         victim.disguised = false;
                     }
                     break;
-                case 19:
+                case 5:
                     RemovePlayer(player);
                     break;
-                case 13:
+                case 6:
                     if (player.authorized) break;
                     int clientversion = StreamReader.ReadInt(stream);
                     if (clientversion < General.version || clientversion > General.version)
@@ -839,7 +839,7 @@ class Server
                         JoinPlayer(player);
                     }
                     break;
-                case 20:
+                case 7:
                     if (!player.authorized) break;
                     player.ticks = 400;
                     if (player.client.Connected)

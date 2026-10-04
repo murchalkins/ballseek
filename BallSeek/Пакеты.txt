@@ -21,23 +21,23 @@ KillPlayerPacket(Идентификатор: 4) 5 байтов
 int - Идентификатор пакета
 byte - Идентификатор игрока
 }
-LeaveServerPacket(Идентификатор: 19) 4 байта
+LeaveServerPacket(Идентификатор: 5) 4 байта
 {
 int - Идентификатор пакета
 }
-JoinServerPacket(Идентификатор: 13) 8 байтов
+JoinServerPacket(Идентификатор: 6) 8 байтов
 {
 int - Идентификатор пакета
 int - Версия протокола клиента
 }
-SendKeepAlivePacket(Идентификатор: 20) 4 байта
+SendKeepAlivePacket(Идентификатор: 7) 4 байта
 {
 int - Идентификатор пакета
 }
 }
 Пакеты, которые отправляет сервер
 {
-SetTransformPositionPlayerPacket(Идентификатор: 5) 13-14 байтов
+SetTransformPositionPlayerPacket(Идентификатор: 8) 13-14 байтов
 {
 int - Идентификатор пакета
 float - Позиция X
@@ -45,18 +45,18 @@ float - Позиция Y
 byte - Идентификатор игрока
 bool - Телепорт (Этот параметр имеется, если нужно изменить позицию чужого)
 }
-SetTransformRotationPlayerPacket(Идентификатор: 6) 9 байтов
+SetTransformRotationPlayerPacket(Идентификатор: 9) 9 байтов
 {
 int - Идентификатор пакета
 float - Вращение
 byte - Идентификатор игрока
 }
-DestroyPlayerPacket(Идентификатор: 7) 5 байтов
+DestroyPlayerPacket(Идентификатор: 10) 5 байтов
 {
 int - Идентификатор пакета
 byte - Идентификатор игрока
 }
-InstantiatePlayerPacket(Идентификатор: 8) 18 байтов
+InstantiatePlayerPacket(Идентификатор: 11) 18 байтов
 {
 int - Идентификатор пакета
 float - Позиция X
@@ -65,47 +65,47 @@ float - Вращение
 byte - Идентификатор состояния
 byte - Идентификатор игрока
 }
-SetStatePlayerPacket(Идентификатор: 9) 6 байтов
+SetStatePlayerPacket(Идентификатор: 12) 6 байтов
 {
 int - Идентификатор пакета
 byte - Идентификатор состояния
 byte - Идентификатор игрока
 }
-StartGamePacket(Идентификатор: 10) 4 байта
+StartGamePacket(Идентификатор: 13) 4 байта
 {
 int - Идентификатор пакета
 }
-SetPlayerIdPacket(Идентификатор: 11) 5 байтов
+SetPlayerIdPacket(Идентификатор: 14) 5 байтов
 {
 int - Идентификатор пакета
 byte - Идентификатор игрока
 }
-EndGamePacket(Идентификатор: 12) 4 байта
+EndGamePacket(Идентификатор: 15) 4 байта
 {
 int - Идентификатор пакета
 }
-SendTitlePacket(Идентификатор: 14) 9-109 байтов
+SendTitlePacket(Идентификатор: 16) 9-109 байтов
 {
 int - Идентификатор пакета
 byte - Идентификатор цвета
 string - Текст
 }
-SetTimePacket(Идентификатор: 15) 8 байтов
+SetTimePacket(Идентификатор: 17) 8 байтов
 {
 int - Идентификатор пакета
 int - Секунды
 }
-SendSoundPacket(Идентификатор: 16) 5 байтов
+SendSoundPacket(Идентификатор: 18) 5 байтов
 {
 int - Идентификатор пакета
 byte - Идентификатор звука
 }
-SetHolidayPacket(Идентификатор: 17) 5 байтов
+SetHolidayPacket(Идентификатор: 19) 5 байтов
 {
 int - Идентификатор пакета
 byte - Идентификатор праздника
 }
-KickPlayerPacket(Идентификатор: 18) 8-108 байтов
+KickPlayerPacket(Идентификатор: 20) 8-108 байтов
 {
 int - Идентификатор пакета
 string - Причина

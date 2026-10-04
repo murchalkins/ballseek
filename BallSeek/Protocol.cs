@@ -34,20 +34,20 @@ class Protocol
         public static byte[] LeaveServerPacket()
         {
             List<byte> packet = [];
-            packet.AddRange(Converter.IntToBytes(19));
+            packet.AddRange(Converter.IntToBytes(5));
             return BuildPacket(packet.ToArray());
         }
         public static byte[] JoinServerPacket(int version)
         {
             List<byte> packet = [];
-            packet.AddRange(Converter.IntToBytes(13));
+            packet.AddRange(Converter.IntToBytes(6));
             packet.AddRange(Converter.IntToBytes(version));
             return BuildPacket(packet.ToArray());
         }
         public static byte[] SendKeepAlivePacket()
         {
             List<byte> packet = [];
-            packet.AddRange(Converter.IntToBytes(20));
+            packet.AddRange(Converter.IntToBytes(7));
             return BuildPacket(packet.ToArray());
         }
     }
@@ -56,7 +56,7 @@ class Protocol
         public static byte[] SetTransformPositionPlayerPacket(byte id, float x, float y, bool teleport)
         {
             List<byte> packet = [];
-            packet.AddRange(Converter.IntToBytes(5));
+            packet.AddRange(Converter.IntToBytes(8));
             packet.AddRange(Converter.FloatToBytes(x));
             packet.AddRange(Converter.FloatToBytes(y));
             packet.Add(id);
@@ -66,7 +66,7 @@ class Protocol
         public static byte[] SetTransformPositionPlayerPacket(byte id, float x, float y)
         {
             List<byte> packet = [];
-            packet.AddRange(Converter.IntToBytes(5));
+            packet.AddRange(Converter.IntToBytes(8));
             packet.AddRange(Converter.FloatToBytes(x));
             packet.AddRange(Converter.FloatToBytes(y));
             packet.Add(id);
@@ -75,7 +75,7 @@ class Protocol
         public static byte[] SetTransformRotationPlayerPacket(byte id, float rotation)
         {
             List<byte> packet = [];
-            packet.AddRange(Converter.IntToBytes(6));
+            packet.AddRange(Converter.IntToBytes(9));
             packet.AddRange(Converter.FloatToBytes(rotation));
             packet.Add(id);
             return BuildPacket(packet.ToArray());
@@ -83,14 +83,14 @@ class Protocol
         public static byte[] DestroyPlayerPacket(byte id)
         {
             List<byte> packet = [];
-            packet.AddRange(Converter.IntToBytes(7));
+            packet.AddRange(Converter.IntToBytes(10));
             packet.Add(id);
             return BuildPacket(packet.ToArray());
         }
         public static byte[] InstantiatePlayerPacket(byte id, float x, float y, float rotation, byte state)
         {
             List<byte> packet = [];
-            packet.AddRange(Converter.IntToBytes(8));
+            packet.AddRange(Converter.IntToBytes(11));
             packet.AddRange(Converter.FloatToBytes(x));
             packet.AddRange(Converter.FloatToBytes(y));
             packet.AddRange(Converter.FloatToBytes(rotation));
@@ -101,7 +101,7 @@ class Protocol
         public static byte[] SetStatePlayerPacket(byte id, byte state)
         {
             List<byte> packet = [];
-            packet.AddRange(Converter.IntToBytes(9));
+            packet.AddRange(Converter.IntToBytes(12));
             packet.Add(state);
             packet.Add(id);
             return BuildPacket(packet.ToArray());
@@ -109,26 +109,26 @@ class Protocol
         public static byte[] StartGamePacket()
         {
             List<byte> packet = [];
-            packet.AddRange(Converter.IntToBytes(10));
+            packet.AddRange(Converter.IntToBytes(13));
             return BuildPacket(packet.ToArray());
         }
         public static byte[] SetPlayerIdPacket(byte id)
         {
             List<byte> packet = [];
-            packet.AddRange(Converter.IntToBytes(11));
+            packet.AddRange(Converter.IntToBytes(14));
             packet.Add(id);
             return BuildPacket(packet.ToArray());
         }
         public static byte[] EndGamePacket()
         {
             List<byte> packet = [];
-            packet.AddRange(Converter.IntToBytes(12));
+            packet.AddRange(Converter.IntToBytes(15));
             return BuildPacket(packet.ToArray());
         }
         public static byte[] SendTitlePacket(string title, byte colorid)
         {
             List<byte> packet = [];
-            packet.AddRange(Converter.IntToBytes(14));
+            packet.AddRange(Converter.IntToBytes(16));
             packet.Add(colorid);
             packet.AddRange(BuildStringForPacket(title));
             return BuildPacket(packet.ToArray());
@@ -136,28 +136,28 @@ class Protocol
         public static byte[] SetTimePacket(int time)
         {
             List<byte> packet = [];
-            packet.AddRange(Converter.IntToBytes(15));
+            packet.AddRange(Converter.IntToBytes(17));
             packet.AddRange(Converter.IntToBytes(time));
             return BuildPacket(packet.ToArray());
         }
         public static byte[] SendSoundPacket(byte id)
         {
             List<byte> packet = [];
-            packet.AddRange(Converter.IntToBytes(16));
+            packet.AddRange(Converter.IntToBytes(18));
             packet.Add(id);
             return BuildPacket(packet.ToArray());
         }
         public static byte[] SetHolidayPacket(byte id)
         {
             List<byte> packet = [];
-            packet.AddRange(Converter.IntToBytes(17));
+            packet.AddRange(Converter.IntToBytes(19));
             packet.Add(id);
             return BuildPacket(packet.ToArray());
         }
         public static byte[] KickPlayerPacket(string reason)
         {
             List<byte> packet = [];
-            packet.AddRange(Converter.IntToBytes(18));
+            packet.AddRange(Converter.IntToBytes(20));
             packet.AddRange(BuildStringForPacket(reason));
             return BuildPacket(packet.ToArray());
         }
