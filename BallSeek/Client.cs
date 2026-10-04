@@ -127,7 +127,6 @@ class GameClient : Game
     readonly Empty mouse = new Empty();
     Button selectedbutton = null!;
     MouseState state = new MouseState();
-    KeyboardState state2 = new KeyboardState();
     bool fullscreen;
     Player target = null!;
     int asyncid;
@@ -144,16 +143,60 @@ class GameClient : Game
     float keepalivetimer = 10f;
     bool pushedkeepalive;
     bool keepalived;
-    bool pressedcopy;
-    Dictionary<string, bool> settings = [];
-    const int clientversion = 4;
+    bool pressedctrl;
+    bool pressedv;
 
     public GameClient()
     {
-        References.gameclient = this;
+        General.gameclient = this;
         devicemanager = new GraphicsDeviceManager(this);
         IsMouseVisible = true;
         Window.Title = "BallSeek 1.1";
+        Window.KeyDown += (e, s) =>
+        {
+            if (s.Key == Keys.F11)
+            {
+                ChangeFullScreen();
+            }
+            if(s.Key == Keys.LeftControl)
+            {
+                pressedctrl = true;
+            }
+            if (s.Key == Keys.V)
+            {
+                pressedv = true;
+            }
+            if(pressedctrl && pressedv && scene == 1)
+            {
+                if (inputfield != null)
+                {
+                    string text = Paste();
+                    if (text != null)
+                    {
+                        string allowedchars = "qwertyuiopasdfghjklzxcvbnm1234567890.:-";
+                        foreach (var item in text)
+                        {
+                            if (!allowedchars.Contains(item))
+                            {
+                                return;
+                            }
+                        }
+                        inputfield.text += text;
+                    }
+                }
+            }
+        };
+        Window.KeyUp += (e, s) =>
+        {
+            if (s.Key == Keys.LeftControl)
+            {
+                pressedctrl = false;
+            }
+            if (s.Key == Keys.V)
+            {
+                pressedv = false;
+            }
+        };
         Window.TextInput += (e, s) =>
         {
             if (scene == 1)
@@ -179,7 +222,7 @@ class GameClient : Game
                 }
             }
         };
-        LoadSettings();
+        Settings.LoadSettings();
         devicemanager.HardwareModeSwitch = false;
         devicemanager.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width / 2;
         devicemanager.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height / 2;
@@ -199,19 +242,6 @@ class GameClient : Game
 
     [DllImport("user32.dll", SetLastError = true)]
     static extern bool CloseClipboard();
-    void LoadSettings()
-    {
-        string userspath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        string folderpath = Path.Combine(userspath + @"\AppData\Local\BallSeek");
-        string settingspath = Path.Combine(folderpath + @"\settings.txt");
-        if (!Directory.Exists(folderpath))
-        {
-            Directory.CreateDirectory(folderpath);
-            File.WriteAllText(settingspath, "sound=true");
-        }
-        string[][] content = File.ReadAllText(settingspath).Split('\n').Select(item => item.Split('=')).ToArray();
-        Dictionary<string, bool> dictionarycontent = content.ToDictionary(item => item[0].Trim(), item => bool.Parse(item[1].Trim()));
-    }
     async Task PlaySound(SoundEffectInstance instance, byte seconds, byte id)
     {
         try
@@ -484,7 +514,7 @@ class GameClient : Game
                     break;
                 case 10:
                     GetTextById(7).active = true;
-                    SoundEffectInstance countdownbeforehuntinstance = References.soundmanager.countdownbeforehunt.CreateInstance();
+                    SoundEffectInstance countdownbeforehuntinstance = General.soundmanager.countdownbeforehunt.CreateInstance();
                     _ = PlaySound(countdownbeforehuntinstance, 36, 4);
                     gamestarted = true;
                     if(me.state == 3)
@@ -559,19 +589,19 @@ class GameClient : Game
                     switch (soundid)
                     {
                         case 0:
-                            SoundEffectInstance instance = References.soundmanager.kill.CreateInstance();
+                            SoundEffectInstance instance = General.soundmanager.kill.CreateInstance();
                             _ = PlaySound(instance, 2, 0);
                             break;
                         case 1:
-                            SoundEffectInstance instance2 = References.soundmanager.losegame.CreateInstance();
+                            SoundEffectInstance instance2 = General.soundmanager.losegame.CreateInstance();
                             _ = PlaySound(instance2, 4, 1);
                             break;
                         case 2:
-                            SoundEffectInstance instance3 = References.soundmanager.wingame.CreateInstance();
+                            SoundEffectInstance instance3 = General.soundmanager.wingame.CreateInstance();
                             _ = PlaySound(instance3, 2, 2);
                             break;
                         case 3:
-                            SoundEffectInstance instance4 = References.soundmanager.spectatorendgame.CreateInstance();
+                            SoundEffectInstance instance4 = General.soundmanager.spectatorendgame.CreateInstance();
                             _ = PlaySound(instance4, 5, 3);
                             break;
                     }
@@ -677,16 +707,16 @@ class GameClient : Game
     }
     void CreateGame()
     {
-        if (References.server == null)
+        if (General.server == null)
         {
             try
             {
-                References.server = new Server();
+                General.server = new Server();
             }
             catch(Exception e)
             {
                 _ = PushTitleScene1(e.Message);
-                References.server = null!;
+                General.server = null!;
             }
         }
     }
@@ -723,20 +753,20 @@ class GameClient : Game
         {
             map.objects.Clear();
         }
-            if (References.server != null)
+            if (General.server != null)
             {
-                lock (References.server.playerslock)
+                lock (General.server.playerslock)
                 {
                 back:
-                    foreach (var item in References.server.players)
+                    foreach (var item in General.server.players)
                     {
-                        References.server.KickPlayer(item, "Создатель вышел из сервера");
+                        General.server.KickPlayer(item, "Создатель вышел из сервера");
                         goto back;
                     }
                 }
-                References.server.asyncid2++;
-                References.server.serverlistener.Dispose();
-                References.server = null!;
+                General.server.asyncid2++;
+                General.server.serverlistener.Dispose();
+                General.server = null!;
             }
         
         StopAllSounds();
@@ -770,7 +800,7 @@ class GameClient : Game
         Task.Run(PacketManager);
         Task.Run(PacketPusher);
         if (client.Connected)
-            client.GetStream().Write(Protocol.Client.JoinServerPacket(clientversion));
+            client.GetStream().Write(Protocol.Client.JoinServerPacket(General.version));
     }
     void ToScene(byte scenenumber)
     {
@@ -894,8 +924,8 @@ class GameClient : Game
     protected override void LoadContent()
     {
         batch = new SpriteBatch(GraphicsDevice);
-        References.texturemanager = new TextureManager();
-        References.soundmanager = new SoundManager();
+        General.texturemanager = new TextureManager();
+        General.soundmanager = new SoundManager();
         font = Content.Load<SpriteFont>("fonts/font");
         Task.Run(LogoRun);
     }
@@ -1021,60 +1051,13 @@ class GameClient : Game
                         {
                             GetTextById(4).active = false;
                             GetButtonById(4).active = false;
-                            References.server.StartGame();
+                            General.server.StartGame();
                         }
                         break;
                 }
             }
         }
         state = Mouse.GetState();
-        if (Keyboard.GetState().IsKeyUp(Keys.F11) && state2.IsKeyDown(Keys.F11))
-        {
-            ChangeFullScreen();
-        }
-        state2 = Keyboard.GetState();
-        if (scene == 1)
-        {
-            if (Keyboard.GetState().IsKeyDown(Keys.LeftControl) && Keyboard.GetState().IsKeyDown(Keys.V))
-            {
-                if (!pressedcopy)
-                {
-                    pressedcopy = true;
-                    Task.Run(async () =>
-                    {
-                        string allowedchars = "qwertyuiopasdfghjklzxcvbnm1234567890.:-";
-                        while (pressedcopy)
-                        {
-                            if (inputfield != null)
-                            {
-                                string text = Paste();
-                                if (text != null)
-                                {
-                                    foreach (var item in text)
-                                    {
-                                        if (!allowedchars.Contains(item))
-                                        {
-                                            goto back;
-                                        }
-                                    }
-                                    inputfield.text += text;
-                                }
-                            }
-                            back:
-                            await Task.Delay(300);
-                        }
-                    });
-                }
-            }
-            else
-            {
-                pressedcopy = false;
-            }
-        }
-        else
-        {
-            pressedcopy = false;
-        }
         if (scene == 2)
         {
             if (me != null)
@@ -1141,11 +1124,11 @@ class GameClient : Game
                     camera.position.X += 12f;
                 }
             }
-            if (References.server != null)
+            if (General.server != null)
             {
-                if (!References.server.gamestarted)
+                if (!General.server.gamestarted)
                 {
-                    if (References.server.GetPlayersAuthorized() > 1)
+                    if (General.server.GetPlayersAuthorized() > 1)
                     {
                         GetTextById(4).active = true;
                         GetButtonById(4).active = true;
@@ -1250,16 +1233,16 @@ class GameClient : Game
                 switch (me.state)
                 {
                     case 3:
-                        batch.Draw(References.texturemanager.ball, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(References.texturemanager.ball.Width / 2, References.texturemanager.ball.Height / 2), 0.5f, SpriteEffects.None, 0.3f);
+                        batch.Draw(General.texturemanager.ball, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(General.texturemanager.ball.Width / 2, General.texturemanager.ball.Height / 2), 0.5f, SpriteEffects.None, 0.3f);
                         break;
                     case 2:
-                        batch.Draw(References.texturemanager.ballmurderer, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(References.texturemanager.ballmurderer.Width / 2, References.texturemanager.ballmurderer.Height / 2), 0.5f, SpriteEffects.None, 0.4f);
+                        batch.Draw(General.texturemanager.ballmurderer, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(General.texturemanager.ballmurderer.Width / 2, General.texturemanager.ballmurderer.Height / 2), 0.5f, SpriteEffects.None, 0.4f);
                         break;
                     case 1:
-                        batch.Draw(References.texturemanager.balltranslucent, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(References.texturemanager.balltranslucent.Width / 2, References.texturemanager.balltranslucent.Height / 2), 0.5f, SpriteEffects.None, 1f);
+                        batch.Draw(General.texturemanager.balltranslucent, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(General.texturemanager.balltranslucent.Width / 2, General.texturemanager.balltranslucent.Height / 2), 0.5f, SpriteEffects.None, 1f);
                         break;
                     case 0:
-                        batch.Draw(References.texturemanager.balldied, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(References.texturemanager.balldied.Width / 2, References.texturemanager.balldied.Height / 2), 0.5f, SpriteEffects.None, 0.2f);
+                        batch.Draw(General.texturemanager.balldied, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(General.texturemanager.balldied.Width / 2, General.texturemanager.balldied.Height / 2), 0.5f, SpriteEffects.None, 0.2f);
                         break;
                 }
             }
@@ -1272,16 +1255,16 @@ class GameClient : Game
                         switch (item.state)
                         {
                             case 3:
-                                batch.Draw(References.texturemanager.ball, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(References.texturemanager.ball.Width / 2, References.texturemanager.ball.Height / 2), 0.5f, SpriteEffects.None, 0.3f);
+                                batch.Draw(General.texturemanager.ball, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(General.texturemanager.ball.Width / 2, General.texturemanager.ball.Height / 2), 0.5f, SpriteEffects.None, 0.3f);
                                 break;
                             case 2:
-                                batch.Draw(References.texturemanager.ballmurderer, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(References.texturemanager.ballmurderer.Width / 2, References.texturemanager.ballmurderer.Height / 2), 0.5f, SpriteEffects.None, 0.4f);
+                                batch.Draw(General.texturemanager.ballmurderer, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(General.texturemanager.ballmurderer.Width / 2, General.texturemanager.ballmurderer.Height / 2), 0.5f, SpriteEffects.None, 0.4f);
                                 break;
                             case 1:
-                                batch.Draw(References.texturemanager.balltranslucent, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(References.texturemanager.balltranslucent.Width / 2, References.texturemanager.balltranslucent.Height / 2), 0.5f, SpriteEffects.None, 1f);
+                                batch.Draw(General.texturemanager.balltranslucent, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(General.texturemanager.balltranslucent.Width / 2, General.texturemanager.balltranslucent.Height / 2), 0.5f, SpriteEffects.None, 1f);
                                 break;
                             case 0:
-                                batch.Draw(References.texturemanager.balldied, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(References.texturemanager.balldied.Width / 2, References.texturemanager.balldied.Height / 2), 0.5f, SpriteEffects.None, 0.2f);
+                                batch.Draw(General.texturemanager.balldied, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(General.texturemanager.balldied.Width / 2, General.texturemanager.balldied.Height / 2), 0.5f, SpriteEffects.None, 0.2f);
                                 break;
                         }
                     }
@@ -1296,13 +1279,13 @@ class GameClient : Game
             {
                 lock (uilock)
                 {
-                    batch.Draw(References.texturemanager.logo, Vector2.Zero, null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(References.texturemanager.logo.Width / 2, References.texturemanager.logo.Height / 2), logosize, SpriteEffects.None, 0f);
+                    batch.Draw(General.texturemanager.logo, Vector2.Zero, null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(General.texturemanager.logo.Width / 2, General.texturemanager.logo.Height / 2), logosize, SpriteEffects.None, 0f);
                 }
             }
             foreach (var item in buttons)
             {
                 if (!item.active) continue;
-                batch.Draw(References.texturemanager.square, item.position, null, item.color, 0f, new Vector2(References.texturemanager.square.Width / 2, References.texturemanager.square.Height / 2), item.size, SpriteEffects.None, 1f);
+                batch.Draw(General.texturemanager.square, item.position, null, item.color, 0f, new Vector2(General.texturemanager.square.Width / 2, General.texturemanager.square.Height / 2), item.size, SpriteEffects.None, 1f);
             }
             foreach (var item in texts)
             {
@@ -1328,7 +1311,7 @@ class GameClient : Game
             {
                 if (inputfield.active)
                 {
-                    batch.Draw(References.texturemanager.square, inputfield.position, null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(References.texturemanager.square.Width / 2, References.texturemanager.square.Height / 2), new Vector2(inputfield.size.X / 4f, inputfield.size.Y / 5f), SpriteEffects.None, 1f);
+                    batch.Draw(General.texturemanager.square, inputfield.position, null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(General.texturemanager.square.Width / 2, General.texturemanager.square.Height / 2), new Vector2(inputfield.size.X / 4f, inputfield.size.Y / 5f), SpriteEffects.None, 1f);
                     if (inputfield.text != "")
                     {
                         Vector2 scaletext = font.MeasureString(inputfield.text);

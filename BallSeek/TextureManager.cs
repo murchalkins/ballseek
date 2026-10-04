@@ -19,18 +19,18 @@ class TextureManager
     public Texture2D logo;
     public TextureManager()
     {
-        ball = References.gameclient.Content.Load<Texture2D>("sprites/ball");
-        ballmurderer = References.gameclient.Content.Load<Texture2D>("sprites/ballmurderer");
-        balltranslucent = References.gameclient.Content.Load<Texture2D>("sprites/balltranslucent");
-        balldied = References.gameclient.Content.Load<Texture2D>("sprites/balldied");
-        wall = References.gameclient.Content.Load<Texture2D>("sprites/wall");
-        stone = References.gameclient.Content.Load<Texture2D>("sprites/stone");
-        bed = References.gameclient.Content.Load<Texture2D>("sprites/bed");
-        chair = References.gameclient.Content.Load<Texture2D>("sprites/chair");
-        toilet = References.gameclient.Content.Load<Texture2D>("sprites/toilet");
-        pumpkin = References.gameclient.Content.Load<Texture2D>("sprites/pumpkin");
-        tree = References.gameclient.Content.Load<Texture2D>("sprites/tree");
-        square = References.gameclient.Content.Load<Texture2D>("sprites/square");
-        logo = References.gameclient.Content.Load<Texture2D>("sprites/logo");
+        ball = General.gameclient.Content.Load<Texture2D>("sprites/ball");
+        ballmurderer = General.gameclient.Content.Load<Texture2D>("sprites/ballmurderer");
+        balltranslucent = General.gameclient.Content.Load<Texture2D>("sprites/balltranslucent");
+        balldied = General.gameclient.Content.Load<Texture2D>("sprites/balldied");
+        wall = General.gameclient.Content.Load<Texture2D>("sprites/wall");
+        stone = General.gameclient.Content.Load<Texture2D>("sprites/stone");
+        bed = General.gameclient.Content.Load<Texture2D>("sprites/bed");
+        chair = General.gameclient.Content.Load<Texture2D>("sprites/chair");
+        toilet = General.gameclient.Content.Load<Texture2D>("sprites/toilet");
+        pumpkin = General.gameclient.Content.Load<Texture2D>("sprites/pumpkin");
+        tree = General.gameclient.Content.Load<Texture2D>("sprites/tree");
+        square = General.gameclient.Content.Load<Texture2D>("sprites/square");
+        logo = General.gameclient.Content.Load<Texture2D>("sprites/logo");
     }
 }

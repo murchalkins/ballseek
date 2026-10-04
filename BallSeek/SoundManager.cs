@@ -10,10 +10,10 @@ class SoundManager
     public SoundEffect countdownbeforehunt = null!;
     public SoundManager()
     {
-        wingame = References.gameclient.Content.Load<SoundEffect>("sounds/wingame");
-        losegame = References.gameclient.Content.Load<SoundEffect>("sounds/losegame");
-        spectatorendgame = References.gameclient.Content.Load<SoundEffect>("sounds/spectatorendgame");
-        kill = References.gameclient.Content.Load<SoundEffect>("sounds/kill");
-        countdownbeforehunt = References.gameclient.Content.Load<SoundEffect>("sounds/countdownbeforehunt");
+        wingame = General.gameclient.Content.Load<SoundEffect>("sounds/wingame");
+        losegame = General.gameclient.Content.Load<SoundEffect>("sounds/losegame");
+        spectatorendgame = General.gameclient.Content.Load<SoundEffect>("sounds/spectatorendgame");
+        kill = General.gameclient.Content.Load<SoundEffect>("sounds/kill");
+        countdownbeforehunt = General.gameclient.Content.Load<SoundEffect>("sounds/countdownbeforehunt");
     }
 }

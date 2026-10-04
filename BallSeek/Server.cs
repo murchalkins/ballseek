@@ -26,7 +26,6 @@ class Server
     public int asyncid2;
     byte holidayid;
     public TcpListener serverlistener = null!;
-    const int serverversion = 4;
     public Server()
     {
         CreateServer();
@@ -44,7 +43,7 @@ class Server
         {
             holidayid = 2;
         }
-        References.gameclient.JoinGame("127.0.0.1");
+        General.gameclient.JoinGame("127.0.0.1");
         Task.Run(HolidayListener);
         Task.Run(PlayerListener);
         Task.Run(GameListener);
@@ -830,7 +829,7 @@ class Server
                 case 13:
                     if (player.authorized) break;
                     int clientversion = StreamReader.ReadInt(stream);
-                    if (clientversion < serverversion || clientversion > serverversion)
+                    if (clientversion < General.version || clientversion > General.version)
                     {
                         KickPlayer(player, "Другая версия клиента");
                         break;
