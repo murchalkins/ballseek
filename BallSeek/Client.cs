@@ -805,6 +805,7 @@ class GameClient : Game
     void ToScene(byte scenenumber)
     {
         asyncid3++;
+        selectedbutton = null!;
         lock (uilock)
         {
             buttons.Clear();
@@ -1029,35 +1030,42 @@ class GameClient : Game
                         if (selectedbutton.id == 1)
                         {
                             CreateMatch();
+                            return;
                         }
                         if (selectedbutton.id == 2)
                         {
                             if (inputfield.text.Trim() == "") return;
                             JoinMatch(inputfield.text.Trim());
+                            return;
                         }
                         if (selectedbutton.id == 3)
                         {
                             Environment.Exit(0);
+                            return;
                         }
                         break;
                     case 2:
                         if (selectedbutton.id == 1)
                         {
                             LeaveMatch(false);
+                            return;
                         }
                         if (selectedbutton.id == 2)
                         {
                             Disguise();
+                            return;
                         }
                         if (selectedbutton.id == 3)
                         {
                             Kill(target);
+                            return;
                         }
                         if (selectedbutton.id == 4)
                         {
                             GetTextById(4).active = false;
                             GetButtonById(4).active = false;
                             General.server.StartMatch();
+                            return;
                         }
                         break;
                 }
