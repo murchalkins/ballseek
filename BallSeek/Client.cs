@@ -113,7 +113,7 @@ class GameClient : Game
         public bool active = true;
     }
     TcpClient client = null!;
-    bool gamestarted;
+    bool matchstarted;
     List<Player> players = [];
     PlayerMe me = null!;
     readonly GraphicsDeviceManager? devicemanager;
@@ -212,7 +212,7 @@ class GameClient : Game
                 if (s.Key == Keys.Enter)
                 {
                     if (inputfield.text.Trim() == "") return;
-                    JoinGame(inputfield.text);
+                    JoinMatch(inputfield.text);
                     return;
                 }
                 string allowedchars = "qwertyuiopasdfghjklzxcvbnm1234567890.:-";
@@ -330,7 +330,7 @@ class GameClient : Game
                 {
                     if (me.state == 2 || me.state == 3)
                     {
-                        if (gamestarted)
+                        if (matchstarted)
                         {
                             if (go)
                             {
@@ -394,7 +394,7 @@ class GameClient : Game
             }
             if(packetlength > 109)
             {
-                LeaveGame(false);
+                LeaveMatch(false);
                 return;
             }
             
@@ -516,7 +516,7 @@ class GameClient : Game
                     GetTextById(7).active = true;
                     SoundEffectInstance countdownbeforehuntinstance = General.soundmanager.countdownbeforehunt.CreateInstance();
                     _ = PlaySound(countdownbeforehuntinstance, 36, 4);
-                    gamestarted = true;
+                    matchstarted = true;
                     if(me.state == 3)
                     {
                         GetTextById(2).active = true;
@@ -540,7 +540,7 @@ class GameClient : Game
                     {
                         spectator = true;
                         me = null!;
-                        gamestarted = true;
+                        matchstarted = true;
                         break;
                     }
                     me.id = idthis6;
@@ -555,7 +555,7 @@ class GameClient : Game
                     me.state = 3;
                     me.position = Vector2.Zero;
                     camera.position = Vector2.Zero;
-                    gamestarted = false;
+                    matchstarted = false;
                     target = null!;
                     spectator = false;
                     asyncid++;
@@ -574,7 +574,7 @@ class GameClient : Game
                     string title = StreamReader.ReadString(stream);
                     if(title == "")
                     {
-                        LeaveGame(false);
+                        LeaveMatch(false);
                         break;
                     }
                     _ = PushTitleScene2(title, colorid);
@@ -593,15 +593,15 @@ class GameClient : Game
                             _ = PlaySound(instance, 2, 0);
                             break;
                         case 1:
-                            SoundEffectInstance instance2 = General.soundmanager.losegame.CreateInstance();
+                            SoundEffectInstance instance2 = General.soundmanager.losematch.CreateInstance();
                             _ = PlaySound(instance2, 4, 1);
                             break;
                         case 2:
-                            SoundEffectInstance instance3 = General.soundmanager.wingame.CreateInstance();
+                            SoundEffectInstance instance3 = General.soundmanager.winmatch.CreateInstance();
                             _ = PlaySound(instance3, 2, 2);
                             break;
                         case 3:
-                            SoundEffectInstance instance4 = General.soundmanager.spectatorendgame.CreateInstance();
+                            SoundEffectInstance instance4 = General.soundmanager.spectatorendmatch.CreateInstance();
                             _ = PlaySound(instance4, 5, 3);
                             break;
                     }
@@ -623,7 +623,7 @@ class GameClient : Game
                     break;
                 case 20:
                     string reason = StreamReader.ReadString(stream);
-                    KickedFromGame(reason);
+                    KickedFromMatch(reason);
                     break;
                 case 21:
                     keepalived = true;
@@ -705,7 +705,7 @@ class GameClient : Game
             return;
         }
     }
-    void CreateGame()
+    void CreateMatch()
     {
         if (General.server == null)
         {
@@ -720,19 +720,19 @@ class GameClient : Game
             }
         }
     }
-    void KickedFromGame(string reason)
+    void KickedFromMatch(string reason)
     {
-        LeaveGame(true);
+        LeaveMatch(true);
         _ = PushTitleScene1(reason);
     }
-    void LeaveGame(bool kicked)
+    void LeaveMatch(bool kicked)
     {
         if (!kicked)
         {
             if (client.Connected)
-                client.GetStream().Write(Protocol.Client.LeaveServerPacket());
+                client.GetStream().Write(Protocol.Client.LeaveMatchPacket());
         }
-        gamestarted = false;
+        matchstarted = false;
         spectator = false;
         go = false;
         if (client.Connected)
@@ -760,7 +760,7 @@ class GameClient : Game
                 back:
                     foreach (var item in General.server.players)
                     {
-                        General.server.KickPlayer(item, "Создатель вышел из сервера");
+                        General.server.KickPlayer(item, "Создатель вышел из матча");
                         goto back;
                     }
                 }
@@ -772,7 +772,7 @@ class GameClient : Game
         StopAllSounds();
         ToScene(1);
     }
-    public void JoinGame(string ip)
+    public void JoinMatch(string ip)
     {
         TcpClient client = new TcpClient();
         client.NoDelay = true;
@@ -800,7 +800,7 @@ class GameClient : Game
         Task.Run(PacketManager);
         Task.Run(PacketPusher);
         if (client.Connected)
-            client.GetStream().Write(Protocol.Client.JoinServerPacket(General.version));
+            client.GetStream().Write(Protocol.Client.JoinMatchPacket(General.version));
     }
     void ToScene(byte scenenumber)
     {
@@ -819,9 +819,9 @@ class GameClient : Game
                     texts.Add(new Text { text = "IP-адрес сервера", position = new Vector2(0f, -150f), size = new Vector2(3f, 3f), id = 1, color = Microsoft.Xna.Framework.Color.White });
                     texts.Add(new Text { position = new Vector2(0f, -250f), size = new Vector2(3f, 3f), id = 2, color = Microsoft.Xna.Framework.Color.Red });
                     buttons.Add(new Button { id = 1, position = new Vector2(0f, 400f), size = new Vector2(0.3f, 0.5f) });
-                    texts.Add(new Text { text = "Создать сервер", position = new Vector2(0f, 400f), size = new Vector2(3f, 3f), id = 3 });
+                    texts.Add(new Text { text = "Создать матч", position = new Vector2(0f, 400f), size = new Vector2(3f, 3f), id = 3 });
                     buttons.Add(new Button { id = 2, position = new Vector2(0f, 200f), size = new Vector2(0.3f, 0.5f) });
-                    texts.Add(new Text { text = "Зайти на сервер", position = new Vector2(0f, 200f), size = new Vector2(3f, 3f), id = 4 });
+                    texts.Add(new Text { text = "Зайти на матч", position = new Vector2(0f, 200f), size = new Vector2(3f, 3f), id = 4 });
                     buttons.Add(new Button { id = 3, position = new Vector2(650f, 420f), size = new Vector2(0.3f, 0.5f) });
                     texts.Add(new Text { text = "Выйти из игры", position = new Vector2(650f, 420f), size = new Vector2(3f, 3f), id = 5 });
                     inputfield = new InputField { size = new Vector2(3f, 3f), id = 1 };
@@ -966,7 +966,7 @@ class GameClient : Game
                     }
                     else
                     {
-                        KickedFromGame("Превышено время ожидания");
+                        KickedFromMatch("Превышено время ожидания");
                     }
                 }
                 else
@@ -1022,12 +1022,12 @@ class GameClient : Game
                     case 1:
                         if (selectedbutton.id == 1)
                         {
-                            CreateGame();
+                            CreateMatch();
                         }
                         if (selectedbutton.id == 2)
                         {
                             if (inputfield.text.Trim() == "") return;
-                            JoinGame(inputfield.text.Trim());
+                            JoinMatch(inputfield.text.Trim());
                         }
                         if (selectedbutton.id == 3)
                         {
@@ -1037,7 +1037,7 @@ class GameClient : Game
                     case 2:
                         if (selectedbutton.id == 1)
                         {
-                            LeaveGame(false);
+                            LeaveMatch(false);
                         }
                         if (selectedbutton.id == 2)
                         {
@@ -1051,7 +1051,7 @@ class GameClient : Game
                         {
                             GetTextById(4).active = false;
                             GetButtonById(4).active = false;
-                            General.server.StartGame();
+                            General.server.StartMatch();
                         }
                         break;
                 }
@@ -1126,7 +1126,7 @@ class GameClient : Game
             }
             if (General.server != null)
             {
-                if (!General.server.gamestarted)
+                if (!General.server.matchstarted)
                 {
                     if (General.server.GetPlayersAuthorized() > 1)
                     {
@@ -1140,7 +1140,7 @@ class GameClient : Game
                     }
                 }
             }
-            if (gamestarted)
+            if (matchstarted)
             {
                 if (me != null)
                 {
@@ -1170,7 +1170,7 @@ class GameClient : Game
             }
             if (!spectator)
             {
-                if (gamestarted)
+                if (matchstarted)
                 {
                     if (me != null)
                     {

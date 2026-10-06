@@ -19,8 +19,7 @@ class Server
     public readonly object playerslock = new object();
     public List<Player> players = [];
     List<byte> murderervision = [];
-    Random random = new Random();
-    public bool gamestarted;
+    public bool matchstarted;
     int timer;
     int asyncid;
     public int asyncid2;
@@ -28,9 +27,9 @@ class Server
     public TcpListener serverlistener = null!;
     public Server()
     {
-        CreateServer();
+        CreateMatch();
     }
-    void CreateServer()
+    void CreateMatch()
     {
         serverlistener = new TcpListener(IPAddress.Any, 8080);
         serverlistener.Start();
@@ -43,7 +42,7 @@ class Server
         {
             holidayid = 2;
         }
-        General.gameclient.JoinGame("127.0.0.1");
+        General.gameclient.JoinMatch("127.0.0.1");
         Task.Run(HolidayListener);
         Task.Run(PlayerListener);
         Task.Run(GameListener);
@@ -54,7 +53,7 @@ class Server
         {
             while (true)
             {
-                if (gamestarted) // Игра
+                if (matchstarted) // Игра
                 {
                     // Обработка поля зрения убийцы
                     Player murderer = GetPlayerMurderer();
@@ -185,20 +184,20 @@ class Server
     {
         return (float)Math.Sqrt(Math.Pow(x2 - x1, 2) + Math.Pow(y2 - y1, 2));
     }
-    public void StartGame()
+    public void StartMatch()
     {
         timer = 300;
         Player randomplayer = null!;
         while (true)
         {
-            randomplayer = players[random.Next(0, players.Count)];
+            randomplayer = players[Random.Shared.Next(0, players.Count)];
             if (randomplayer.authorized)
             {
                 break;
             }
         }
         randomplayer.murderer = true;
-        gamestarted = true;
+        matchstarted = true;
         lock (playerslock)
         {
             for (int i = 0; i < players.Count; i++)
@@ -206,8 +205,8 @@ class Server
                 if (players[i].client.Connected)
                 {
                     players[i].client.GetStream().Write(Protocol.Server.SetStatePlayerPacket(randomplayer.id, 2));
-                    players[i].client.GetStream().Write(Protocol.Server.StartGamePacket());
-                    players[i].client.GetStream().Write(Protocol.Server.SetTimePacket(timer));
+                    players[i].client.GetStream().Write(Protocol.Server.StartMatchPacket());
+                    players[i].client.GetStream().Write(Protocol.Server.SetMatchTimePacket(timer));
                 }
             }
         }
@@ -286,7 +285,7 @@ class Server
         try
         {
             int thisid = asyncid;
-            while (gamestarted && timer > 0)
+            while (matchstarted && timer > 0)
             {
                 await Task.Delay(6000);
                 if (thisid != asyncid)
@@ -300,7 +299,7 @@ class Server
                     {
                         if (!players[i].authorized) continue;
                         if (players[i].client.Connected)
-                            players[i].client.GetStream().Write(Protocol.Server.SetTimePacket(timer));
+                            players[i].client.GetStream().Write(Protocol.Server.SetMatchTimePacket(timer));
                     }
                 }
             }
@@ -389,7 +388,7 @@ class Server
             {
                 if (!players[i].authorized) continue;
                 if (players[i].client.Connected)
-                    players[i].client.GetStream().Write(Protocol.Server.EndGamePacket());
+                    players[i].client.GetStream().Write(Protocol.Server.EndMatchPacket());
             }
             for (int i = 0; i < players.Count; i++)
             {
@@ -430,7 +429,7 @@ class Server
             GetPlayerMurderer().murderer = false;
         }
         murderervision.Clear();
-        gamestarted = false;
+        matchstarted = false;
     }
     byte GenerateNewId(bool force)
     {
@@ -440,7 +439,7 @@ class Server
             lock (playerslock)
             {
             back:
-                newid = (byte)random.Next(1, 256);
+                newid = (byte)Random.Shared.Next(1, 256);
                 for (int i = 0; i < players.Count; i++)
                 {
                     if (!players[i].authorized) continue;
@@ -452,12 +451,12 @@ class Server
             }
             return newid;
         }
-        if (!gamestarted)
+        if (!matchstarted)
         {
             lock (playerslock)
             {
             back2:
-                newid = (byte)random.Next(1, 256);
+                newid = (byte)Random.Shared.Next(1, 256);
                 for (int i = 0; i < players.Count; i++)
                 {
                     if (!players[i].authorized) continue;
@@ -552,10 +551,10 @@ class Server
             if (player.client.Connected)
                 player.client.GetStream().Write(Protocol.Server.SetHolidayPacket(holidayid));
             }
-            if (gamestarted)
+            if (matchstarted)
             {
             if (player.client.Connected)
-                player.client.GetStream().Write(Protocol.Server.SetTimePacket(timer));
+                player.client.GetStream().Write(Protocol.Server.SetMatchTimePacket(timer));
             }
             for (int i = 0; i < players.Count; i++)
             {
@@ -631,7 +630,7 @@ class Server
                 case 1:
                     if (!player.authorized) break;
                     if (player.died || player.disguised || player.id == 0) break;
-                    if (!gamestarted) break;
+                    if (!matchstarted) break;
                     float x = StreamReader.ReadFloat(stream);
                     float y = StreamReader.ReadFloat(stream);
                     player.x = x;
@@ -687,7 +686,7 @@ class Server
                     break;
                 case 3:
                     if (!player.authorized) break;
-                    if (!gamestarted) break;
+                    if (!matchstarted) break;
                     if (player.died || player.murderer || player.id == 0) break;
                     byte disguise = (byte)stream.ReadByte();
                     bool disguise2 = disguise == 0 ? false : true;
@@ -750,7 +749,7 @@ class Server
                     break;
                 case 4:
                     if (!player.authorized) break;
-                    if (!gamestarted) break;
+                    if (!matchstarted) break;
                     if (!player.murderer) break;
                     byte idplayer = (byte)stream.ReadByte();
                     Player victim = GetPlayerById(idplayer);

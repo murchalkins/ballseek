@@ -31,13 +31,13 @@ class Protocol
             packet.Add(id);
             return BuildPacket(packet.ToArray());
         }
-        public static byte[] LeaveServerPacket()
+        public static byte[] LeaveMatchPacket()
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(5));
             return BuildPacket(packet.ToArray());
         }
-        public static byte[] JoinServerPacket(int version)
+        public static byte[] JoinMatchPacket(int version)
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(6));
@@ -106,7 +106,7 @@ class Protocol
             packet.Add(id);
             return BuildPacket(packet.ToArray());
         }
-        public static byte[] StartGamePacket()
+        public static byte[] StartMatchPacket()
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(13));
@@ -119,7 +119,7 @@ class Protocol
             packet.Add(id);
             return BuildPacket(packet.ToArray());
         }
-        public static byte[] EndGamePacket()
+        public static byte[] EndMatchPacket()
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(15));
@@ -133,7 +133,7 @@ class Protocol
             packet.AddRange(BuildStringForPacket(title));
             return BuildPacket(packet.ToArray());
         }
-        public static byte[] SetTimePacket(int time)
+        public static byte[] SetMatchTimePacket(int time)
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(17));
