@@ -998,16 +998,22 @@ class GameClient : Game
                 if (!item.active) continue;
                 if (mouse.angle.IntersectsWith(item.angle))
                 {
-                    selectedbutton = item;
-                    selectedbutton.color = Microsoft.Xna.Framework.Color.Gray;
-                    break;
+                    if (selectedbutton == null)
+                    {
+                        item.color = Microsoft.Xna.Framework.Color.Gray;
+                        selectedbutton = item;
+                        break;
+                    }
                 }
                 else
                 {
-                    if (selectedbutton != null)
+                    if(selectedbutton != null)
                     {
-                        selectedbutton.color = Microsoft.Xna.Framework.Color.White;
-                        selectedbutton = null!;
+                        if(selectedbutton == item)
+                        {
+                            item.color = Microsoft.Xna.Framework.Color.White;
+                            selectedbutton = null!;
+                        }
                     }
                 }
             }
