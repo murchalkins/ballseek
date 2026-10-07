@@ -760,7 +760,7 @@ class GameClient : Game
                 back:
                     foreach (var item in General.server.players)
                     {
-                        General.server.KickPlayer(item, "Создатель вышел из матча");
+                        General.server.KickPlayer(item, "Создатель вышел из сервера");
                         goto back;
                     }
                 }
@@ -820,9 +820,9 @@ class GameClient : Game
                     texts.Add(new Text { text = "IP-адрес сервера", position = new Vector2(0f, -150f), size = new Vector2(3f, 3f), id = 1, color = Microsoft.Xna.Framework.Color.White });
                     texts.Add(new Text { position = new Vector2(0f, -250f), size = new Vector2(3f, 3f), id = 2, color = Microsoft.Xna.Framework.Color.Red });
                     buttons.Add(new Button { id = 1, position = new Vector2(0f, 400f), size = new Vector2(0.3f, 0.5f) });
-                    texts.Add(new Text { text = "Создать матч", position = new Vector2(0f, 400f), size = new Vector2(3f, 3f), id = 3 });
+                    texts.Add(new Text { text = "Создать сервер", position = new Vector2(0f, 400f), size = new Vector2(3f, 3f), id = 3 });
                     buttons.Add(new Button { id = 2, position = new Vector2(0f, 200f), size = new Vector2(0.3f, 0.5f) });
-                    texts.Add(new Text { text = "Зайти на матч", position = new Vector2(0f, 200f), size = new Vector2(3f, 3f), id = 4 });
+                    texts.Add(new Text { text = "Зайти на сервер", position = new Vector2(0f, 200f), size = new Vector2(3f, 3f), id = 4 });
                     buttons.Add(new Button { id = 3, position = new Vector2(650f, 420f), size = new Vector2(0.3f, 0.5f) });
                     texts.Add(new Text { text = "Выйти из игры", position = new Vector2(650f, 420f), size = new Vector2(3f, 3f), id = 5 });
                     inputfield = new InputField { size = new Vector2(3f, 3f), id = 1 };
@@ -992,86 +992,97 @@ class GameClient : Game
                 item.rotation = MathHelper.Lerp(item.rotation, item.rotation + normalized, amount * 6f);
             }
         }
-        lock (uilock)
+        if (selectedbutton == null)
         {
-            foreach (var item in buttons)
+            lock (uilock)
             {
-                if (!item.active) continue;
-                if (mouse.angle.IntersectsWith(item.angle))
+                foreach (var item in buttons)
                 {
-                    if (selectedbutton == null)
+                    if (!item.active) continue;
+                    if (item.angle.IntersectsWith(mouse.angle))
                     {
                         item.color = Microsoft.Xna.Framework.Color.Gray;
                         selectedbutton = item;
                         break;
                     }
                 }
-                else
+            }
+        }
+        else
+        {
+            if (!selectedbutton.active)
+            {
+                selectedbutton.color = Microsoft.Xna.Framework.Color.White;
+                selectedbutton = null!;
+            }
+            else
+            {
+                if (!selectedbutton.angle.IntersectsWith(mouse.angle))
                 {
-                    if(selectedbutton != null)
-                    {
-                        if(selectedbutton == item)
-                        {
-                            item.color = Microsoft.Xna.Framework.Color.White;
-                            selectedbutton = null!;
-                        }
-                    }
+                    selectedbutton.color = Microsoft.Xna.Framework.Color.White;
+                    selectedbutton = null!;
                 }
             }
         }
-
+        try
+        {
             if (Mouse.GetState().LeftButton == ButtonState.Released && state.LeftButton == ButtonState.Pressed)
             {
-            if (selectedbutton != null)
-            {
-                switch (scene)
+                if (selectedbutton != null)
                 {
-                    case 1:
-                        if (selectedbutton.id == 1)
-                        {
-                            CreateMatch();
-                            return;
-                        }
-                        if (selectedbutton.id == 2)
-                        {
-                            if (inputfield.text.Trim() == "") return;
-                            JoinMatch(inputfield.text.Trim());
-                            return;
-                        }
-                        if (selectedbutton.id == 3)
-                        {
-                            Environment.Exit(0);
-                            return;
-                        }
-                        break;
-                    case 2:
-                        if (selectedbutton.id == 1)
-                        {
-                            LeaveMatch(false);
-                            return;
-                        }
-                        if (selectedbutton.id == 2)
-                        {
-                            Disguise();
-                            return;
-                        }
-                        if (selectedbutton.id == 3)
-                        {
-                            Kill(target);
-                            return;
-                        }
-                        if (selectedbutton.id == 4)
-                        {
-                            GetTextById(4).active = false;
-                            GetButtonById(4).active = false;
-                            General.server.StartMatch();
-                            return;
-                        }
-                        break;
+                    switch (scene)
+                    {
+                        case 1:
+                            if (selectedbutton.id == 1)
+                            {
+                                CreateMatch();
+                                return;
+                            }
+                            if (selectedbutton.id == 2)
+                            {
+                                if (inputfield.text.Trim() == "") return;
+                                JoinMatch(inputfield.text.Trim());
+                                return;
+                            }
+                            if (selectedbutton.id == 3)
+                            {
+                                Environment.Exit(0);
+                                return;
+                            }
+                            break;
+                        case 2:
+                            if (selectedbutton.id == 1)
+                            {
+                                LeaveMatch(false);
+                                return;
+                            }
+                            if (selectedbutton.id == 2)
+                            {
+                                Disguise();
+                                return;
+                            }
+                            if (selectedbutton.id == 3)
+                            {
+                                Kill(target);
+                                return;
+                            }
+                            if (selectedbutton.id == 4)
+                            {
+                                GetTextById(4).active = false;
+                                GetButtonById(4).active = false;
+                                General.server.StartMatch();
+                                return;
+                            }
+                            break;
+                    }
+
                 }
             }
         }
-        state = Mouse.GetState();
+        finally
+        {
+            state = Mouse.GetState();
+        }
         if (scene == 2)
         {
             if (me != null)
