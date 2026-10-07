@@ -410,8 +410,8 @@ class GameClient : Game
     }
     void HandlePacket(byte[] packet)
     {
-        using (MemoryStream stream = new MemoryStream(packet))
-        {
+        using MemoryStream stream = new MemoryStream(packet);
+        
             int packetid = StreamReader.ReadInt(stream);
             switch (packetid)
             {
@@ -629,7 +629,6 @@ class GameClient : Game
                     keepalived = true;
                     break;
             }
-        }
     }
     async Task AllowingMove()
     {

@@ -622,8 +622,8 @@ class Server
     
     void HandledPacket(byte[] packet, Player player)
     {
-        using (MemoryStream stream = new MemoryStream(packet))
-        {
+        using MemoryStream stream = new MemoryStream(packet);
+        
             int packetid = StreamReader.ReadInt(stream);
             switch (packetid)
             {
@@ -846,5 +846,4 @@ class Server
                     break;
             }
         }
-    }
 }
