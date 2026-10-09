@@ -20,11 +20,12 @@ class GameClient : Game
     class Player
     {
         public byte id;
-        public byte state = 3;
+        public byte state = 2;
         public Vector2 position;
         public Vector2 newposition;
         public float rotation;
         public float newrotation;
+        public byte roleid;
         public RectangleF angle
         {
             get
@@ -36,9 +37,10 @@ class GameClient : Game
     class PlayerMe
     {
         public byte id;
-        public byte state = 3;
+        public byte state = 2;
         public Vector2 position;
         public float rotation;
+        public byte roleid;
         public RectangleF angle
         {
             get
@@ -328,7 +330,7 @@ class GameClient : Game
                 }
                 if (me != null)
                 {
-                    if (me.state == 2 || me.state == 3)
+                    if (me.state == 2)
                     {
                         if (matchstarted)
                         {
@@ -339,7 +341,7 @@ class GameClient : Game
                             }
                         }
                     }
-                    if (me.state == 2 || me.state == 3 || me.state == 1)
+                    if (me.state == 2 || me.state == 1)
                     {
                         if (client.Connected)
                             client.GetStream().Write(Protocol.Client.SetTransformRotationPlayerPacket(me.rotation));
@@ -517,22 +519,6 @@ class GameClient : Game
                     SoundEffectInstance countdownbeforehuntinstance = General.soundmanager.countdownbeforehunt.CreateInstance();
                     _ = PlaySound(countdownbeforehuntinstance, 36, 4);
                     matchstarted = true;
-                    if(me.state == 3)
-                    {
-                        GetTextById(2).active = true;
-                        GetButtonById(2).active = true;
-                        GetTextById(7).text = "Роль: Мирный";
-                        GetTextById(7).color = Microsoft.Xna.Framework.Color.Lime;
-                        go = true;
-                        _ = PushTitleScene2("Матч начался, прячься!", 1);
-                    }
-                    if (me.state == 2)
-                    {
-                        GetTextById(7).text = "Роль: Убийца";
-                        GetTextById(7).color = Microsoft.Xna.Framework.Color.Red;
-                        Task.Run(AllowingMove);
-                        _ = PushTitleScene2("Ты выйдешь на охоту через 30 секунд", 1);
-                    }
                     break;
                 case 14:
                     byte idthis6 = (byte)stream.ReadByte();
@@ -552,7 +538,8 @@ class GameClient : Game
                     {
                         me = new PlayerMe();
                     }
-                    me.state = 3;
+                    me.state = 2;
+                    me.roleid = 0;
                     me.position = Vector2.Zero;
                     camera.position = Vector2.Zero;
                     matchstarted = false;
@@ -627,6 +614,56 @@ class GameClient : Game
                     break;
                 case 21:
                     keepalived = true;
+                    break;
+                case 22:
+                byte roleid = (byte)stream.ReadByte();
+                byte playerid = (byte)stream.ReadByte();
+                if (me != null)
+                {
+                    if (playerid == me.id)
+                    {
+                        switch (roleid)
+                        {
+                            case 0:
+                                GetTextById(2).active = true;
+                                GetButtonById(2).active = true;
+                                GetTextById(7).text = "Роль: Мирный";
+                                GetTextById(7).color = Microsoft.Xna.Framework.Color.Lime;
+                                go = true;
+                                _ = PushTitleScene2("Матч начался, прячься!", 1);
+                                break;
+                            case 1:
+                                GetTextById(2).active = true;
+                                GetButtonById(2).active = true;
+                                GetTextById(7).text = "Роль: Механик";
+                                GetTextById(7).color = Microsoft.Xna.Framework.Color.Lime;
+                                go = true;
+                                _ = PushTitleScene2("Матч начался, прячься!", 1);
+                                break;
+                            case 2:
+                                GetTextById(7).text = "Роль: Убийца";
+                                GetTextById(7).color = Microsoft.Xna.Framework.Color.Red;
+                                Task.Run(AllowingMove);
+                                _ = PushTitleScene2("Ты выйдешь на охоту через 30 секунд", 1);
+                                break;
+                            case 3:
+                                GetTextById(7).text = "Роль: Шипованный";
+                                GetTextById(7).color = Microsoft.Xna.Framework.Color.Red;
+                                Task.Run(AllowingMove);
+                                _ = PushTitleScene2("Ты выйдешь на охоту через 30 секунд", 1);
+                                break;
+                        }
+                        me.roleid = roleid;
+                    }
+                    else
+                    {
+                        GetPlayerById(playerid).roleid = roleid;
+                    }
+                }
+                else
+                {
+                    GetPlayerById(playerid).roleid = roleid;
+                }
                     break;
             }
     }
@@ -729,7 +766,7 @@ class GameClient : Game
         if (!kicked)
         {
             if (client.Connected)
-                client.GetStream().Write(Protocol.Client.LeaveMatchPacket());
+                client.GetStream().Write(Protocol.Client.LeaveServerPacket());
         }
         matchstarted = false;
         spectator = false;
@@ -799,7 +836,7 @@ class GameClient : Game
         Task.Run(PacketManager);
         Task.Run(PacketPusher);
         if (client.Connected)
-            client.GetStream().Write(Protocol.Client.JoinMatchPacket(General.version));
+            client.GetStream().Write(Protocol.Client.JoinServerPacket(General.version));
     }
     void ToScene(byte scenenumber)
     {
@@ -866,8 +903,8 @@ class GameClient : Game
     }
     void Disguise()
     {
-        me.state = me.state == (byte)3 ? (byte)1 : (byte)3;
-        bool boolmake = me.state == 3 ? false : true;
+        me.state = me.state == (byte)2 ? (byte)1 : (byte)2;
+        bool boolmake = me.state == 2 ? false : true;
         if (boolmake)
         {
             GetTextById(2).text = "Появиться";
@@ -893,7 +930,7 @@ class GameClient : Game
     {
         lock (playerslock)
         {
-            return players.FirstOrDefault(item => item.state == 1 || (item.state == 3 && GetDistance(item.position, me.position) <= 200))!;
+            return players.FirstOrDefault(item => item.state == 1 || (item.state == 2 && GetDistance(item.position, me.position) <= 200))!;
         }
     }
     Player GetPlayerById(byte id)
@@ -1086,7 +1123,7 @@ class GameClient : Game
         {
             if (me != null)
             {
-                if (me.state == 3 || me.state == 2)
+                if (me.state == 2)
                 {
                     lock (map.lockobjects)
                     {
@@ -1168,7 +1205,7 @@ class GameClient : Game
             {
                 if (me != null)
                 {
-                    if (me.state == 2)
+                    if (me.roleid == 2 || me.roleid == 3)
                     {
                         target = GetTarget();
                         if (target != null)
@@ -1256,11 +1293,15 @@ class GameClient : Game
             {
                 switch (me.state)
                 {
-                    case 3:
-                        batch.Draw(General.texturemanager.ball, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(General.texturemanager.ball.Width / 2, General.texturemanager.ball.Height / 2), 0.5f, SpriteEffects.None, 0.3f);
-                        break;
                     case 2:
-                        batch.Draw(General.texturemanager.ballmurderer, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(General.texturemanager.ballmurderer.Width / 2, General.texturemanager.ballmurderer.Height / 2), 0.5f, SpriteEffects.None, 0.4f);
+                        if(me.roleid == 0 || me.roleid == 1)
+                        {
+                            batch.Draw(General.texturemanager.ball, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(General.texturemanager.ball.Width / 2, General.texturemanager.ball.Height / 2), 0.5f, SpriteEffects.None, 0.3f);
+                        }
+                        if(me.roleid == 2 || me.roleid == 3)
+                        {
+                            batch.Draw(General.texturemanager.ballmurderer, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(General.texturemanager.ballmurderer.Width / 2, General.texturemanager.ballmurderer.Height / 2), 0.5f, SpriteEffects.None, 0.4f);
+                        }
                         break;
                     case 1:
                         batch.Draw(General.texturemanager.balltranslucent, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(General.texturemanager.balltranslucent.Width / 2, General.texturemanager.balltranslucent.Height / 2), 0.5f, SpriteEffects.None, 1f);
@@ -1278,11 +1319,15 @@ class GameClient : Game
                     {
                         switch (item.state)
                         {
-                            case 3:
-                                batch.Draw(General.texturemanager.ball, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(General.texturemanager.ball.Width / 2, General.texturemanager.ball.Height / 2), 0.5f, SpriteEffects.None, 0.3f);
-                                break;
                             case 2:
-                                batch.Draw(General.texturemanager.ballmurderer, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(General.texturemanager.ballmurderer.Width / 2, General.texturemanager.ballmurderer.Height / 2), 0.5f, SpriteEffects.None, 0.4f);
+                                if(item.roleid == 0 || item.roleid == 1)
+                                {
+                                    batch.Draw(General.texturemanager.ball, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(General.texturemanager.ball.Width / 2, General.texturemanager.ball.Height / 2), 0.5f, SpriteEffects.None, 0.3f);
+                                }
+                                if(item.roleid == 2 || item.roleid == 3)
+                                {
+                                    batch.Draw(General.texturemanager.ballmurderer, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(General.texturemanager.ballmurderer.Width / 2, General.texturemanager.ballmurderer.Height / 2), 0.5f, SpriteEffects.None, 0.4f);
+                                }
                                 break;
                             case 1:
                                 batch.Draw(General.texturemanager.balltranslucent, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(General.texturemanager.balltranslucent.Width / 2, General.texturemanager.balltranslucent.Height / 2), 0.5f, SpriteEffects.None, 1f);

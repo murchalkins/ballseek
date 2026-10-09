@@ -31,13 +31,13 @@ class Protocol
             packet.Add(id);
             return BuildPacket(packet.ToArray());
         }
-        public static byte[] LeaveMatchPacket()
+        public static byte[] LeaveServerPacket()
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(5));
             return BuildPacket(packet.ToArray());
         }
-        public static byte[] JoinMatchPacket(int version)
+        public static byte[] JoinServerPacket(int version)
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(6));
@@ -165,6 +165,14 @@ class Protocol
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(21));
+            return BuildPacket(packet.ToArray());
+        }
+        public static byte[] SetRolePlayerPacket(byte roleid, byte playerid)
+        {
+            List<byte> packet = [];
+            packet.AddRange(Converter.IntToBytes(22));
+            packet.Add(roleid);
+            packet.Add(playerid);
             return BuildPacket(packet.ToArray());
         }
     }
