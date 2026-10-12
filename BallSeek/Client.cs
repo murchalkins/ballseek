@@ -41,6 +41,8 @@ class GameClient : Game
         public Vector2 position;
         public float rotation;
         public byte roleid;
+        public bool move;
+        public Player target = null!;
         public RectangleF angle
         {
             get
@@ -130,12 +132,10 @@ class GameClient : Game
     Button selectedbutton = null!;
     MouseState state = new MouseState();
     bool fullscreen;
-    Player target = null!;
     int asyncid;
     int asyncid2;
     int asyncid3;
     bool spectator;
-    bool go;
     Camera camera = null!;
     readonly Map map = new Map();
     List<Sound> instancesounds = [];
@@ -147,6 +147,7 @@ class GameClient : Game
     bool keepalived;
     bool pressedctrl;
     bool pressedv;
+    Dictionary<string, bool> settings = [];
 
     public GameClient()
     {
@@ -224,7 +225,7 @@ class GameClient : Game
                 }
             }
         };
-        Settings.LoadSettings();
+        LoadSettings();
         devicemanager.HardwareModeSwitch = false;
         devicemanager.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width / 2;
         devicemanager.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height / 2;
@@ -334,7 +335,7 @@ class GameClient : Game
                     {
                         if (matchstarted)
                         {
-                            if (go)
+                            if (me.move)
                             {
                                 if(client.Connected)
                                    client.GetStream().Write(Protocol.Client.SetTransformPositionPlayerPacket(me.position.X, me.position.Y));
@@ -532,7 +533,7 @@ class GameClient : Game
                     me.id = idthis6;
                     break;
                 case 15:
-                    go = false;
+                    me.move = false;
                     StopSoundsById(4);
                     if (me == null)
                     {
@@ -543,7 +544,6 @@ class GameClient : Game
                     me.position = Vector2.Zero;
                     camera.position = Vector2.Zero;
                     matchstarted = false;
-                    target = null!;
                     spectator = false;
                     asyncid++;
                     GetButtonById(2).active = false;
@@ -629,7 +629,7 @@ class GameClient : Game
                                 GetButtonById(2).active = true;
                                 GetTextById(7).text = "Роль: Мирный";
                                 GetTextById(7).color = Microsoft.Xna.Framework.Color.Lime;
-                                go = true;
+                                me.move = true;
                                 _ = PushTitleScene2("Матч начался, прячься!", 1);
                                 break;
                             case 1:
@@ -637,7 +637,7 @@ class GameClient : Game
                                 GetButtonById(2).active = true;
                                 GetTextById(7).text = "Роль: Механик";
                                 GetTextById(7).color = Microsoft.Xna.Framework.Color.Lime;
-                                go = true;
+                                me.move = true;
                                 _ = PushTitleScene2("Матч начался, прячься!", 1);
                                 break;
                             case 2:
@@ -678,7 +678,7 @@ class GameClient : Game
             {
                 return;
             }
-            go = true;
+            me.move = true;
             _ = PushTitleScene2("Ты вышел на охоту!", 1);
         }
         catch
@@ -770,7 +770,6 @@ class GameClient : Game
         }
         matchstarted = false;
         spectator = false;
-        go = false;
         if (client.Connected)
             client.Close();
         client = null!;
@@ -1099,7 +1098,7 @@ class GameClient : Game
                             }
                             if (selectedbutton.id == 3)
                             {
-                                Kill(target);
+                                Kill(me.target);
                                 return;
                             }
                             if (selectedbutton.id == 4)
@@ -1207,10 +1206,10 @@ class GameClient : Game
                 {
                     if (me.roleid == 2 || me.roleid == 3)
                     {
-                        target = GetTarget();
-                        if (target != null)
+                        me.target = GetTarget();
+                        if (me.target != null)
                         {
-                            if (go)
+                            if (me.move)
                             {
                                 GetTextById(3).active = true;
                                 GetButtonById(3).active = true;
@@ -1237,7 +1236,7 @@ class GameClient : Game
                     {
                         if (me.state != 1)
                         {
-                            if (go)
+                            if (me.move)
                             {
                                 if (Keyboard.GetState().IsKeyDown(Keys.W))
                                 {
@@ -1395,6 +1394,19 @@ class GameClient : Game
             }
         }
         batch.End();
+    }
+    void LoadSettings()
+    {
+        string userspath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        string folderpath = Path.Combine(userspath + @"\AppData\Local\BallSeek");
+        string settingspath = Path.Combine(folderpath + @"\settings.txt");
+        if (!Directory.Exists(folderpath))
+        {
+            Directory.CreateDirectory(folderpath);
+            File.WriteAllText(settingspath, "sound=true");
+        }
+        string[][] content = File.ReadAllText(settingspath).Split('\n').Select(item => item.Split('=')).ToArray();
+        Dictionary<string, bool> dictionarycontent = content.ToDictionary(item => item[0].Trim(), item => bool.Parse(item[1].Trim()));
     }
     Matrix GetUIMatrix()
     {
