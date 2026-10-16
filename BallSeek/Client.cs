@@ -30,7 +30,7 @@ class GameClient : Game
         {
             get
             {
-                return new RectangleF(position.X - (400f / 2), position.Y - (400f / 2), 400f, 400f);
+                return new RectangleF(position.X - (General.texturemanager.ball.Width / 2), position.Y - (General.texturemanager.ball.Height / 2), General.texturemanager.ball.Width, General.texturemanager.ball.Height);
             }
         }
     }
@@ -47,24 +47,19 @@ class GameClient : Game
         {
             get
             {
-                return new RectangleF(position.X - ((400f * 0.5f) / 2), position.Y - ((400f * 0.5f) / 2), (400f * 0.5f), (400f * 0.5f));
+                return new RectangleF(position.X - ((General.texturemanager.ball.Width * 0.5f) / 2), position.Y - ((General.texturemanager.ball.Height * 0.5f) / 2), (General.texturemanager.ball.Width * 0.5f), (General.texturemanager.ball.Height * 0.5f));
             }
         }
     }
     class Empty
     {
         public Vector2 position;
-        public Vector2 size;
         public RectangleF angle
         {
             get
             {
-                return new RectangleF(position.X - (size.X / 2), position.Y - (size.Y / 2), size.X, size.Y);
+                return new RectangleF(position.X - (1f / 2), position.Y - (1f / 2), 1f, 1f);
             }
-        }
-        public Empty()
-        {
-            size = new Vector2(1f, 1f);
         }
     }
     class Button
@@ -76,7 +71,7 @@ class GameClient : Game
         {
             get
             {
-                return new RectangleF(position.X - ((1621 * size.X) / 2f), position.Y - ((278 * size.Y) / 2f), (1621 * size.X), (278 * size.Y));
+                return new RectangleF(position.X - ((General.texturemanager.square.Width * size.X) / 2f), position.Y - ((General.texturemanager.square.Height * size.Y) / 2f), (General.texturemanager.square.Width * size.X), (General.texturemanager.square.Height * size.Y));
             }
         }
         public bool active = true;
@@ -647,7 +642,7 @@ class GameClient : Game
                                 _ = PushTitleScene2("Ты выйдешь на охоту через 30 секунд", 1);
                                 break;
                             case 3:
-                                GetTextById(7).text = "Роль: Шипованный";
+                                GetTextById(7).text = "Роль: Наблюдатель";
                                 GetTextById(7).color = Microsoft.Xna.Framework.Color.Red;
                                 Task.Run(AllowingMove);
                                 _ = PushTitleScene2("Ты выйдешь на охоту через 30 секунд", 1);
@@ -854,11 +849,11 @@ class GameClient : Game
                 {
                     texts.Add(new Text { text = "IP-адрес сервера", position = new Vector2(0f, -150f), size = new Vector2(3f, 3f), id = 1, color = Microsoft.Xna.Framework.Color.White });
                     texts.Add(new Text { position = new Vector2(0f, -250f), size = new Vector2(3f, 3f), id = 2, color = Microsoft.Xna.Framework.Color.Red });
-                    buttons.Add(new Button { id = 1, position = new Vector2(0f, 400f), size = new Vector2(0.3f, 0.5f) });
+                    buttons.Add(new Button { id = 1, position = new Vector2(0f, 400f), size = new Vector2(40f, 10f) });
                     texts.Add(new Text { text = "Создать сервер", position = new Vector2(0f, 400f), size = new Vector2(3f, 3f), id = 3 });
-                    buttons.Add(new Button { id = 2, position = new Vector2(0f, 200f), size = new Vector2(0.3f, 0.5f) });
-                    texts.Add(new Text { text = "Зайти на сервер", position = new Vector2(0f, 200f), size = new Vector2(3f, 3f), id = 4 });
-                    buttons.Add(new Button { id = 3, position = new Vector2(650f, 420f), size = new Vector2(0.3f, 0.5f) });
+                    buttons.Add(new Button { id = 2, position = new Vector2(0f, 150f), size = new Vector2(40f, 10f) });
+                    texts.Add(new Text { text = "Зайти на сервер", position = new Vector2(0f, 150f), size = new Vector2(3f, 3f), id = 4 });
+                    buttons.Add(new Button { id = 3, position = new Vector2(650f, 420f), size = new Vector2(45f, 10f) });
                     texts.Add(new Text { text = "Выйти из игры", position = new Vector2(650f, 420f), size = new Vector2(3f, 3f), id = 5 });
                     inputfield = new InputField { size = new Vector2(3f, 3f), id = 1 };
                 }
@@ -870,17 +865,17 @@ class GameClient : Game
                 map.DefaultMapTheme();
                 lock (uilock)
                 {
-                    buttons.Add(new Button { id = 1, position = new Vector2(-750f, -450f), size = new Vector2(0.2f, 0.4f) });
+                    buttons.Add(new Button { id = 1, position = new Vector2(-750f, -450f), size = new Vector2(30f, 10f) });
                     texts.Add(new Text { text = "Выйти", position = new Vector2(-750f, -450f), size = new Vector2(3f, 3f), id = 1 });
 
-                    buttons.Add(new Button { id = 2, position = new Vector2(750f, 450f), size = new Vector2(0.2f, 0.4f) });
+                    buttons.Add(new Button { id = 2, position = new Vector2(750f, 450f), size = new Vector2(30f, 10f) });
 
                     texts.Add(new Text { text = "Скрыться", position = new Vector2(750f, 450f), size = new Vector2(3f, 3f), id = 2 });
 
-                    buttons.Add(new Button { id = 3, position = new Vector2(750f, 450f), size = new Vector2(0.2f, 0.4f) });
+                    buttons.Add(new Button { id = 3, position = new Vector2(750f, 450f), size = new Vector2(30f, 10f) });
 
                     texts.Add(new Text { text = "Убить", position = new Vector2(750f, 450f), size = new Vector2(3f, 3f), id = 3 });
-                    buttons.Add(new Button { id = 4, position = new Vector2(0f, 200f), size = new Vector2(0.3f, 0.4f) });
+                    buttons.Add(new Button { id = 4, position = new Vector2(0f, 200f), size = new Vector2(40f, 10f) });
 
                     texts.Add(new Text { text = "Запустить матч", position = new Vector2(0f, 200f), size = new Vector2(3f, 3f), id = 4 });
                     texts.Add(new Text { position = new Vector2(0f, -200f), size = new Vector2(3f, 3f), id = 5 });
@@ -1228,6 +1223,11 @@ class GameClient : Game
                     }
                 }
             }
+            else
+            {
+                GetTextById(3).active = false;
+                GetButtonById(3).active = false;
+            }
             if (!spectator)
             {
                 if (matchstarted)
@@ -1295,18 +1295,18 @@ class GameClient : Game
                     case 2:
                         if(me.roleid == 0 || me.roleid == 1)
                         {
-                            batch.Draw(General.texturemanager.ball, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(General.texturemanager.ball.Width / 2, General.texturemanager.ball.Height / 2), 0.5f, SpriteEffects.None, 0.3f);
+                            batch.Draw(General.texturemanager.ball, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(General.texturemanager.ball.Width / 2, General.texturemanager.ball.Height / 2), 1f, SpriteEffects.None, 0.3f);
                         }
                         if(me.roleid == 2 || me.roleid == 3)
                         {
-                            batch.Draw(General.texturemanager.ballmurderer, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(General.texturemanager.ballmurderer.Width / 2, General.texturemanager.ballmurderer.Height / 2), 0.5f, SpriteEffects.None, 0.4f);
+                            batch.Draw(General.texturemanager.ballmurderer, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(General.texturemanager.ballmurderer.Width / 2, General.texturemanager.ballmurderer.Height / 2), 1f, SpriteEffects.None, 0.4f);
                         }
                         break;
                     case 1:
-                        batch.Draw(General.texturemanager.balltranslucent, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(General.texturemanager.balltranslucent.Width / 2, General.texturemanager.balltranslucent.Height / 2), 0.5f, SpriteEffects.None, 1f);
+                        batch.Draw(General.texturemanager.ball, me.position, null, new Microsoft.Xna.Framework.Color(Microsoft.Xna.Framework.Color.DarkSlateGray.R, Microsoft.Xna.Framework.Color.DarkSlateGray.G, Microsoft.Xna.Framework.Color.DarkSlateGray.B, (byte)1), me.rotation, new Vector2(General.texturemanager.ball.Width / 2, General.texturemanager.ball.Height / 2), 1f, SpriteEffects.None, 1f);
                         break;
                     case 0:
-                        batch.Draw(General.texturemanager.balldied, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(General.texturemanager.balldied.Width / 2, General.texturemanager.balldied.Height / 2), 0.5f, SpriteEffects.None, 0.2f);
+                        batch.Draw(General.texturemanager.balldied, me.position, null, Microsoft.Xna.Framework.Color.White, me.rotation, new Vector2(General.texturemanager.balldied.Width / 2, General.texturemanager.balldied.Height / 2), 1f, SpriteEffects.None, 0.2f);
                         break;
                 }
             }
@@ -1321,18 +1321,18 @@ class GameClient : Game
                             case 2:
                                 if(item.roleid == 0 || item.roleid == 1)
                                 {
-                                    batch.Draw(General.texturemanager.ball, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(General.texturemanager.ball.Width / 2, General.texturemanager.ball.Height / 2), 0.5f, SpriteEffects.None, 0.3f);
+                                    batch.Draw(General.texturemanager.ball, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(General.texturemanager.ball.Width / 2, General.texturemanager.ball.Height / 2), 1f, SpriteEffects.None, 0.3f);
                                 }
                                 if(item.roleid == 2 || item.roleid == 3)
                                 {
-                                    batch.Draw(General.texturemanager.ballmurderer, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(General.texturemanager.ballmurderer.Width / 2, General.texturemanager.ballmurderer.Height / 2), 0.5f, SpriteEffects.None, 0.4f);
+                                    batch.Draw(General.texturemanager.ballmurderer, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(General.texturemanager.ballmurderer.Width / 2, General.texturemanager.ballmurderer.Height / 2), 1f, SpriteEffects.None, 0.4f);
                                 }
                                 break;
                             case 1:
-                                batch.Draw(General.texturemanager.balltranslucent, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(General.texturemanager.balltranslucent.Width / 2, General.texturemanager.balltranslucent.Height / 2), 0.5f, SpriteEffects.None, 1f);
+                                batch.Draw(General.texturemanager.ball, item.position, null, new Microsoft.Xna.Framework.Color(Microsoft.Xna.Framework.Color.DarkSlateGray.R, Microsoft.Xna.Framework.Color.DarkSlateGray.G, Microsoft.Xna.Framework.Color.DarkSlateGray.B, (byte)1), item.rotation, new Vector2(General.texturemanager.ball.Width / 2, General.texturemanager.ball.Height / 2), 1f, SpriteEffects.None, 1f);
                                 break;
                             case 0:
-                                batch.Draw(General.texturemanager.balldied, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(General.texturemanager.balldied.Width / 2, General.texturemanager.balldied.Height / 2), 0.5f, SpriteEffects.None, 0.2f);
+                                batch.Draw(General.texturemanager.balldied, item.position, null, Microsoft.Xna.Framework.Color.White, item.rotation, new Vector2(General.texturemanager.balldied.Width / 2, General.texturemanager.balldied.Height / 2), 1f, SpriteEffects.None, 0.2f);
                                 break;
                         }
                     }
@@ -1379,7 +1379,7 @@ class GameClient : Game
             {
                 if (inputfield.active)
                 {
-                    batch.Draw(General.texturemanager.square, inputfield.position, null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(General.texturemanager.square.Width / 2, General.texturemanager.square.Height / 2), new Vector2(inputfield.size.X / 4f, inputfield.size.Y / 5f), SpriteEffects.None, 1f);
+                    batch.Draw(General.texturemanager.square, inputfield.position, null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(General.texturemanager.square.Width / 2, General.texturemanager.square.Height / 2), new Vector2(inputfield.size.X * 30, inputfield.size.Y * 5), SpriteEffects.None, 1f);
                     if (inputfield.text != "")
                     {
                         Vector2 scaletext = font.MeasureString(inputfield.text);

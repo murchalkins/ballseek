@@ -16,7 +16,7 @@ class Map
         {
             get
             {
-                return new RectangleF(position.X - ((1000f * size.X) / 2), position.Y - ((1000f * size.Y) / 2), 1000f * size.X, 1000f * size.Y);
+                return new RectangleF(position.X - ((texture.Width * size.X) / 2), position.Y - ((texture.Height * size.Y) / 2), texture.Width * size.X, texture.Height * size.Y);
             }
         }
         public Object()
@@ -60,33 +60,33 @@ class Map
     }
     void AddObjectsMap()
     {
-            objects.Add(new Object { size = new Vector2(19.3382f, 7.2397f), texture = General.texturemanager.stone }); // Пол
-            objects.Add(new Object { position = new Vector2(2.73f, -3745.2f), size = new Vector2(19.34434f, 0.3064292f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(2.73f, 3720f), size = new Vector2(19.34434f, 0.3064292f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(-8428f, -2800f), size = new Vector2(0.7147f, 1f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.bed }); // Кровать
-            objects.Add(new Object { position = new Vector2(-7270f, -2800f), size = new Vector2(0.7147f, 1f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.bed }); // Кровать
-            objects.Add(new Object { position = new Vector2(-6070f, -2800f), size = new Vector2(0.7147f, 1f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.bed }); // Кровать
-            objects.Add(new Object { position = new Vector2(-9510f, -13.7f), size = new Vector2(0.3447549f, 7.762675f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(9520f, -13.7f), size = new Vector2(0.3447549f, 7.762675f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(-7927.5f, -997.69f), size = new Vector2(3.481043f, 0.279857f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(-5021.05f, -2367.2f), size = new Vector2(0.3447549f, 3.055389f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(-2748.03f, -997.69f), size = new Vector2(2.737144f, 0.279857f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(-1550f, -2367.2f), size = new Vector2(0.3447549f, 3.055389f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(-60.71f, -997.69f), size = new Vector2(3.335629f, 0.279857f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(2690f, -2367.2f), size = new Vector2(0.3447549f, 3.055389f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(3823.59f, -997.69f), size = new Vector2(2.582778f, 0.279857f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(6240f, -2367.2f), size = new Vector2(0.3447549f, 3.055389f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(8546.3f, -997.69f), size = new Vector2(2.284209f, 0.279857f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(-459.84f, 2071f), size = new Vector2(18.41966f, 0.2959f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(8611f, 2526.18f), size = new Vector2(0.2747355f, 1.221519f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(7404.71f, 2642f), size = new Vector2(2.70377f, 0.2024142f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(5060f, 2224f), size = new Vector2(0.1997316f, 0.6070115f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(-1925.79f, 3080f), size = new Vector2(15.47141f, 0.2024142f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(1970f, 2877f), size = new Vector2(0.1997316f, 0.6070115f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(-1709f, 2303.13f), size = new Vector2(0.1997316f, 0.757061f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(-2239f, 2877f), size = new Vector2(0.1997316f, 0.6070115f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(-6250.96f, 2597f), size = new Vector2(6.871903f, 0.2024142f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.wall }); // Стена
-            objects.Add(new Object { position = new Vector2(-3310f, -2330f), size = new Vector2(0.6894809f, 0.6813906f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.chair}); // Кресло
-            objects.Add(new Object { position = new Vector2(-733f, -2977f), size = new Vector2(0.6206576f, 0.732279f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.toilet }); // Унитаз
+        objects.Add(new Object { size = new Vector2(19.3382f, 7.2397f), texture = General.texturemanager.stone }); // Пол
+        objects.Add(new Object { position = new Vector2(2.73f, -3745.2f), size = new Vector2(1934.434f, 30.64292f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(2.73f, 3720f), size = new Vector2(1934.434f, 30.64292f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(-9510f, -13.7f), size = new Vector2(34.47549f, 776.2675f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(9520f, -13.7f), size = new Vector2(34.47549f, 776.2675f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(-7927.5f, -997.69f), size = new Vector2(348.1043f, 27.9857f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(-5021.05f, -2367.2f), size = new Vector2(34.47549f, 305.5389f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(-2748.03f, -997.69f), size = new Vector2(273.7144f, 27.9857f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(-1550f, -2367.2f), size = new Vector2(34.47549f, 305.5389f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(-60.71f, -997.69f), size = new Vector2(333.5629f, 27.9857f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(2690f, -2367.2f), size = new Vector2(34.47549f, 305.5389f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(3823.59f, -997.69f), size = new Vector2(258.2778f, 27.9857f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(6240f, -2367.2f), size = new Vector2(34.47549f, 305.5389f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(8546.3f, -997.69f), size = new Vector2(228.4209f, 27.9857f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(-459.84f, 2071f), size = new Vector2(1841.966f, 29.59f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(8611f, 2526.18f), size = new Vector2(27.47355f, 122.1519f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(7404.71f, 2642f), size = new Vector2(270.377f, 20.24142f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(5060f, 2224f), size = new Vector2(19.97316f, 60.70115f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(-1925.79f, 3080f), size = new Vector2(1547.141f, 20.24142f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(1970f, 2877f), size = new Vector2(19.97316f, 60.70115f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(-1709f, 2303.13f), size = new Vector2(19.97316f, 75.7061f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(-2239f, 2877f), size = new Vector2(19.97316f, 60.70115f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(-6250.96f, 2597f), size = new Vector2(687.1903f, 20.24142f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.square }); // Стена
+        objects.Add(new Object { position = new Vector2(-3310f, -2330f), size = new Vector2(0.6894809f, 0.6813906f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.chair }); // Кресло
+        objects.Add(new Object { position = new Vector2(-733f, -2977f), size = new Vector2(0.6206576f, 0.732279f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.toilet }); // Унитаз
+        objects.Add(new Object { position = new Vector2(-8428f, -2800f), size = new Vector2(0.7147f, 1f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.bed }); // Кровать
+        objects.Add(new Object { position = new Vector2(-7270f, -2800f), size = new Vector2(0.7147f, 1f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.bed }); // Кровать
+        objects.Add(new Object { position = new Vector2(-6070f, -2800f), size = new Vector2(0.7147f, 1f), collide = true, sortinglayer = 0.1f, texture = General.texturemanager.bed }); // Кровать
     }
 }

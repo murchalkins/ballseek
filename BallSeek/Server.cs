@@ -236,7 +236,8 @@ class Server
                 for (int j = 0; j < players.Count; j++)
                 {
                     if (players[j].playerinfo == null) continue;
-                    players[j].client.GetStream().Write(Protocol.Server.SetRolePlayerPacket(players[i].playerinfo.roleid, players[i].playerinfo.id));
+                    if (players[j].client.Connected)
+                       players[j].client.GetStream().Write(Protocol.Server.SetRolePlayerPacket(players[i].playerinfo.roleid, players[i].playerinfo.id));
                 }
             }
         }

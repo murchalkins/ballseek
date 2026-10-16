@@ -5,9 +5,7 @@ class TextureManager
     // Мир
     public Texture2D ball;
     public Texture2D ballmurderer;
-    public Texture2D balltranslucent;
     public Texture2D balldied;
-    public Texture2D wall;
     public Texture2D stone;
     public Texture2D bed;
     public Texture2D chair;
@@ -21,9 +19,7 @@ class TextureManager
     {
         ball = General.gameclient.Content.Load<Texture2D>("sprites/ball");
         ballmurderer = General.gameclient.Content.Load<Texture2D>("sprites/ballmurderer");
-        balltranslucent = General.gameclient.Content.Load<Texture2D>("sprites/balltranslucent");
         balldied = General.gameclient.Content.Load<Texture2D>("sprites/balldied");
-        wall = General.gameclient.Content.Load<Texture2D>("sprites/wall");
         stone = General.gameclient.Content.Load<Texture2D>("sprites/stone");
         bed = General.gameclient.Content.Load<Texture2D>("sprites/bed");
         chair = General.gameclient.Content.Load<Texture2D>("sprites/chair");
