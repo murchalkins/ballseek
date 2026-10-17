@@ -69,7 +69,6 @@ class Server
             {
                 if (matchstarted) // Игра
                 {
-                    // Обработка поля зрения убийцы
                     Player murderer = GetPlayerMurderer();
                     if (murderer != null)
                     {
@@ -141,7 +140,8 @@ class Server
                     {
                         players.Add(player);
                     }
-                    _ = Task.Run(() => PlayerPacketHandler(player));
+                _ = Task.Run(() => PacketWaiter(player));
+                _ = Task.Run(() => PlayerPacketHandler(player));
                 }
                 catch
                 {
@@ -168,21 +168,21 @@ class Server
     {
         lock (playerslock)
         {
-            return players.FirstOrDefault(item => item.playerinfo.id == id && item.playerinfo != null)!;
+            return players.Where(item => item.playerinfo != null).FirstOrDefault(item => item.playerinfo.id == id)!;
         }
     }
     Player GetPlayerMurderer()
     {
         lock (playerslock)
         {
-            return players.FirstOrDefault(item => item.playerinfo.murderer && item.playerinfo != null)!;
+            return players.Where(item => item.playerinfo != null).FirstOrDefault(item => item.playerinfo.murderer)!;
         }
     }
     Player[] GetPlayersAlives()
     {
         lock (playerslock)
         {
-            return players.Where(item => !item.playerinfo.murderer && item.playerinfo.id != 0 && !item.playerinfo.died && item.playerinfo != null).ToArray();
+            return players.Where(item => item.playerinfo != null).Where(item => !item.playerinfo.murderer && item.playerinfo.id != 0 && !item.playerinfo.died).ToArray();
         }
     }
     public byte GetPlayersAuthorized()
@@ -503,22 +503,22 @@ class Server
     }
     public void KickPlayer(Player player, string reason)
     {
-        if (player == null) return;
         if (player.client.Connected)
             player.client.GetStream().Write(Protocol.Server.KickPlayerPacket(reason));
         RemovePlayer(player);
     }
     void RemovePlayer(Player player)
     {
-        if (player == null) return;
+        if (player.playerinfo != null)
+        {
             if (player.playerinfo.id != 0)
             {
                 lock (playerslock)
                 {
                     for (int i = 0; i < players.Count; i++)
                     {
-                    if (players[i].playerinfo == null) continue;
-                    if (players[i] != player)
+                        if (players[i].playerinfo == null) continue;
+                        if (players[i] != player)
                         {
                             if (player.playerinfo.disguised)
                             {
@@ -526,20 +526,21 @@ class Server
                                 {
                                     if (murderervision.Contains(player.playerinfo.id))
                                     {
-                                    if (players[i].client.Connected)
-                                        players[i].client.GetStream().Write(Protocol.Server.DestroyPlayerPacket(player.playerinfo.id));
+                                        if (players[i].client.Connected)
+                                            players[i].client.GetStream().Write(Protocol.Server.DestroyPlayerPacket(player.playerinfo.id));
                                     }
                                 }
                             }
                             else
                             {
-                            if (players[i].client.Connected)
-                                players[i].client.GetStream().Write(Protocol.Server.DestroyPlayerPacket(player.playerinfo.id));
+                                if (players[i].client.Connected)
+                                    players[i].client.GetStream().Write(Protocol.Server.DestroyPlayerPacket(player.playerinfo.id));
                             }
                         }
                     }
                 }
             }
+        }
             lock (playerslock)
             {
                 players.Remove(player);
@@ -613,7 +614,7 @@ class Server
     {
         try
         {
-            await Task.Delay(10000);
+            await Task.Delay(5000);
             if (player.playerinfo == null)
             {
                 RemovePlayer(player);
@@ -626,10 +627,9 @@ class Server
     }
     void PlayerPacketHandler(Player player)
     {
-            NetworkStream stream = player.client.GetStream();
+        NetworkStream stream = player.client.GetStream();
             while (players.Contains(player))
             {
-                Task.Run(() => PacketWaiter(player));
                 int packetlength = StreamReader.ReadInt(stream);
                 if (packetlength == -1)
                 {

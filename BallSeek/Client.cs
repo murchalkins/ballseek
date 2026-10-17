@@ -50,6 +50,10 @@ class GameClient : Game
                 return new RectangleF(position.X - ((General.texturemanager.ball.Width * 0.5f) / 2), position.Y - ((General.texturemanager.ball.Height * 0.5f) / 2), (General.texturemanager.ball.Width * 0.5f), (General.texturemanager.ball.Height * 0.5f));
             }
         }
+        public bool IsMurderer()
+        {
+            return roleid == 2 || roleid == 3 ? true : false;
+        }
     }
     class Empty
     {
@@ -1195,32 +1199,26 @@ class GameClient : Game
                     }
                 }
             }
-            if (matchstarted)
+            if (me != null && me.IsMurderer())
             {
-                if (me != null)
+                if (matchstarted && me.move)
                 {
-                    if (me.roleid == 2 || me.roleid == 3)
+                    me.target = GetTarget();
+                    if (me.target != null)
                     {
-                        me.target = GetTarget();
-                        if (me.target != null)
-                        {
-                            if (me.move)
-                            {
-                                GetTextById(3).active = true;
-                                GetButtonById(3).active = true;
-                            }
-                            else
-                            {
-                                GetTextById(3).active = false;
-                                GetButtonById(3).active = false;
-                            }
-                        }
-                        else
-                        {
-                            GetTextById(3).active = false;
-                            GetButtonById(3).active = false;
-                        }
+                        GetTextById(3).active = true;
+                        GetButtonById(3).active = true;
                     }
+                    else
+                    {
+                        GetTextById(3).active = false;
+                        GetButtonById(3).active = false;
+                    }
+                }
+                else
+                {
+                    GetTextById(3).active = false;
+                    GetButtonById(3).active = false;
                 }
             }
             else
