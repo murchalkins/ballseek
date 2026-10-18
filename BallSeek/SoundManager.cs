@@ -2,12 +2,12 @@ using Microsoft.Xna.Framework.Audio;
 
 class SoundManager
 {
-    // Мир
     public SoundEffect kill = null!;
     public SoundEffect spectatorendmatch = null!;
     public SoundEffect losematch = null!;
     public SoundEffect winmatch = null!;
     public SoundEffect countdownbeforehunt = null!;
+
     public SoundManager()
     {
         winmatch = General.gameclient.Content.Load<SoundEffect>("sounds/winmatch");
