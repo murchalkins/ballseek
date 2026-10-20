@@ -167,11 +167,12 @@ class Protocol
             packet.AddRange(Converter.IntToBytes(21));
             return BuildPacket(packet.ToArray());
         }
-        public static byte[] SetRolePlayerPacket(byte roleid, byte playerid)
+        public static byte[] SetRolePlayerPacket(byte roleid, byte subroleid, byte playerid)
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(22));
             packet.Add(roleid);
+            packet.Add(subroleid);
             packet.Add(playerid);
             return BuildPacket(packet.ToArray());
         }

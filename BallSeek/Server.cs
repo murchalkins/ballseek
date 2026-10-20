@@ -12,18 +12,24 @@ class Server
         public short ticks = 400;
         public bool died;
         public bool disguised;
-        public bool murderer;
         public byte roleid;
+        public byte rolesubid;
         public void SetRandomRoleMurderer()
         {
-            murderer = true;
-            roleid = (byte)Random.Shared.Next(2, 4);
+            roleid = 1;
+            rolesubid = (byte)Random.Shared.Next(0, 2);
         }
         public void SetRandomRoleInnocent()
         {
-            murderer = false;
-            roleid = (byte)Random.Shared.Next(0, 2);
+            roleid = 0;
+            rolesubid = (byte)Random.Shared.Next(0, 2);
         }
+        public void ClearRole()
+        {
+            roleid = 0;
+            rolesubid = 0;
+        }
+
     }
     public class Player
     {
@@ -175,14 +181,14 @@ class Server
     {
         lock (playerslock)
         {
-            return players.Where(item => item.playerinfo != null).FirstOrDefault(item => item.playerinfo.murderer)!;
+            return players.Where(item => item.playerinfo != null).FirstOrDefault(item => item.playerinfo.roleid == 1)!;
         }
     }
     Player[] GetPlayersAlives()
     {
         lock (playerslock)
         {
-            return players.Where(item => item.playerinfo != null).Where(item => !item.playerinfo.murderer && item.playerinfo.id != 0 && !item.playerinfo.died).ToArray();
+            return players.Where(item => item.playerinfo != null).Where(item => item.playerinfo.roleid == 0 && item.playerinfo.id != 0 && !item.playerinfo.died).ToArray();
         }
     }
     public byte GetPlayersAuthorized()
@@ -212,7 +218,7 @@ class Server
         for(int i = 0; i < players.Count; i++)
         {
             if (players[i].playerinfo == null) continue;
-            if (!players[i].playerinfo.murderer)
+            if (players[i].playerinfo.roleid == 0)
             {
                 players[i].playerinfo.SetRandomRoleInnocent();
             }
@@ -226,18 +232,18 @@ class Server
                 {
                     players[i].client.GetStream().Write(Protocol.Server.StartMatchPacket());
                     players[i].client.GetStream().Write(Protocol.Server.SetMatchTimePacket(timer));
-                    players[i].client.GetStream().Write(Protocol.Server.SetRolePlayerPacket(randomplayer.playerinfo.roleid, randomplayer.playerinfo.id));
+                    players[i].client.GetStream().Write(Protocol.Server.SetRolePlayerPacket(randomplayer.playerinfo.roleid, randomplayer.playerinfo.rolesubid, randomplayer.playerinfo.id));
                 }
             }
             for (int i = 0; i < players.Count; i++)
             {
                 if (players[i].playerinfo == null) continue;
-                if (players[i].playerinfo.murderer) continue;
+                if (players[i].playerinfo.roleid == 1) continue;
                 for (int j = 0; j < players.Count; j++)
                 {
                     if (players[j].playerinfo == null) continue;
                     if (players[j].client.Connected)
-                       players[j].client.GetStream().Write(Protocol.Server.SetRolePlayerPacket(players[i].playerinfo.roleid, players[i].playerinfo.id));
+                       players[j].client.GetStream().Write(Protocol.Server.SetRolePlayerPacket(players[i].playerinfo.roleid, players[i].playerinfo.rolesubid, players[i].playerinfo.id));
                 }
             }
         }
@@ -365,7 +371,7 @@ class Server
                     {
                         if (players[i].client.Connected)
                         {
-                            if (players[i].playerinfo.murderer)
+                            if (players[i].playerinfo.roleid == 1)
                             {
                                 players[i].client.GetStream().Write(Protocol.Server.SendTitlePacket("Победа", 2));
                                 players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(2));
@@ -399,7 +405,7 @@ class Server
                     {
                         if (players[i].client.Connected)
                         {
-                            if (players[i].playerinfo.murderer)
+                            if (players[i].playerinfo.roleid == 1)
                             {
                                 players[i].client.GetStream().Write(Protocol.Server.SendTitlePacket("Поражение", 0));
                                 players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(1));
@@ -458,7 +464,7 @@ class Server
         }
         if(GetPlayerMurderer() != null)
         {
-            GetPlayerMurderer().playerinfo.murderer = false;
+            GetPlayerMurderer().playerinfo.ClearRole();
         }
         murderervision.Clear();
         matchstarted = false;
@@ -522,7 +528,7 @@ class Server
                         {
                             if (player.playerinfo.disguised)
                             {
-                                if (players[i].playerinfo.murderer)
+                                if (players[i].playerinfo.roleid == 1)
                                 {
                                     if (murderervision.Contains(player.playerinfo.id))
                                     {
@@ -692,7 +698,7 @@ class Server
                             for (int i = 0; i < players.Count; i++)
                             {
                             if (players[i].playerinfo == null) continue;
-                            if (players[i].playerinfo.murderer)
+                            if (players[i].playerinfo.roleid == 1)
                                 {
                                     if (murderervision.Contains(player.playerinfo.id))
                                     {
@@ -719,7 +725,7 @@ class Server
                 case 3:
                 if (player.playerinfo == null) break;
                 if (!matchstarted) break;
-                    if (player.playerinfo.died || player.playerinfo.murderer || player.playerinfo.id == 0) break;
+                    if (player.playerinfo.died || player.playerinfo.roleid == 1 || player.playerinfo.id == 0) break;
                     byte disguise = (byte)stream.ReadByte();
                     bool disguise2 = disguise == 0 ? false : true;
                     if (disguise2 == player.playerinfo.disguised) break;
@@ -741,7 +747,7 @@ class Server
                             for (int i = 0; i < players.Count; i++)
                             {
                             if (players[i].playerinfo == null) continue;
-                            if (players[i].playerinfo.murderer || players[i].playerinfo.id == player.playerinfo.id) continue;
+                            if (players[i].playerinfo.roleid == 1 || players[i].playerinfo.id == player.playerinfo.id) continue;
                                 if (players[i].client.Connected)
                                     players[i].client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(player.playerinfo.id, player.playerinfo.x, player.playerinfo.y, player.playerinfo.rotation, 2));
                             }
@@ -755,7 +761,7 @@ class Server
                             {
                             if (players[i].playerinfo == null) continue;
                             if (players[i].playerinfo.id == player.playerinfo.id) continue;
-                                if (players[i].playerinfo.murderer)
+                                if (players[i].playerinfo.roleid == 1)
                                 {
                                     if (GetDistance(players[i].playerinfo.x, players[i].playerinfo.y, player.playerinfo.x, player.playerinfo.y) <= 200)
                                     {
@@ -782,7 +788,7 @@ class Server
                 case 4:
                 if (player.playerinfo == null) break;
                 if (!matchstarted) break;
-                    if (!player.playerinfo.murderer) break;
+                    if (player.playerinfo.roleid == 0) break;
                     byte idplayer = (byte)stream.ReadByte();
                     Player victim = GetPlayerById(idplayer);
                     if (player.client.Connected)
@@ -811,7 +817,7 @@ class Server
                             if (players[i].playerinfo == null) continue;
                             if (victim.playerinfo.disguised)
                                 {
-                                    if (players[i].playerinfo.murderer)
+                                    if (players[i].playerinfo.roleid == 1)
                                     {
                                         if (!murderervision.Contains(victim.playerinfo.id))
                                         {
