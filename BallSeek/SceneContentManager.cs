@@ -27,46 +27,110 @@ class SceneContentManager
     {
         contentmanager = new ContentManager(provider, "content");
     }
-    public void LoadContentScene0()
+    public bool LoadContentScene0()
     {
-        logo = contentmanager.Load<Texture2D>("textures/logo");
-        font = contentmanager.Load<SpriteFont>("fonts/font");
+        try
+        {
+            logo = contentmanager.Load<Texture2D>("textures/logo");
+            if (logo.Width != 1000 || logo.Height != 1000)
+            {
+                return true;
+            }
+            font = contentmanager.Load<SpriteFont>("fonts/font");
+        }
+        catch
+        {
+            return true;
+        }
+        return false;
     }
-    public void LoadContentScene1()
+    public bool LoadContentScene1()
     {
         UnloadAllSceneContents();
-        square = new Texture2D(General.gameclient.GraphicsDevice, 10, 10);
-        Microsoft.Xna.Framework.Color[] colors = new Microsoft.Xna.Framework.Color[100];
-        for (int i = 0; i < colors.Length; i++)
+        try
         {
-            colors[i] = Microsoft.Xna.Framework.Color.White;
+            square = new Texture2D(General.gameclient.GraphicsDevice, 10, 10);
+            Microsoft.Xna.Framework.Color[] colors = new Microsoft.Xna.Framework.Color[100];
+            for (int i = 0; i < colors.Length; i++)
+            {
+                colors[i] = Microsoft.Xna.Framework.Color.White;
+            }
+            square.SetData(colors);
         }
-        square.SetData(colors);
+        catch
+        {
+            return true;
+        }
+        return false;
     }
-    public void LoadContentScene2()
+    public bool LoadContentScene2()
     {
         UnloadAllSceneContents();
-        winmatch = contentmanager.Load<SoundEffect>("sounds/winmatch");
-        losematch = contentmanager.Load<SoundEffect>("sounds/losematch");
-        spectatorendmatch = contentmanager.Load<SoundEffect>("sounds/spectatorendmatch");
-        kill = contentmanager.Load<SoundEffect>("sounds/kill");
-        countdownbeforehunt = contentmanager.Load<SoundEffect>("sounds/countdownbeforehunt");
-        ball = contentmanager.Load<Texture2D>("textures/ball");
-        ballmurderer = contentmanager.Load<Texture2D>("textures/ballmurderer");
-        balldied = contentmanager.Load<Texture2D>("textures/balldied");
-        stone = contentmanager.Load<Texture2D>("textures/stone");
-        bed = contentmanager.Load<Texture2D>("textures/bed");
-        chair = contentmanager.Load<Texture2D>("textures/chair");
-        toilet = contentmanager.Load<Texture2D>("textures/toilet");
-        pumpkin = contentmanager.Load<Texture2D>("textures/pumpkin");
-        tree = contentmanager.Load<Texture2D>("textures/tree");
-        square = new Texture2D(General.gameclient.GraphicsDevice, 10, 10);
-        Microsoft.Xna.Framework.Color[] colors = new Microsoft.Xna.Framework.Color[100];
-        for (int i = 0; i < colors.Length; i++)
+        try
         {
-            colors[i] = Microsoft.Xna.Framework.Color.White;
+            winmatch = contentmanager.Load<SoundEffect>("sounds/winmatch");
+            losematch = contentmanager.Load<SoundEffect>("sounds/losematch");
+            spectatorendmatch = contentmanager.Load<SoundEffect>("sounds/spectatorendmatch");
+            kill = contentmanager.Load<SoundEffect>("sounds/kill");
+            countdownbeforehunt = contentmanager.Load<SoundEffect>("sounds/countdownbeforehunt");
+            ball = contentmanager.Load<Texture2D>("textures/ball");
+            if (ball.Width != 250 || ball.Height != 250)
+            {
+                return true;
+            }
+            ballmurderer = contentmanager.Load<Texture2D>("textures/ballmurderer");
+            if (ballmurderer.Width != 250 || ballmurderer.Height != 250)
+            {
+                return true;
+            }
+            balldied = contentmanager.Load<Texture2D>("textures/balldied");
+            if (balldied.Width != 250 || balldied.Height != 250)
+            {
+                return true;
+            }
+            stone = contentmanager.Load<Texture2D>("textures/stone");
+            if (stone.Width != 1000 || stone.Height != 1000)
+            {
+                return true;
+            }
+            bed = contentmanager.Load<Texture2D>("textures/bed");
+            if (bed.Width != 1000 || bed.Height != 1000)
+            {
+                return true;
+            }
+            chair = contentmanager.Load<Texture2D>("textures/chair");
+            if (chair.Width != 1000 || chair.Height != 1000)
+            {
+                return true;
+            }
+            toilet = contentmanager.Load<Texture2D>("textures/toilet");
+            if (toilet.Width != 1000 || toilet.Height != 1000)
+            {
+                return true;
+            }
+            pumpkin = contentmanager.Load<Texture2D>("textures/pumpkin");
+            if (pumpkin.Width != 190 || pumpkin.Height != 195)
+            {
+                return true;
+            }
+            tree = contentmanager.Load<Texture2D>("textures/tree");
+            if (tree.Width != 1000 || tree.Height != 1000)
+            {
+                return true;
+            }
+            square = new Texture2D(General.gameclient.GraphicsDevice, 10, 10);
+            Microsoft.Xna.Framework.Color[] colors = new Microsoft.Xna.Framework.Color[100];
+            for (int i = 0; i < colors.Length; i++)
+            {
+                colors[i] = Microsoft.Xna.Framework.Color.White;
+            }
+            square.SetData(colors);
         }
-        square.SetData(colors);
+        catch
+        {
+            return true;
+        }
+        return false;
     }
     public void UnloadAllSceneContents()
     {

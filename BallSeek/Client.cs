@@ -148,9 +148,10 @@ class GameClient : Game
     bool pressedctrl;
     bool pressedv;
     Dictionary<string, bool> settings = [];
-    private bool loadingscene;
-    private bool joiningmatch;
-    private bool leavingmatch;
+    bool joiningmatch;
+    bool leavingmatch;
+    bool loadingscene;
+    bool error;
 
     public GameClient()
     {
@@ -767,6 +768,7 @@ class GameClient : Game
     }
     void CreateMatch()
     {
+        if (joiningmatch) return;
         if (General.server == null)
         {
             try
@@ -883,7 +885,11 @@ class GameClient : Game
         switch (scenenumber)
         {
             case 1:
-                General.scenecontentmanager.LoadContentScene1();
+                if (General.scenecontentmanager.LoadContentScene1())
+                {
+                    error = true;
+                    return;
+                }
                 lock (uilock)
                 {
                     texts.Add(new Text { text = "IP-адрес сервера", position = new Vector2(0f, -150f), size = new Vector2(3f, 3f), id = 1, color = Microsoft.Xna.Framework.Color.White });
@@ -900,7 +906,11 @@ class GameClient : Game
                 GetTextById(2).fit = true;
                 break;
             case 2:
-                General.scenecontentmanager.LoadContentScene2();
+                if (General.scenecontentmanager.LoadContentScene2())
+                {
+                    error = true;
+                    return;
+                }
                 camera = new Camera();
                 map.DefaultMapTheme();
                 lock (uilock)
@@ -996,8 +1006,14 @@ class GameClient : Game
     protected override void LoadContent()
     {
         batch = new SpriteBatch(GraphicsDevice);
+        loadingscene = true;
         General.scenecontentmanager = new SceneContentManager(Services);
-        General.scenecontentmanager.LoadContentScene0();
+        if (General.scenecontentmanager.LoadContentScene0())
+        {
+            error = true;
+            return;
+        }
+        loadingscene = false;
         Task.Run(LogoRun);
     }
     async Task LogoRun()
@@ -1106,7 +1122,7 @@ class GameClient : Game
                         case 1:
                             if (selectedbutton.id == 1)
                             {
-                                Task.Run(CreateMatch);
+                                CreateMatch();
                                 return;
                             }
                             if (selectedbutton.id == 2)
@@ -1311,9 +1327,16 @@ class GameClient : Game
         if (loadingscene)
         {
             GraphicsDevice.Clear(Microsoft.Xna.Framework.Color.DarkSlateGray);
-            batch.Begin();
-            batch.DrawString(General.scenecontentmanager.font, "Загрузка...", new Vector2(GraphicsDevice.Viewport.Width / 2, GraphicsDevice.Viewport.Height / 2), Microsoft.Xna.Framework.Color.White, 0f, new Vector2(General.scenecontentmanager.font.MeasureString("Загрузка...").X / 2, General.scenecontentmanager.font.MeasureString("Загрузка...").Y / 2), 2f, SpriteEffects.None, 0f);
-            batch.End();
+            batch.Begin(transformMatrix: GetUIMatrix());          
+            if (error)
+            {
+                batch.DrawString(General.scenecontentmanager.font, "Ошибка загрузки контента", Vector2.Zero, Microsoft.Xna.Framework.Color.Red, 0f, new Vector2(General.scenecontentmanager.font.MeasureString("Ошибка загрузки контента").X / 2, General.scenecontentmanager.font.MeasureString("Ошибка загрузки контента").Y / 2), 2f, SpriteEffects.None, 0f);
+            }
+            else
+            {
+                batch.DrawString(General.scenecontentmanager.font, "Загрузка сцены...", Vector2.Zero, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(General.scenecontentmanager.font.MeasureString("Загрузка сцены...").X / 2, General.scenecontentmanager.font.MeasureString("Загрузка сцены...").Y / 2), 2f, SpriteEffects.None, 0f);
+            }
+                batch.End();
             return;
         }
         GraphicsDevice.Clear(Microsoft.Xna.Framework.Color.Black);

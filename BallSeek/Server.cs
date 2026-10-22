@@ -62,7 +62,7 @@ class Server
         {
             holidayid = 2;
         }
-        General.gameclient.JoinMatch("127.0.0.1");
+        Task.Run(() => General.gameclient.JoinMatch("127.0.0.1"));
         Task.Run(HolidayListener);
         Task.Run(PlayerListener);
         Task.Run(GameListener);
