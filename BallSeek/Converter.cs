@@ -24,4 +24,8 @@ class Converter
     {
         return Encoding.UTF8.GetBytes(value);
     }
+    public static byte BoolToByte(bool value)
+    {
+        return value ? (byte)1 : (byte)0;
+    }
 }

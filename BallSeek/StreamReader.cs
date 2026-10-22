@@ -53,4 +53,8 @@ class StreamReader
         }
         return BitConverter.ToSingle(buffer);
     }
+    public static bool ReadBool(MemoryStream stream)
+    {
+        return stream.ReadByte() == 1;
+    }
 }

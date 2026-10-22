@@ -54,7 +54,7 @@ class GameClient : Game
         }
         public bool IsMurderer()
         {
-            return roleid == 1 ? true : false;
+            return roleid == 1;
         }
     }
     class Empty
@@ -149,6 +149,8 @@ class GameClient : Game
     bool pressedv;
     Dictionary<string, bool> settings = [];
     private bool loadingscene;
+    private bool joiningmatch;
+    private bool leavingmatch;
 
     public GameClient()
     {
@@ -216,7 +218,7 @@ class GameClient : Game
                 if (s.Key == Keys.Enter)
                 {
                     if (inputfield.text.Trim() == "") return;
-                    JoinMatch(inputfield.text);
+                    Task.Run(() => JoinMatch(inputfield.text));
                     return;
                 }
                 string allowedchars = "qwertyuiopasdfghjklzxcvbnm1234567890.:-";
@@ -431,7 +433,7 @@ class GameClient : Game
                             break;
                         }
                     }
-                    bool teleport = (byte)stream.ReadByte() == 1 ? true : false;
+                    bool teleport = StreamReader.ReadBool(stream);
                     Player player = GetPlayerById(idthis);
                     if (player != null)
                     {
@@ -572,7 +574,7 @@ class GameClient : Game
                     _ = PushTitleScene2(title, colorid);
                     break;
                 case 17:
-                    float time = (float)Math.Round(StreamReader.ReadInt(stream) / 60f, 1);
+                    float time = (float)Math.Round(StreamReader.ReadInt(stream) / 60f, 2);
                     GetTextById(6).active = true;
                     GetTextById(6).text = $"Осталось времени: {time}м";
                     break;
@@ -785,6 +787,8 @@ class GameClient : Game
     }
     void LeaveMatch(bool kicked)
     {
+        if (leavingmatch) return;
+        leavingmatch = true;
         if (!kicked)
         {
             if (client.Connected)
@@ -828,9 +832,12 @@ class GameClient : Game
         
         StopAllSounds();
         ToScene(1);
+        leavingmatch = false;
     }
     public void JoinMatch(string ip)
     {
+        if (joiningmatch) return;
+        joiningmatch = true;
         TcpClient client = new TcpClient();
         client.NoDelay = true;
         string[] iparray = ip.Split(':');
@@ -849,6 +856,7 @@ class GameClient : Game
         {
             inputfield.text = "";
             _ = PushTitleScene1(e.Message);
+            joiningmatch = false;
             return;
         }
         this.client = client;
@@ -858,9 +866,11 @@ class GameClient : Game
         Task.Run(PacketPusher);
         if (client.Connected)
             client.GetStream().Write(Protocol.Client.JoinServerPacket(General.version));
+        joiningmatch = false;
     }
     void ToScene(byte scenenumber)
     {
+        if (loadingscene) return;
         loadingscene = true;
         asyncid3++;
         selectedbutton = null!;
@@ -928,7 +938,7 @@ class GameClient : Game
     }
     void Disguise()
     {
-        me.state = me.state == (byte)2 ? (byte)1 : (byte)2;
+        me.state = me.state == 2 ? (byte)1 : (byte)2;
         bool boolmake = me.state == 2 ? false : true;
         if (boolmake)
         {
@@ -1096,13 +1106,13 @@ class GameClient : Game
                         case 1:
                             if (selectedbutton.id == 1)
                             {
-                                CreateMatch();
+                                Task.Run(CreateMatch);
                                 return;
                             }
                             if (selectedbutton.id == 2)
                             {
                                 if (inputfield.text.Trim() == "") return;
-                                JoinMatch(inputfield.text.Trim());
+                                Task.Run(() => JoinMatch(inputfield.text.Trim()));
                                 return;
                             }
                             if (selectedbutton.id == 3)
@@ -1114,7 +1124,7 @@ class GameClient : Game
                         case 2:
                             if (selectedbutton.id == 1)
                             {
-                                LeaveMatch(false);
+                                Task.Run(() => LeaveMatch(false));
                                 return;
                             }
                             if (selectedbutton.id == 2)
@@ -1300,7 +1310,10 @@ class GameClient : Game
     {
         if (loadingscene)
         {
-            GraphicsDevice.Clear(Microsoft.Xna.Framework.Color.Gray);
+            GraphicsDevice.Clear(Microsoft.Xna.Framework.Color.DarkSlateGray);
+            batch.Begin();
+            batch.DrawString(General.scenecontentmanager.font, "Загрузка...", new Vector2(GraphicsDevice.Viewport.Width / 2, GraphicsDevice.Viewport.Height / 2), Microsoft.Xna.Framework.Color.White, 0f, new Vector2(General.scenecontentmanager.font.MeasureString("Загрузка...").X / 2, General.scenecontentmanager.font.MeasureString("Загрузка...").Y / 2), 2f, SpriteEffects.None, 0f);
+            batch.End();
             return;
         }
         GraphicsDevice.Clear(Microsoft.Xna.Framework.Color.Black);

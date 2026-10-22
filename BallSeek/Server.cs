@@ -726,10 +726,9 @@ class Server
                 if (player.playerinfo == null) break;
                 if (!matchstarted) break;
                     if (player.playerinfo.died || player.playerinfo.roleid == 1 || player.playerinfo.id == 0) break;
-                    byte disguise = (byte)stream.ReadByte();
-                    bool disguise2 = disguise == 0 ? false : true;
-                    if (disguise2 == player.playerinfo.disguised) break;
-                    if (!disguise2)
+                    bool disguise = StreamReader.ReadBool(stream);
+                    if (disguise == player.playerinfo.disguised) break;
+                    if (!disguise)
                     {
                         if (murderervision.Contains(player.playerinfo.id))
                         {
@@ -783,7 +782,7 @@ class Server
                             }
                         }
                     }
-                    player.playerinfo.disguised = disguise2;
+                    player.playerinfo.disguised = disguise;
                     break;
                 case 4:
                 if (player.playerinfo == null) break;

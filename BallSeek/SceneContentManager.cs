@@ -25,16 +25,16 @@ class SceneContentManager
 
     public SceneContentManager(IServiceProvider provider)
     {
-        contentmanager = new ContentManager(provider);
+        contentmanager = new ContentManager(provider, "content");
     }
     public void LoadContentScene0()
     {
-        logo = contentmanager.Load<Texture2D>("sprites/logo");
+        logo = contentmanager.Load<Texture2D>("textures/logo");
+        font = contentmanager.Load<SpriteFont>("fonts/font");
     }
     public void LoadContentScene1()
     {
         UnloadAllSceneContents();
-        font = contentmanager.Load<SpriteFont>("fonts/font");
         square = new Texture2D(General.gameclient.GraphicsDevice, 10, 10);
         Microsoft.Xna.Framework.Color[] colors = new Microsoft.Xna.Framework.Color[100];
         for (int i = 0; i < colors.Length; i++)
@@ -51,17 +51,15 @@ class SceneContentManager
         spectatorendmatch = contentmanager.Load<SoundEffect>("sounds/spectatorendmatch");
         kill = contentmanager.Load<SoundEffect>("sounds/kill");
         countdownbeforehunt = contentmanager.Load<SoundEffect>("sounds/countdownbeforehunt");
-        font = contentmanager.Load<SpriteFont>("fonts/font");
-        ball = contentmanager.Load<Texture2D>("sprites/ball");
-            ballmurderer = contentmanager.Load<Texture2D>("sprites/ballmurderer");
-            balldied = contentmanager.Load<Texture2D>("sprites/balldied");
-            stone = contentmanager.Load<Texture2D>("sprites/stone");
-            bed = contentmanager.Load<Texture2D>("sprites/bed");
-            chair = contentmanager.Load<Texture2D>("sprites/chair");
-            toilet = contentmanager.Load<Texture2D>("sprites/toilet");
-            pumpkin = contentmanager.Load<Texture2D>("sprites/pumpkin");
-            tree = contentmanager.Load<Texture2D>("sprites/tree");
-        
+        ball = contentmanager.Load<Texture2D>("textures/ball");
+        ballmurderer = contentmanager.Load<Texture2D>("textures/ballmurderer");
+        balldied = contentmanager.Load<Texture2D>("textures/balldied");
+        stone = contentmanager.Load<Texture2D>("textures/stone");
+        bed = contentmanager.Load<Texture2D>("textures/bed");
+        chair = contentmanager.Load<Texture2D>("textures/chair");
+        toilet = contentmanager.Load<Texture2D>("textures/toilet");
+        pumpkin = contentmanager.Load<Texture2D>("textures/pumpkin");
+        tree = contentmanager.Load<Texture2D>("textures/tree");
         square = new Texture2D(General.gameclient.GraphicsDevice, 10, 10);
         Microsoft.Xna.Framework.Color[] colors = new Microsoft.Xna.Framework.Color[100];
         for (int i = 0; i < colors.Length; i++)
@@ -72,7 +70,8 @@ class SceneContentManager
     }
     public void UnloadAllSceneContents()
     {
-        contentmanager.Unload();
+        List<string> assetnames = new List<string>() { "textures/logo", "sounds/winmatch", "sounds/losematch", "sounds/spectatorendmatch", "sounds/kill", "sounds/countdownbeforehunt", "textures/ball", "textures/ballmurderer", "textures/balldied", "textures/stone", "textures/bed", "textures/chair", "textures/toilet", "textures/pumpkin", "textures/tree" };
+        contentmanager.UnloadAssets(assetnames);
         if (square != null)
         {
             square.Dispose();
@@ -93,6 +92,5 @@ class SceneContentManager
         losematch = null!;
         winmatch = null!;
         countdownbeforehunt = null!;
-        font = null!;
     }
 }

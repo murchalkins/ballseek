@@ -21,7 +21,7 @@ class Protocol
         {
             List<byte> packet = [];
             packet.AddRange(Converter.IntToBytes(3));
-            packet.Add(switcher ? (byte)1 : (byte)0);
+            packet.Add(Converter.BoolToByte(switcher));
             return BuildPacket(packet.ToArray());
         }
         public static byte[] KillPlayerPacket(byte id)
@@ -60,7 +60,7 @@ class Protocol
             packet.AddRange(Converter.FloatToBytes(x));
             packet.AddRange(Converter.FloatToBytes(y));
             packet.Add(id);
-            packet.Add(teleport ? (byte)1 : (byte)0);
+            packet.Add(Converter.BoolToByte(teleport));
             return BuildPacket(packet.ToArray());
         }
         public static byte[] SetTransformPositionPlayerPacket(byte id, float x, float y)
@@ -192,5 +192,4 @@ class Protocol
         stringdone.AddRange(bytes);
         return stringdone.ToArray();
     }
-
 }
