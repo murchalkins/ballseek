@@ -1006,14 +1006,13 @@ class GameClient : Game
     protected override void LoadContent()
     {
         batch = new SpriteBatch(GraphicsDevice);
-        loadingscene = true;
         General.scenecontentmanager = new SceneContentManager(Services);
         if (General.scenecontentmanager.LoadContentScene0())
         {
+            loadingscene = true;
             error = true;
             return;
         }
-        loadingscene = false;
         Task.Run(LogoRun);
     }
     async Task LogoRun()

@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -27,8 +28,20 @@ class SceneContentManager
     {
         contentmanager = new ContentManager(provider, "content");
     }
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int MessageBox(IntPtr hWnd, string text, string caption, uint type);
     public bool LoadContentScene0()
     {
+        try
+        {
+            font = contentmanager.Load<SpriteFont>("fonts/font");
+        }
+        catch(Exception e)
+        {
+            MessageBox(IntPtr.Zero, e.Message, "Error", 0);
+            Environment.Exit(0);
+            return false;
+        }
         try
         {
             logo = contentmanager.Load<Texture2D>("textures/logo");
@@ -36,7 +49,6 @@ class SceneContentManager
             {
                 return true;
             }
-            font = contentmanager.Load<SpriteFont>("fonts/font");
         }
         catch
         {
