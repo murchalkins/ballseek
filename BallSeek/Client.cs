@@ -82,6 +82,12 @@ class GameClient : Game
         }
         public bool active = true;
         public Microsoft.Xna.Framework.Color color = Microsoft.Xna.Framework.Color.White;
+        public TextButton text = null!;
+    }
+    class TextButton
+    {
+        public string text = "";
+        public Microsoft.Xna.Framework.Color color = Microsoft.Xna.Framework.Color.Black;
     }
     class Text
     {
@@ -520,7 +526,7 @@ class GameClient : Game
                     }
                     break;
                 case 13:
-                    GetTextById(7).active = true;
+                 GetTextById(3).active = true;
                 if (General.scenecontentmanager.countdownbeforehunt != null)
                 {
                     SoundEffectInstance countdownbeforehuntinstance = General.scenecontentmanager.countdownbeforehunt.CreateInstance();
@@ -555,10 +561,9 @@ class GameClient : Game
                     spectator = false;
                     asyncid++;
                     GetButtonById(2).active = false;
+                    GetButtonById(2).text.text = "Скрыться";
                     GetTextById(2).active = false;
-                    GetTextById(2).text = "Скрыться";
-                    GetTextById(6).active = false;
-                    GetTextById(7).active = false;
+                    GetTextById(3).active = false;
                     lock (playerslock)
                     {
                         players.Clear();
@@ -576,8 +581,8 @@ class GameClient : Game
                     break;
                 case 17:
                     float time = (float)Math.Round(StreamReader.ReadInt(stream) / 60f, 1);
-                    GetTextById(6).active = true;
-                    GetTextById(6).text = $"Осталось времени: {time}м";
+                    GetTextById(2).active = true;
+                    GetTextById(2).text = $"Осталось времени: {time}м";
                     break;
                 case 18:
                     byte soundid = (byte)stream.ReadByte();
@@ -645,33 +650,32 @@ class GameClient : Game
                     {
                         if(roleid == 0)
                         {
-                            GetTextById(2).active = true;
                             GetButtonById(2).active = true;
-                            GetTextById(7).color = Microsoft.Xna.Framework.Color.Lime;
+                            GetTextById(3).color = Microsoft.Xna.Framework.Color.Lime;
                             me.move = true;
                             _ = PushTitleScene2("Матч начался, прячься!", 1);
                             switch (rolesubid)
                             {
                                 case 0:
-                                    GetTextById(7).text = "Роль: Мирный";
+                                    GetTextById(3).text = "Роль: Мирный";
                                     break;
                                 case 1:
-                                    GetTextById(7).text = "Роль: Механик";
+                                    GetTextById(3).text = "Роль: Механик";
                                     break;
                             }
                         }
                         else
                         {
-                            GetTextById(7).color = Microsoft.Xna.Framework.Color.Red;
+                            GetTextById(3).color = Microsoft.Xna.Framework.Color.Red;
                             Task.Run(AllowingMove);
                             _ = PushTitleScene2("Ты выйдешь на охоту через 30 секунд", 1);
                             switch (rolesubid)
                             {
                                 case 0:
-                                    GetTextById(7).text = "Роль: Убийца";
+                                    GetTextById(3).text = "Роль: Убийца";
                                     break;
                                 case 1:
-                                    GetTextById(7).text = "Роль: Наблюдатель";
+                                    GetTextById(3).text = "Роль: Наблюдатель";
                                     break;
                             }
                         }
@@ -717,28 +721,28 @@ class GameClient : Game
         {
             asyncid2++;
             int thisid = asyncid2;
-            GetTextById(5).text = text;
-            GetTextById(5).active = true;
+            GetTextById(1).text = text;
+            GetTextById(1).active = true;
             if (color == 0)
             {
-                GetTextById(5).color = Microsoft.Xna.Framework.Color.Red;
+                GetTextById(1).color = Microsoft.Xna.Framework.Color.Red;
             }
             if (color == 1)
             {
-                GetTextById(5).color = Microsoft.Xna.Framework.Color.Black;
+                GetTextById(1).color = Microsoft.Xna.Framework.Color.Black;
             }
             if (color == 2)
             {
-                GetTextById(5).color = Microsoft.Xna.Framework.Color.Green;
+                GetTextById(1).color = Microsoft.Xna.Framework.Color.Green;
             }
             await Task.Delay(3000);
             if (thisid != asyncid2)
             {
                 return;
             }
-            GetTextById(5).active = false;
-            GetTextById(5).text = "";
-            GetTextById(5).color = Microsoft.Xna.Framework.Color.Black;
+            GetTextById(1).active = false;
+            GetTextById(1).text = "";
+            GetTextById(1).color = Microsoft.Xna.Framework.Color.Black;
         }
         catch
         {
@@ -894,12 +898,10 @@ class GameClient : Game
                 {
                     texts.Add(new Text { text = "IP-адрес сервера", position = new Vector2(0f, -150f), size = new Vector2(3f, 3f), id = 1, color = Microsoft.Xna.Framework.Color.White });
                     texts.Add(new Text { position = new Vector2(0f, -250f), size = new Vector2(3f, 3f), id = 2, color = Microsoft.Xna.Framework.Color.Red });
-                    buttons.Add(new Button { id = 1, position = new Vector2(0f, 400f), size = new Vector2(40f, 10f) });
-                    texts.Add(new Text { text = "Создать сервер", position = new Vector2(0f, 400f), size = new Vector2(3f, 3f), id = 3 });
-                    buttons.Add(new Button { id = 2, position = new Vector2(0f, 150f), size = new Vector2(40f, 10f) });
-                    texts.Add(new Text { text = "Зайти на сервер", position = new Vector2(0f, 150f), size = new Vector2(3f, 3f), id = 4 });
-                    buttons.Add(new Button { id = 3, position = new Vector2(650f, 420f), size = new Vector2(45f, 10f) });
-                    texts.Add(new Text { text = "Выйти из игры", position = new Vector2(650f, 420f), size = new Vector2(3f, 3f), id = 5 });
+                    buttons.Add(new Button { text = new TextButton { text = "Создать сервер" }, id = 1, position = new Vector2(0f, 400f), size = new Vector2(40f, 10f) });
+                    buttons.Add(new Button { text = new TextButton { text = "Зайти на сервер" }, id = 2, position = new Vector2(0f, 150f), size = new Vector2(40f, 10f) });
+                    buttons.Add(new Button { text = new TextButton { text = "Выйти из игры" }, id = 3, position = new Vector2(650f, 420f), size = new Vector2(45f, 10f) });
+                    buttons.Add(new Button { text = new TextButton { text = "Настройки" }, id = 4, position = new Vector2(-650f, 420f), size = new Vector2(40f, 10f) });
                     inputfield = new InputField { size = new Vector2(3f, 3f), id = 1 };
                 }
                 GetTextById(2).active = false;
@@ -915,32 +917,20 @@ class GameClient : Game
                 map.DefaultMapTheme();
                 lock (uilock)
                 {
-                    buttons.Add(new Button { id = 1, position = new Vector2(-750f, -450f), size = new Vector2(30f, 10f) });
-                    texts.Add(new Text { text = "Выйти", position = new Vector2(-750f, -450f), size = new Vector2(3f, 3f), id = 1 });
-
-                    buttons.Add(new Button { id = 2, position = new Vector2(750f, 450f), size = new Vector2(30f, 10f) });
-
-                    texts.Add(new Text { text = "Скрыться", position = new Vector2(750f, 450f), size = new Vector2(3f, 3f), id = 2 });
-
-                    buttons.Add(new Button { id = 3, position = new Vector2(750f, 450f), size = new Vector2(30f, 10f) });
-
-                    texts.Add(new Text { text = "Убить", position = new Vector2(750f, 450f), size = new Vector2(3f, 3f), id = 3 });
-                    buttons.Add(new Button { id = 4, position = new Vector2(0f, 200f), size = new Vector2(40f, 10f) });
-
-                    texts.Add(new Text { text = "Запустить матч", position = new Vector2(0f, 200f), size = new Vector2(3f, 3f), id = 4 });
-                    texts.Add(new Text { position = new Vector2(0f, -200f), size = new Vector2(3f, 3f), id = 5 });
-                    texts.Add(new Text { position = new Vector2(600f, -450f), size = new Vector2(3f, 3f), id = 6 });
-                    texts.Add(new Text { position = new Vector2(600f, -400f), size = new Vector2(3f, 3f), id = 7 });
+                    buttons.Add(new Button { text = new TextButton { text = "Выйти" }, id = 1, position = new Vector2(-750f, -450f), size = new Vector2(30f, 10f) });
+                    buttons.Add(new Button { text = new TextButton { text = "Скрыться" }, id = 2, position = new Vector2(750f, 450f), size = new Vector2(30f, 10f) });
+                    buttons.Add(new Button { text = new TextButton { text = "Убить" }, id = 3, position = new Vector2(750f, 450f), size = new Vector2(30f, 10f) });
+                    buttons.Add(new Button { text = new TextButton { text = "Запустить матч" }, id = 4, position = new Vector2(0f, 200f), size = new Vector2(40f, 10f) });
+                    texts.Add(new Text { position = new Vector2(0f, -200f), size = new Vector2(3f, 3f), id = 1 });
+                    texts.Add(new Text { position = new Vector2(600f, -450f), size = new Vector2(3f, 3f), id = 2 });
+                    texts.Add(new Text { position = new Vector2(600f, -400f), size = new Vector2(3f, 3f), id = 3 });
                 }
-                GetTextById(2).active = false;
                 GetButtonById(2).active = false;
-                GetTextById(3).active = false;
                 GetButtonById(3).active = false;
-                GetTextById(4).active = false;
                 GetButtonById(4).active = false;
-                GetTextById(5).active = false;
-                GetTextById(6).active = false;
-                GetTextById(7).active = false;
+                GetTextById(1).active = false;
+                GetTextById(2).active = false;
+                GetTextById(3).active = false;
                 break;
         }
         scene = scenenumber;
@@ -952,13 +942,13 @@ class GameClient : Game
         bool boolmake = me.state == 2 ? false : true;
         if (boolmake)
         {
-            GetTextById(2).text = "Появиться";
+            GetButtonById(2).text.text = "Появиться";
             if (client.Connected)
                 client.GetStream().Write(Protocol.Client.SetTransformPositionPlayerPacket(me.position.X, me.position.Y));
         }
         else
         {
-            GetTextById(2).text = "Скрыться";
+            GetButtonById(2).text.text = "Скрыться";
         }
         if (client.Connected)
             client.GetStream().Write(Protocol.Client.SwitchDisguisePlayerPacket(boolmake));
@@ -1154,7 +1144,6 @@ class GameClient : Game
                             }
                             if (selectedbutton.id == 4)
                             {
-                                GetTextById(4).active = false;
                                 GetButtonById(4).active = false;
                                 General.server.StartMatch();
                                 return;
@@ -1241,12 +1230,10 @@ class GameClient : Game
                 {
                     if (General.server.GetPlayersAuthorized() > 1)
                     {
-                        GetTextById(4).active = true;
                         GetButtonById(4).active = true;
                     }
                     else
                     {
-                        GetTextById(4).active = false;
                         GetButtonById(4).active = false;
                     }
                 }
@@ -1258,24 +1245,20 @@ class GameClient : Game
                     me.target = GetTarget();
                     if (me.target != null)
                     {
-                        GetTextById(3).active = true;
                         GetButtonById(3).active = true;
                     }
                     else
                     {
-                        GetTextById(3).active = false;
                         GetButtonById(3).active = false;
                     }
                 }
                 else
                 {
-                    GetTextById(3).active = false;
                     GetButtonById(3).active = false;
                 }
             }
             else
             {
-                GetTextById(3).active = false;
                 GetButtonById(3).active = false;
             }
             if (!spectator)
@@ -1449,6 +1432,11 @@ class GameClient : Game
             {
                 if (!buttons[i].active) continue;
                 batch.Draw(General.scenecontentmanager.square, buttons[i].position, null, buttons[i].color, 0f, new Vector2(General.scenecontentmanager.square.Width / 2, General.scenecontentmanager.square.Height / 2), buttons[i].size, SpriteEffects.None, 1f);
+                TextButton textbutton = buttons[i].text;
+                if (textbutton != null)
+                {
+                    batch.DrawString(General.scenecontentmanager.font, textbutton.text, buttons[i].position, textbutton.color, 0f, new Vector2(General.scenecontentmanager.font.MeasureString(textbutton.text).X / 2, General.scenecontentmanager.font.MeasureString(textbutton.text).Y / 2), 3f, SpriteEffects.None, 0f);
+                }
             }
             for(int i = 0; i < texts.Count; i++)
             {
