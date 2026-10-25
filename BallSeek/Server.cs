@@ -685,7 +685,8 @@ class Server
                         if (players[i].playerinfo == null) continue;
                         if (players[i].playerinfo.id != player.playerinfo.id)
                             {
-                            //
+                            if (players[i].client.Connected)
+                                players[i].client.GetStream().Write(Protocol.Server.SetTransformPositionPlayerPacket(player.playerinfo.id, player.playerinfo.x, player.playerinfo.y));
                             }
                         }
                     }
@@ -706,8 +707,9 @@ class Server
                                 {
                                     if (murderervision.Contains(player.playerinfo.id))
                                     {
-                                    //
-                                    }
+                                    if (players[i].client.Connected)
+                                        players[i].client.GetStream().Write(Protocol.Server.SetTransformRotationPlayerPacket(player.playerinfo.id, player.playerinfo.rotation));
+                                     }
                                 }
                             }
                         }
@@ -718,8 +720,9 @@ class Server
                             if (players[i].playerinfo == null) continue;
                             if (players[i].playerinfo.id != player.playerinfo.id)
                                 {
-                                //
-                                }
+                                if (players[i].client.Connected)
+                                    players[i].client.GetStream().Write(Protocol.Server.SetTransformRotationPlayerPacket(player.playerinfo.id, player.playerinfo.rotation));
+                            }
                             }
                         }
                     }

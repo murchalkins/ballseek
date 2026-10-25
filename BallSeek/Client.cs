@@ -154,9 +154,6 @@ class GameClient : Game
     bool pressedctrl;
     bool pressedv;
     Dictionary<string, bool> settings = [];
-    bool joiningmatch;
-    bool leavingmatch;
-    bool loadingscene;
     bool error;
 
     public GameClient()
@@ -775,7 +772,7 @@ class GameClient : Game
     }
     void CreateMatch()
     {
-        if (joiningmatch) return;
+        if (General.gamestatus == General.GameStatus.joiningmatch) return;
         if (General.server == null)
         {
             try
@@ -796,8 +793,8 @@ class GameClient : Game
     }
     void LeaveMatch(bool kicked)
     {
-        if (leavingmatch) return;
-        leavingmatch = true;
+        if (General.gamestatus == General.GameStatus.leavingmatch) return;
+        General.gamestatus = General.GameStatus.leavingmatch;
         if (!kicked)
         {
             if (client.Connected)
@@ -841,12 +838,12 @@ class GameClient : Game
         
         StopAllSounds();
         ToScene(1);
-        leavingmatch = false;
+        General.gamestatus = General.GameStatus.done;
     }
     public void JoinMatch(string ip)
     {
-        if (joiningmatch) return;
-        joiningmatch = true;
+        if (General.gamestatus == General.GameStatus.joiningmatch) return;
+        General.gamestatus = General.GameStatus.joiningmatch;
         TcpClient client = new TcpClient();
         client.NoDelay = true;
         string[] iparray = ip.Split(':');
@@ -865,7 +862,7 @@ class GameClient : Game
         {
             inputfield.text = "";
             _ = PushTitleScene1(e.Message);
-            joiningmatch = false;
+            General.gamestatus = General.GameStatus.done;
             return;
         }
         this.client = client;
@@ -875,12 +872,12 @@ class GameClient : Game
         Task.Run(PacketPusher);
         if (client.Connected)
             client.GetStream().Write(Protocol.Client.JoinServerPacket(General.version));
-        joiningmatch = false;
+        General.gamestatus = General.GameStatus.done;
     }
     void ToScene(byte scenenumber)
     {
-        if (loadingscene) return;
-        loadingscene = true;
+        if (General.gamestatus == General.GameStatus.loadingscene) return;
+        General.gamestatus = General.GameStatus.loadingscene;
         asyncid3++;
         selectedbutton = null!;
         lock (uilock)
@@ -937,7 +934,7 @@ class GameClient : Game
                 break;
         }
         scene = scenenumber;
-        loadingscene = false;
+        General.gamestatus = General.GameStatus.done;
     }
     void Disguise()
     {
@@ -1002,7 +999,7 @@ class GameClient : Game
         General.scenecontentmanager = new SceneContentManager(Services);
         if (General.scenecontentmanager.LoadContentScene0())
         {
-            loadingscene = true;
+            General.gamestatus = General.GameStatus.loadingscene;
             error = true;
             return;
         }
@@ -1022,7 +1019,7 @@ class GameClient : Game
     }
     protected override void Update(GameTime gameTime)
     {
-        if (loadingscene) return;
+        if (General.gamestatus == General.GameStatus.loadingscene) return;
         Matrix newmatrix = Matrix.Invert(GetUIMatrix());
         mouse.position = Vector2.Transform(new Vector2(Mouse.GetState().X, Mouse.GetState().Y), newmatrix);
         if(scene == 0)
@@ -1075,7 +1072,7 @@ class GameClient : Game
         {
             lock (uilock)
             {
-                for(int i = 0; i < buttons.Count; i++)
+                for (int i = 0; i < buttons.Count; i++)
                 {
                     if (!buttons[i].active) continue;
                     if (buttons[i].angle.IntersectsWith(mouse.angle))
@@ -1163,6 +1160,43 @@ class GameClient : Game
         }
         if (scene == 2)
         {
+            if (General.server != null)
+            {
+                if (!General.server.matchstarted)
+                {
+                    if (General.server.GetPlayersAuthorized() > 1)
+                    {
+                        GetButtonById(4).active = true;
+                    }
+                    else
+                    {
+                        GetButtonById(4).active = false;
+                    }
+                }
+            }
+            if (me != null && me.IsMurderer())
+            {
+                if (matchstarted && me.move)
+                {
+                    me.target = GetTarget();
+                    if (me.target != null)
+                    {
+                        GetButtonById(3).active = true;
+                    }
+                    else
+                    {
+                        GetButtonById(3).active = false;
+                    }
+                }
+                else
+                {
+                    GetButtonById(3).active = false;
+                }
+            }
+            else
+            {
+                GetButtonById(3).active = false;
+            }
             if (me != null)
             {
                 if (me.state == 2)
@@ -1227,43 +1261,6 @@ class GameClient : Game
                     camera.position.X += 12f;
                 }
             }
-            if (General.server != null)
-            {
-                if (!General.server.matchstarted)
-                {
-                    if (General.server.GetPlayersAuthorized() > 1)
-                    {
-                        GetButtonById(4).active = true;
-                    }
-                    else
-                    {
-                        GetButtonById(4).active = false;
-                    }
-                }
-            }
-            if (me != null && me.IsMurderer())
-            {
-                if (matchstarted && me.move)
-                {
-                    me.target = GetTarget();
-                    if (me.target != null)
-                    {
-                        GetButtonById(3).active = true;
-                    }
-                    else
-                    {
-                        GetButtonById(3).active = false;
-                    }
-                }
-                else
-                {
-                    GetButtonById(3).active = false;
-                }
-            }
-            else
-            {
-                GetButtonById(3).active = false;
-            }
             if (!spectator)
             {
                 if (matchstarted)
@@ -1309,7 +1306,7 @@ class GameClient : Game
     }
     protected override void Draw(GameTime gameTime)
     {
-        if (loadingscene)
+        if (General.gamestatus == General.GameStatus.loadingscene)
         {
             GraphicsDevice.Clear(Microsoft.Xna.Framework.Color.DarkSlateGray);
             batch.Begin(transformMatrix: GetUIMatrix());          
