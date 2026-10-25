@@ -1,5 +1,7 @@
+using System.IO;
 using System.Net;
 using System.Net.Sockets;
+using static Server;
 
 class Server
 {
@@ -646,19 +648,22 @@ class Server
                     KickPlayer(player, "Недопустимые пакеты");
                     return;
                 }
-                byte[] buffer = new byte[packetlength];
-                int totalReaded = 0;
-                while (totalReaded < packetlength)
-                {
-                    int bytesReaded = stream.Read(buffer, totalReaded, packetlength - totalReaded);
-                    totalReaded += bytesReaded;
-
-                }
-                HandledPacket(buffer, player);
+               ReadPacket(packetlength, stream, player);
             }
         }
-    
-    void HandledPacket(byte[] packet, Player player)
+    void ReadPacket(int packetlength, NetworkStream stream, Player player)
+    {
+        Span<byte> buffer = stackalloc byte[packetlength];
+        int totalReaded = 0;
+        while (totalReaded < packetlength)
+        {
+            int bytesReaded = stream.Read(buffer.Slice(totalReaded, packetlength - totalReaded));
+            totalReaded += bytesReaded;
+
+        }
+        HandlePacket(buffer.ToArray(), player);
+    }
+    void HandlePacket(byte[] packet, Player player)
     {
         using MemoryStream stream = new MemoryStream(packet);
         
@@ -680,8 +685,7 @@ class Server
                         if (players[i].playerinfo == null) continue;
                         if (players[i].playerinfo.id != player.playerinfo.id)
                             {
-                                if (players[i].client.Connected)
-                                    players[i].client.GetStream().Write(Protocol.Server.SetTransformPositionPlayerPacket(player.playerinfo.id, player.playerinfo.x, player.playerinfo.y, false));
+                            //
                             }
                         }
                     }
@@ -702,8 +706,7 @@ class Server
                                 {
                                     if (murderervision.Contains(player.playerinfo.id))
                                     {
-                                        if (players[i].client.Connected)
-                                            players[i].client.GetStream().Write(Protocol.Server.SetTransformRotationPlayerPacket(player.playerinfo.id, player.playerinfo.rotation));
+                                    //
                                     }
                                 }
                             }
@@ -715,8 +718,7 @@ class Server
                             if (players[i].playerinfo == null) continue;
                             if (players[i].playerinfo.id != player.playerinfo.id)
                                 {
-                                    if (players[i].client.Connected)
-                                        players[i].client.GetStream().Write(Protocol.Server.SetTransformRotationPlayerPacket(player.playerinfo.id, player.playerinfo.rotation));
+                                //
                                 }
                             }
                         }
@@ -790,8 +792,7 @@ class Server
                     if (player.playerinfo.roleid == 0) break;
                     byte idplayer = (byte)stream.ReadByte();
                     Player victim = GetPlayerById(idplayer);
-                    if (player.client.Connected)
-                        player.client.GetStream().Write(Protocol.Server.SetTransformPositionPlayerPacket(player.playerinfo.id, victim.playerinfo.x, victim.playerinfo.y));
+                //
                     lock (playerslock)
                     {
                         for (int i = 0; i < players.Count; i++)
@@ -799,8 +800,7 @@ class Server
                         if (players[i].playerinfo == null) continue;
                         if (players[i].playerinfo.id != player.playerinfo.id)
                             {
-                                if (players[i].client.Connected)
-                                    players[i].client.GetStream().Write(Protocol.Server.SetTransformPositionPlayerPacket(player.playerinfo.id, victim.playerinfo.x, victim.playerinfo.y, true));
+                                //
                             }
                         }
                     }
@@ -841,8 +841,8 @@ class Server
                                             if (players[i].client.Connected)
                                             {
                                                 players[i].client.GetStream().Write(Protocol.Server.SetStatePlayerPacket(victim.playerinfo.id, 0));
-                                                players[i].client.GetStream().Write(Protocol.Server.SetTransformRotationPlayerPacket(victim.playerinfo.id, victim.playerinfo.rotation));
-                                                players[i].client.GetStream().Write(Protocol.Server.SetTransformPositionPlayerPacket(victim.playerinfo.id, victim.playerinfo.x, victim.playerinfo.y));
+                                                // 
+                                                //
                                             }
                                         }
                                     }

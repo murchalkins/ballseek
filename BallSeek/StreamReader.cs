@@ -5,17 +5,17 @@ class StreamReader
 {
     public static int ReadInt(NetworkStream stream)
     {
-        byte[] buffer = new byte[4];
+        Span<byte> buffer = stackalloc byte[4];
         int totalReaded = 0;
         while (totalReaded < 4)
         {
-           int bytesReaded = stream.Read(buffer, totalReaded, 4 - totalReaded);
+           int bytesReaded = stream.Read(buffer.Slice(totalReaded, 4 - totalReaded));
             if (bytesReaded == 0) return -1;
            totalReaded += bytesReaded;
         }
         if (BitConverter.IsLittleEndian)
         {
-            Array.Reverse(buffer);
+            buffer.Reverse();
         }
         return BitConverter.ToInt32(buffer);
     }
@@ -26,7 +26,7 @@ class StreamReader
         {
             return "";
         }
-        byte[] bytes = new byte[length];
+        Span<byte> bytes = stackalloc byte[length];
         for(int i = 0; i < length; i++)
         {
             bytes[i] = (byte)stream.ReadByte();
@@ -35,26 +35,36 @@ class StreamReader
     }
     public static int ReadInt(MemoryStream stream)
     {
-        byte[] buffer = new byte[4];
-        stream.Read(buffer, 0, 4);
+        Span<byte> buffer = stackalloc byte[4];
+        stream.Read(buffer);
         if (BitConverter.IsLittleEndian)
         {
-            Array.Reverse(buffer);
+            buffer.Reverse();
         }
         return BitConverter.ToInt32(buffer);
     }
     public static float ReadFloat(MemoryStream stream)
     {
-        byte[] buffer = new byte[4];
-        stream.Read(buffer, 0, 4);
+        Span<byte> buffer = stackalloc byte[4];
+        stream.Read(buffer);
         if (BitConverter.IsLittleEndian)
         {
-            Array.Reverse(buffer);
+            buffer.Reverse();
         }
         return BitConverter.ToSingle(buffer);
     }
     public static bool ReadBool(MemoryStream stream)
     {
         return stream.ReadByte() == 1;
+    }
+    public static uint ReadUInt(MemoryStream stream)
+    {
+        Span<byte> buffer = stackalloc byte[4];
+        stream.Read(buffer);
+        if (BitConverter.IsLittleEndian)
+        {
+            buffer.Reverse();
+        }
+        return BitConverter.ToUInt32(buffer);
     }
 }

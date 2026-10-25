@@ -410,16 +410,19 @@ class GameClient : Game
                 LeaveMatch(false);
                 return;
             }
-            
-            byte[] buffer = new byte[packetlength];
-                int totalReaded = 0;
-                while (totalReaded < packetlength)
-                {
-                    int bytesReaded = stream.Read(buffer, totalReaded, packetlength - totalReaded);
-                    totalReaded += bytesReaded;
-                }
-                HandlePacket(buffer);
+            ReadPacket(packetlength, stream);
         }
+    }
+    void ReadPacket(int packetlength, NetworkStream stream)
+    {
+        Span<byte> buffer = stackalloc byte[packetlength];
+        int totalReaded = 0;
+        while (totalReaded < packetlength)
+        {
+            int bytesReaded = stream.Read(buffer.Slice(totalReaded, packetlength - totalReaded));
+            totalReaded += bytesReaded;
+        }
+        HandlePacket(buffer.ToArray());
     }
     void HandlePacket(byte[] packet)
     {
