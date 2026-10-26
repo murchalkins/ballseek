@@ -1,12 +1,13 @@
 Пакеты, которые отправляет клиент
 {
-SetTransformPositionPlayerPacket(Идентификатор: 1) 12 байтов
+SendTransformPositionPlayerPacket(Идентификатор: 1) 13 байтов
 {
 int - Идентификатор пакета
 float - Позиция X
 float - Позиция Y
+bool - Телепорт
 }
-SetTransformRotationPlayerPacket(Идентификатор: 2) 8 байтов
+SendTransformRotationPlayerPacket(Идентификатор: 2) 8 байтов
 {
 int - Идентификатор пакета
 float - Вращение
@@ -37,15 +38,21 @@ int - Идентификатор пакета
 }
 Пакеты, которые отправляет сервер
 {
-SetTransformPositionPlayerPacket(Идентификатор: 8) 13-14 байтов
+InterpolateTransformPositionPlayerPacket(Идентификатор: 8) 13 байтов
 {
 int - Идентификатор пакета
 float - Позиция X
 float - Позиция Y
 byte - Идентификатор игрока
-bool - Телепорт (Этот параметр имеется, если нужно изменить позицию чужого)
 }
-SetTransformRotationPlayerPacket(Идентификатор: 9) 9 байтов
+SetTransformPositionPlayerPacket(Идентификатор: 23) 13 байтов
+{
+int - Идентификатор пакета
+float - Позиция X
+float - Позиция Y
+byte - Идентификатор игрока
+}
+InterpolateTransformRotationPlayerPacket(Идентификатор: 9) 9 байтов
 {
 int - Идентификатор пакета
 float - Вращение

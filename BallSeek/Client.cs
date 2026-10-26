@@ -41,6 +41,8 @@ class GameClient : Game
         public byte state = 2;
         public Vector2 position;
         public float rotation;
+        public Vector2 oldposition;
+        public float oldrotation;
         public byte roleid;
         public byte rolesubid;
         public bool move;
@@ -325,44 +327,6 @@ class GameClient : Game
         }
         devicemanager.ApplyChanges();
     }
-    async Task PacketPusher()
-    {
-        try
-        {
-            while (true)
-            {
-                if (spectator)
-                {
-                    await Task.Delay(50);
-                    continue;
-                }
-                if (me != null)
-                {
-                    if (me.state == 2)
-                    {
-                        if (matchstarted)
-                        {
-                            if (me.move)
-                            {
-                                if(client.Connected)
-                                   client.GetStream().Write(Protocol.Client.SetTransformPositionPlayerPacket(me.position.X, me.position.Y));
-                            }
-                        }
-                    }
-                    if (me.state == 2 || me.state == 1)
-                    {
-                        if (client.Connected)
-                            client.GetStream().Write(Protocol.Client.SetTransformRotationPlayerPacket(me.rotation));
-                    }
-                }
-                await Task.Delay(50);
-            }
-        }
-        catch
-        {
-            return;
-        }
-    }
     string Paste()
     {
         if (!OpenClipboard(IntPtr.Zero))
@@ -389,6 +353,61 @@ class GameClient : Game
         finally
         {
             CloseClipboard();
+        }
+    }
+    async Task MovementPacketsPlayer()
+    {
+        while (scene == 2)
+        {
+            if(me != null)
+            {
+                if(me.roleid == 1)
+                {
+                    if (matchstarted)
+                    {
+                        if (me.move)
+                        {
+                            if (me.oldposition != me.position)
+                            {
+                                if (client.Connected)
+                                    client.GetStream().Write(Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, false));
+                                me.oldposition = me.position;
+                            }
+                        }
+                    }
+                    if (me.oldrotation != me.rotation)
+                    {
+                        if (client.Connected)
+                            client.GetStream().Write(Protocol.Client.SendTransformRotationPlayerPacket(me.rotation));
+                        me.oldrotation = me.rotation;
+                    }
+                }
+                else
+                {
+                    if (!spectator)
+                    {
+                        if (matchstarted)
+                        {
+                            if (me.state == 2)
+                            {
+                                if (me.oldposition != me.position)
+                                {
+                                    if (client.Connected)
+                                        client.GetStream().Write(Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, false));
+                                    me.oldposition = me.position;
+                                }
+                            }
+                        }
+                        if (me.oldrotation != me.rotation)
+                        {
+                            if (client.Connected)
+                                client.GetStream().Write(Protocol.Client.SendTransformRotationPlayerPacket(me.rotation));
+                            me.oldrotation = me.rotation;
+                        }
+                    }
+                }
+            }
+            await Task.Delay(50);
         }
     }
     void PacketManager()
@@ -429,32 +448,35 @@ class GameClient : Game
             switch (packetid)
             {
                 case 8:
-                    float x = StreamReader.ReadFloat(stream);
-                    float y = StreamReader.ReadFloat(stream);
-                    byte idthis = (byte)stream.ReadByte();
-                    if(me != null)
+                float x = StreamReader.ReadFloat(stream);
+                float y = StreamReader.ReadFloat(stream);
+                byte idthis = (byte)stream.ReadByte();
+                Player player = GetPlayerById(idthis);
+                if (player != null)
+                {
+                    player.newposition = new Vector2(x, y);
+                }
+                break;
+            case 23:
+                float x23 = StreamReader.ReadFloat(stream);
+                float y23 = StreamReader.ReadFloat(stream);
+                byte idthis22 = (byte)stream.ReadByte();
+                if(me != null)
+                {
+                    if(me.id == idthis22)
                     {
-                        if(me.id == idthis)
-                        {
-                            me.position = new Vector2(x, y);
-                            break;
-                        }
+                        me.position = new Vector2(x23, y23);
+                        me.oldposition = new Vector2(x23, y23);
+                        break;
                     }
-                    bool teleport = StreamReader.ReadBool(stream);
-                    Player player = GetPlayerById(idthis);
-                    if (player != null)
-                    {
-                        if (teleport)
-                        {
-                            player.position = new Vector2(x, y);
-                            player.newposition = new Vector2(x, y);
-                        }
-                        else
-                        {
-                            player.newposition = new Vector2(x, y);
-                        }
-                    }
-                    break;
+                }
+                Player player22 = GetPlayerById(idthis22);
+                if (player22 != null)
+                {
+                    player22.position = new Vector2(x23, y23);
+                    player22.newposition = new Vector2(x23, y23);
+                }
+                break;
                 case 9:
                     float rotation = StreamReader.ReadFloat(stream);
                     byte idthis2 = (byte)stream.ReadByte();
@@ -869,7 +891,7 @@ class GameClient : Game
         me = new PlayerMe();
         ToScene(2);
         Task.Run(PacketManager);
-        Task.Run(PacketPusher);
+        Task.Run(MovementPacketsPlayer);
         if (client.Connected)
             client.GetStream().Write(Protocol.Client.JoinServerPacket(General.version));
         General.gamestatus = General.GameStatus.done;
@@ -943,8 +965,9 @@ class GameClient : Game
         if (boolmake)
         {
             GetButtonById(2).text.text = "Появиться";
+            me.oldposition = me.position;
             if (client.Connected)
-                client.GetStream().Write(Protocol.Client.SetTransformPositionPlayerPacket(me.position.X, me.position.Y));
+               client.GetStream().Write(Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, false));
         }
         else
         {
@@ -957,8 +980,13 @@ class GameClient : Game
     {
         if(player != null)
         {
+            me.position = player.position;
+            me.oldposition = player.position;
             if (client.Connected)
+            {
+                client.GetStream().Write(Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, true));
                 client.GetStream().Write(Protocol.Client.KillPlayerPacket(player.id));
+            }
         }
     }
     Player GetTarget()

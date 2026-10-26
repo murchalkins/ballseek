@@ -2,15 +2,16 @@ class Protocol
 {
     public class Client
     {
-        public static byte[] SetTransformPositionPlayerPacket(float x, float y)
+        public static byte[] SendTransformPositionPlayerPacket(float x, float y, bool teleport)
         {
-            byte[] packet = new byte[12];
+            byte[] packet = new byte[13];
             Converter.IntToBytes(1).CopyTo(packet, 0);
             Converter.FloatToBytes(x).CopyTo(packet, 4);
             Converter.FloatToBytes(y).CopyTo(packet, 8);
+            packet[12] = Converter.BoolToByte(teleport);
             return BuildPacket(packet);
         }
-        public static byte[] SetTransformRotationPlayerPacket(float rotation)
+        public static byte[] SendTransformRotationPlayerPacket(float rotation)
         {
             byte[] packet = new byte[8];
             Converter.IntToBytes(2).CopyTo(packet, 0);
@@ -53,17 +54,7 @@ class Protocol
     }
     public class Server
     {
-        public static byte[] SetTransformPositionPlayerPacket(byte id, float x, float y, bool teleport)
-        {
-            byte[] packet = new byte[14];
-            Converter.IntToBytes(8).CopyTo(packet, 0);
-            Converter.FloatToBytes(x).CopyTo(packet, 4);
-            Converter.FloatToBytes(y).CopyTo(packet, 8);
-            packet[12] = id;
-            packet[13] = Converter.BoolToByte(teleport);
-            return BuildPacket(packet);
-        }
-        public static byte[] SetTransformPositionPlayerPacket(byte id, float x, float y)
+        public static byte[] InterpolateTransformPositionPlayerPacket(byte id, float x, float y)
         {
             byte[] packet = new byte[13];
             Converter.IntToBytes(8).CopyTo(packet, 0);
@@ -72,7 +63,16 @@ class Protocol
             packet[12] = id;
             return BuildPacket(packet);
         }
-        public static byte[] SetTransformRotationPlayerPacket(byte id, float rotation)
+        public static byte[] SetTransformPositionPlayerPacket(byte id, float x, float y)
+        {
+            byte[] packet = new byte[13];
+            Converter.IntToBytes(23).CopyTo(packet, 0);
+            Converter.FloatToBytes(x).CopyTo(packet, 4);
+            Converter.FloatToBytes(y).CopyTo(packet, 8);
+            packet[12] = id;
+            return BuildPacket(packet);
+        }
+        public static byte[] InterpolateTransformRotationPlayerPacket(byte id, float rotation)
         {
             byte[] packet = new byte[9];
             Converter.IntToBytes(9).CopyTo(packet, 0);
