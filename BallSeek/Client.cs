@@ -578,6 +578,7 @@ class GameClient : Game
                     me.roleid = 0;
                     me.rolesubid = 0;
                     me.position = Vector2.Zero;
+                    me.oldposition = Vector2.Zero;
                     camera.position = Vector2.Zero;
                     matchstarted = false;
                     spectator = false;
