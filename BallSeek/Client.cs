@@ -139,7 +139,6 @@ class GameClient : Game
     readonly Empty mouse = new Empty();
     Button selectedbutton = null!;
     MouseState state = new MouseState();
-    bool fullscreen;
     int asyncid;
     int asyncid2;
     int asyncid3;
@@ -312,8 +311,7 @@ class GameClient : Game
     }
     void ChangeFullScreen()
     {
-        fullscreen = !fullscreen;
-        if (fullscreen)
+        if (!devicemanager!.IsFullScreen)
         {
             devicemanager!.IsFullScreen = true;
             devicemanager.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width;
@@ -850,11 +848,13 @@ class GameClient : Game
             {
                 lock (General.server.playerslock)
                 {
-                back:
-                if(General.server.players.Count > 0)
+                for(int i = 0; i < General.server.players.Count; i++)
                 {
-                    General.server.KickPlayer(General.server.players[0], "Создатель вышел из сервера");
-                    goto back;
+                    Server.Player player = General.server.players[i];
+                    if (player.playerinfo != null)
+                    {
+                        General.server.KickPlayer(General.server.players[i], "Создатель вышел из сервера", false);
+                    }
                 }
                 }
                 General.server.asyncid2++;
