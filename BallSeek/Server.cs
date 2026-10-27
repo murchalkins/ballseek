@@ -15,6 +15,7 @@ class Server
         public short ticks = 400;
         public bool died;
         public bool disguised;
+        public bool visitor;
         public byte roleid;
         public byte rolesubid;
         public void SetRandomRoleMurderer()
@@ -178,29 +179,57 @@ class Server
     {
         lock (playerslock)
         {
-            return players.Where(item => item.playerinfo != null).FirstOrDefault(item => item.playerinfo.id == id)!;
+            for (int i = 0; i < players.Count; i++)
+            {
+                if (players[i].playerinfo != null)
+                {
+                    if (players[i].playerinfo.id == id)
+                    {
+                        return players[i];
+                    }
+                }
+            }
         }
+        return null!;
     }
     Player GetPlayerMurderer()
     {
         lock (playerslock)
         {
-            return players.Where(item => item.playerinfo != null).FirstOrDefault(item => item.playerinfo.roleid == 1)!;
+            for(int i = 0; i < players.Count; i++)
+            {
+                if (players[i].playerinfo != null)
+                {
+                    if (players[i].playerinfo.roleid == 1)
+                    {
+                        return players[i];
+                    }
+                }
+            }
         }
+        return null!;
     }
     Player[] GetPlayersAlives()
     {
         lock (playerslock)
         {
-            return players.Where(item => item.playerinfo != null).Where(item => item.playerinfo.roleid == 0 && item.playerinfo.id != 0 && !item.playerinfo.died).ToArray();
+            return players.Where(item => item.playerinfo != null).Where(item => item.playerinfo.roleid == 0 && !item.playerinfo.visitor && !item.playerinfo.died).ToArray();
         }
     }
     public byte GetPlayersAuthorized()
     {
+        byte count = 0;
         lock (playerslock)
         {
-            return (byte)players.Where(item => item.playerinfo != null).Count();
+            for(int i = 0; i < players.Count; i++)
+            {
+                if (players[i].playerinfo != null)
+                {
+                    count++;
+                }
+            }
         }
+        return count;
     }
     float GetDistance(float x1, float y1, float x2, float y2)
     {
@@ -363,7 +392,7 @@ class Server
                 for (int i = 0; i < players.Count; i++)
                 {
                     if (players[i].playerinfo == null) continue;
-                    if (players[i].playerinfo.id == 0)
+                    if (players[i].playerinfo.visitor)
                     {
                         if (players[i].client.Connected)
                         {
@@ -397,7 +426,7 @@ class Server
                 for (int i = 0; i < players.Count; i++)
                 {
                     if (players[i].playerinfo == null) continue;
-                    if (players[i].playerinfo.id == 0)
+                    if (players[i].playerinfo.visitor)
                     {
                         if (players[i].client.Connected)
                         {
@@ -443,11 +472,9 @@ class Server
             for (int i = 0; i < players.Count; i++)
             {
                 if (players[i].playerinfo == null) continue;
-                if (players[i].playerinfo.id == 0)
+                if (players[i].playerinfo.visitor)
                 {
-                    players[i].playerinfo.id = GenerateNewId(true);
-                    if (players[i].client.Connected)
-                        players[i].client.GetStream().Write(Protocol.Server.SetPlayerIdPacket(players[i].playerinfo.id));
+                    players[i].playerinfo.visitor = false;
                 }
             }
             for (int i = 0; i < players.Count; i++)
@@ -476,43 +503,18 @@ class Server
         murderervision.Clear();
         matchstarted = false;
     }
-    byte GenerateNewId(bool force)
+    byte GenerateNewId()
     {
-        byte newid = 0;
-        if (force)
+        byte randomkin = 0;
+        while (true)
         {
-            lock (playerslock)
+            randomkin = (byte)Random.Shared.Next(0, 256);
+            if(GetPlayerById(randomkin) == null)
             {
-            back:
-                newid = (byte)Random.Shared.Next(1, 256);
-                for (int i = 0; i < players.Count; i++)
-                {
-                    if (players[i].playerinfo == null) continue;
-                    if (players[i].playerinfo.id == newid)
-                    {
-                        goto back;
-                    }
-                }
-            }
-            return newid;
-        }
-        if (!matchstarted)
-        {
-            lock (playerslock)
-            {
-            back2:
-                newid = (byte)Random.Shared.Next(1, 256);
-                for (int i = 0; i < players.Count; i++)
-                {
-                    if (players[i].playerinfo == null) continue;
-                    if (players[i].playerinfo.id == newid)
-                    {
-                        goto back2;
-                    }
-                }
+                break;
             }
         }
-        return newid;
+        return randomkin;
     }
     public void KickPlayer(Player player, string reason)
     {
@@ -524,7 +526,7 @@ class Server
     {
         if (player.playerinfo != null)
         {
-            if (player.playerinfo.id != 0)
+            if (!player.playerinfo.visitor)
             {
                 lock (playerslock)
                 {
@@ -588,10 +590,11 @@ class Server
         if (player == null) return;
         player.playerinfo = new PlayerInfo();
         Task.Run(() => KeepAliveManager(player));
-        byte newid = GenerateNewId(false);
-            player.playerinfo.id = newid;
+        byte newid = GenerateNewId();
+        player.playerinfo.id = newid;
+        player.playerinfo.visitor = matchstarted;
         if (player.client.Connected)
-            player.client.GetStream().Write(Protocol.Server.SetPlayerIdPacket(newid));
+            player.client.GetStream().Write(Protocol.Server.SetFirstDataPacket(newid, matchstarted));
             if (holidayid != 0)
             {
             if (player.client.Connected)
@@ -601,27 +604,26 @@ class Server
             {
             if (player.client.Connected)
                 player.client.GetStream().Write(Protocol.Server.SetMatchTimePacket(timer));
-            }
             for (int i = 0; i < players.Count; i++)
             {
-            if (players[i].playerinfo == null) continue;
-            if (players[i].playerinfo.id == newid) continue;
+                if (players[i].playerinfo == null) continue;
                 if (players[i].playerinfo.disguised) continue;
-                if (player.playerinfo.id == 0 && players[i].playerinfo.id != 0)
-                {
-                    byte statka = GetPlayerState(players[i]);
-                if (player.client.Connected)
-                    player.client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(players[i].playerinfo.id, players[i].playerinfo.x, players[i].playerinfo.y, players[i].playerinfo.rotation, statka));
-                }
-                else
-                {
-                if (player.client.Connected)
-                    player.client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(players[i].playerinfo.id, players[i].playerinfo.x, players[i].playerinfo.y, players[i].playerinfo.rotation, 2));
-                }
-                if (player.playerinfo.id == 0) continue;
-            if (player.client.Connected)
+                if (players[i].playerinfo.visitor) continue;
+                byte state = GetPlayerState(players[i]);
+                player.client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(players[i].playerinfo.id, players[i].playerinfo.x, players[i].playerinfo.y, players[i].playerinfo.rotation, state));
+                player.client.GetStream().Write(Protocol.Server.SetRolePlayerPacket(players[i].playerinfo.roleid, players[i].playerinfo.rolesubid, players[i].playerinfo.id));
+            }
+        }
+        else
+        {
+            for (int i = 0; i < players.Count; i++)
+            {
+                if (players[i].playerinfo == null) continue;
+                if (players[i].playerinfo.id == newid) continue;
+                player.client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(players[i].playerinfo.id, players[i].playerinfo.x, players[i].playerinfo.y, players[i].playerinfo.rotation, 2));
                 players[i].client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(player.playerinfo.id, player.playerinfo.x, player.playerinfo.y, player.playerinfo.rotation, 2));
             }
+        }
     }
     async Task TransformPlayersManager()
     {
@@ -684,6 +686,7 @@ class Server
                 if (packetlength == -1)
                 {
                     RemovePlayer(player);
+                    return;
                 }
                 if (packetlength > 13)
                 {
@@ -717,6 +720,7 @@ class Server
                 if (player.playerinfo == null) break;
                 if (player.playerinfo.died) break;
                 if (player.playerinfo.disguised) break;
+                if (player.playerinfo.visitor) break;
                 float x = StreamReader.ReadFloat(stream);
                 float y = StreamReader.ReadFloat(stream);
                 bool teleport = StreamReader.ReadBool(stream);
@@ -745,6 +749,7 @@ class Server
                 case 2:
                 if (player.playerinfo == null) break;
                 if (player.playerinfo.died) break;
+                if (player.playerinfo.visitor) break;
                 float rotation = StreamReader.ReadFloat(stream);
                 player.playerinfo.newrotation = rotation;
                 break;
@@ -752,6 +757,7 @@ class Server
                 if (player.playerinfo == null) break;
                 if (player.playerinfo.roleid == 1) break;
                 if (player.playerinfo.died) break;
+                if (player.playerinfo.visitor) break;
                 bool disguise = StreamReader.ReadBool(stream);
                 if (player.playerinfo.disguised == disguise) break;
                 if (disguise)
@@ -819,12 +825,14 @@ class Server
                 case 4:
                 if (player.playerinfo == null) break;
                 if (player.playerinfo.roleid == 0) break;
+                if (player.playerinfo.visitor) break;
                 byte idthis43 = (byte)stream.ReadByte();
                 Player victim = GetPlayerById(idthis43);
                 if (victim == null) break;
                 if (victim.playerinfo == null) break;
                 if (victim.playerinfo.id == player.playerinfo.id) break;
                 if (victim.playerinfo.died) break;
+                if (victim.playerinfo.visitor) break;
                 lock (playerslock)
                 {
                     for (int i = 0; i < players.Count; i++)

@@ -112,11 +112,12 @@ class Protocol
             Converter.IntToBytes(13).CopyTo(packet, 0);
             return BuildPacket(packet);
         }
-        public static byte[] SetPlayerIdPacket(byte id)
+        public static byte[] SetFirstDataPacket(byte id, bool startedmatch)
         {
-            byte[] packet = new byte[5];
+            byte[] packet = new byte[6];
             Converter.IntToBytes(14).CopyTo(packet, 0);
             packet[4] = id;
+            packet[5] = Converter.BoolToByte(startedmatch);
             return BuildPacket(packet);
         }
         public static byte[] EndMatchPacket()
