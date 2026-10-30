@@ -1223,7 +1223,7 @@ class GameClient : Game
             {
                 if (!General.server.matchstarted)
                 {
-                    if (General.server.GetPlayersAuthorized() > 1)
+                    if (General.server.authorizedplayers > 1)
                     {
                         GetButtonById(4).active = true;
                     }
@@ -1557,8 +1557,8 @@ class GameClient : Game
     void LoadSettings()
     {
         string userspath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        string folderpath = Path.Combine(userspath + @"\AppData\Local\BallSeek");
-        string settingspath = Path.Combine(folderpath + @"\settings.txt");
+        string folderpath = userspath + @"\AppData\Local\BallSeek";
+        string settingspath = folderpath + @"\settings.txt";
         if (!Directory.Exists(folderpath))
         {
             Directory.CreateDirectory(folderpath);

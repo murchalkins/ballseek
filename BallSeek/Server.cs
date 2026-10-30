@@ -49,6 +49,7 @@ class Server
     public int asyncid2;
     byte holidayid;
     public TcpListener serverlistener = null!;
+    public byte authorizedplayers;
     public Server()
     {
         CreateMatch();
@@ -141,9 +142,14 @@ class Server
                 {
                     TcpClient client = await serverlistener.AcceptTcpClientAsync();
                     client.NoDelay = true;
-                    if (GetPlayersAuthorized() + 1 > 255)
+                    if (authorizedplayers + 1 > 255)
+                    {
+                    if (client.Connected)
                     {
                         client.GetStream().Write(Protocol.Server.KickPlayerPacket("Сервер переполнен"));
+                        client.Close();
+                    }
+                        await Task.Delay(2000); // Ограничу
                         continue;
                     }
                     Player player = new Player { client = client };
@@ -215,21 +221,6 @@ class Server
         {
             return players.Where(item => item.playerinfo != null).Where(item => item.playerinfo.roleid == 0 && !item.playerinfo.visitor && !item.playerinfo.died).ToArray();
         }
-    }
-    public byte GetPlayersAuthorized()
-    {
-        byte count = 0;
-        lock (playerslock)
-        {
-            for(int i = 0; i < players.Count; i++)
-            {
-                if (players[i].playerinfo != null)
-                {
-                    count++;
-                }
-            }
-        }
-        return count;
     }
     float GetDistance(float x1, float y1, float x2, float y2)
     {
@@ -508,16 +499,7 @@ class Server
     }
     byte GenerateNewId()
     {
-        byte randomkin = 0;
-        while (true)
-        {
-            randomkin = (byte)Random.Shared.Next(0, 256);
-            if(GetPlayerById(randomkin) == null)
-            {
-                break;
-            }
-        }
-        return randomkin;
+        return authorizedplayers;
     }
     public void KickPlayer(Player player, string reason, bool withlist)
     {
@@ -566,6 +548,7 @@ class Server
                         }
                     }
                 }
+                authorizedplayers--;
             }
             lock (playerslock)
             {
@@ -599,6 +582,7 @@ class Server
     void JoinPlayer(Player player)
     {
         if (player == null) return;
+        authorizedplayers++;
         player.playerinfo = new PlayerInfo();
         Task.Run(() => KeepAliveManager(player));
         byte newid = GenerateNewId();
