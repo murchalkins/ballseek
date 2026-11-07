@@ -6,6 +6,7 @@ class Map
 {
     public struct Object
     {
+        public byte id;
         public Texture2D texture = null!;
         public Vector2 position;
         public Vector2 size;
@@ -60,33 +61,98 @@ class Map
     }
     void AddObjectsMap()
     {
-        objects.Add(new Object { size = new Vector2(19.3382f, 7.2397f), texture = General.scenecontentmanager.stone }); // Пол
-        objects.Add(new Object { position = new Vector2(2.73f, -3745.2f), size = new Vector2(1934.434f, 30.64292f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(2.73f, 3720f), size = new Vector2(1934.434f, 30.64292f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(-9510f, -13.7f), size = new Vector2(34.47549f, 776.2675f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(9520f, -13.7f), size = new Vector2(34.47549f, 776.2675f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(-7927.5f, -997.69f), size = new Vector2(348.1043f, 27.9857f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(-5021.05f, -2367.2f), size = new Vector2(34.47549f, 305.5389f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(-2748.03f, -997.69f), size = new Vector2(273.7144f, 27.9857f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(-1550f, -2367.2f), size = new Vector2(34.47549f, 305.5389f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(-60.71f, -997.69f), size = new Vector2(333.5629f, 27.9857f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(2690f, -2367.2f), size = new Vector2(34.47549f, 305.5389f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(3823.59f, -997.69f), size = new Vector2(258.2778f, 27.9857f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(6240f, -2367.2f), size = new Vector2(34.47549f, 305.5389f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(8546.3f, -997.69f), size = new Vector2(228.4209f, 27.9857f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(-459.84f, 2071f), size = new Vector2(1841.966f, 29.59f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(8611f, 2526.18f), size = new Vector2(27.47355f, 122.1519f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(7404.71f, 2642f), size = new Vector2(270.377f, 20.24142f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(5060f, 2224f), size = new Vector2(19.97316f, 60.70115f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(-1925.79f, 3080f), size = new Vector2(1547.141f, 20.24142f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(1970f, 2877f), size = new Vector2(19.97316f, 60.70115f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(-1709f, 2303.13f), size = new Vector2(19.97316f, 75.7061f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(-2239f, 2877f), size = new Vector2(19.97316f, 60.70115f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(-6250.96f, 2597f), size = new Vector2(687.1903f, 20.24142f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square }); // Стена
-        objects.Add(new Object { position = new Vector2(-3310f, -2330f), size = new Vector2(0.6894809f, 0.6813906f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.chair }); // Кресло
-        objects.Add(new Object { position = new Vector2(-733f, -2977f), size = new Vector2(0.6206576f, 0.732279f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.toilet }); // Унитаз
-        objects.Add(new Object { position = new Vector2(-8428f, -2800f), size = new Vector2(0.7147f, 1f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.bed }); // Кровать
-        objects.Add(new Object { position = new Vector2(-7270f, -2800f), size = new Vector2(0.7147f, 1f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.bed }); // Кровать
-        objects.Add(new Object { position = new Vector2(-6070f, -2800f), size = new Vector2(0.7147f, 1f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.bed }); // Кровать
+        objects.Add(new Object { position = Vector2.Zero, size = new Vector2(19.3382f, 7.2397f), rotation = 0, sortinglayer = 0f, collide = false, texture = General.scenecontentmanager.stone });
+        objects.Add(new Object { position = new Vector2(2.73f, -3745.2f), size = new Vector2(1934.434f, 30.64292f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(2.73f, 3720f), size = new Vector2(1934.434f, 30.64292f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(-8428f, -2800f), size = new Vector2(0.7147f, 1f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.bed });
+        objects.Add(new Object { position = new Vector2(-6070f, -2800f), size = new Vector2(0.7147f, 1f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.bed });
+        objects.Add(new Object { position = new Vector2(-7270f, -2800f), size = new Vector2(0.7147f, 1f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.bed });
+        objects.Add(new Object { position = new Vector2(-5021.05f, -2367.2f), size = new Vector2(34.47549f, 305.5389f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(-9510f, -13.7f), size = new Vector2(34.47549f, 776.2675f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(-7927.5f, -997.69f), size = new Vector2(348.1043f, 27.9857f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(9520f, -13.7f), size = new Vector2(34.47549f, 776.2675f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(-1550f, -2367.2f), size = new Vector2(34.47549f, 305.5389f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(2690f, -2367.2f), size = new Vector2(34.47549f, 305.5389f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(6240f, -2367.2f), size = new Vector2(34.47549f, 305.5389f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(-2748.03f, -997.69f), size = new Vector2(273.7144f, 27.9857f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(-60.71f, -997.69f), size = new Vector2(333.5629f, 27.9857f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(3823.59f, -997.69f), size = new Vector2(258.2778f, 27.9857f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(8546.3f, -997.69f), size = new Vector2(228.4209f, 27.9857f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(-4275f, -3033f), size = new Vector2(0.6894809f, 0.6813906f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.chair });
+        objects.Add(new Object { position = new Vector2(-733f, -2977f), size = new Vector2(0.6206576f, 0.732279f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.toilet });
+        objects.Add(new Object { position = new Vector2(-459.84f, 2071f), size = new Vector2(1841.966f, 29.59f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(8611f, 2526.18f), size = new Vector2(27.47355f, 122.1519f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(7404.709f, 2642f), size = new Vector2(270.377f, 20.24142f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(-1925.79f, 3080f), size = new Vector2(1547.141f, 20.24142f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(-1709f, 2303.13f), size = new Vector2(19.97316f, 75.7061f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(-2239f, 2877f), size = new Vector2(19.97313f, 60.70115f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(1970f, 2877f), size = new Vector2(19.97316f, 60.70115f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(5060f, 2224f), size = new Vector2(19.97316f, 60.70115f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(-6250.96f, 2597f), size = new Vector2(687.1903f, 20.24142f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
+        objects.Add(new Object { position = new Vector2(2075f, -2979f), size = new Vector2(0.5817423f, 0.732279f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.toilet });
+    }
+    public void ClearCreatedObjects()
+    {
+        lock (lockobjects)
+        {
+            f:
+            for(int i = 0; i < objects.Count; i++)
+            {
+                if (objects[i].id != 0)
+                {
+                    objects.RemoveAt(i);
+                    goto f;
+                }
+            }
+        }
+    }
+    public void AddCreatedObject(float x, float y, byte id, byte type)
+    {
+        if (id == 0) return;
+        switch (type)
+        {
+            case 0:
+                lock (lockobjects)
+                {
+                    objects.Add(new Object { position = new Vector2(x, y), size = new Vector2(1547.141f, 20.24142f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square, id = id }); // Стена
+                }
+                break;
+            case 1:
+                lock (lockobjects)
+                {
+                    objects.Add(new Object { position = new Vector2(x, y), size = new Vector2(1f, 1f), sortinglayer = 0.2f, texture = General.scenecontentmanager.camera, id = id }); // Камера
+                }
+                break;
+            case 3:
+                
+                break;
+        }
+    }
+    public void RemoveCreatedObjectById(byte id)
+    {
+        if (id == 0) return;
+        Object objectik = GetCreatedObjectById(id);
+        if(objectik.id != 0)
+        {
+            lock (lockobjects)
+            {
+                objects.Remove(objectik);
+            }
+        }
+    }
+    Object GetCreatedObjectById(byte id)
+    {
+        if(id == 0) return new Object();
+        lock (lockobjects)
+        {
+            for(int i = 0; i < objects.Count; i++)
+            {
+                if (objects[i].id == id)
+                {
+                    return objects[i];
+                }
+            }
+        }
+        return new Object();
     }
 }

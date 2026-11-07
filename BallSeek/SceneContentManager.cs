@@ -8,6 +8,8 @@ class SceneContentManager
     public Texture2D ball = null!;
     public Texture2D ballmurderer = null!;
     public Texture2D balldied = null!;
+    public Texture2D ballmechanic = null!;
+    public Texture2D ballspy = null!;
     public Texture2D stone = null!;
     public Texture2D bed = null!;
     public Texture2D chair = null!;
@@ -16,6 +18,7 @@ class SceneContentManager
     public Texture2D tree = null!;
     public Texture2D square = null!;
     public Texture2D logo = null!;
+    public Texture2D camera = null!;
     public SoundEffect kill = null!;
     public SoundEffect spectatorendmatch = null!;
     public SoundEffect losematch = null!;
@@ -90,6 +93,16 @@ class SceneContentManager
             {
                 return true;
             }
+            ballmechanic = contentmanager.Load<Texture2D>("textures/ballmechanic");
+            if (ballmechanic.Width != 250 || ballmechanic.Height != 250)
+            {
+                return true;
+            }
+            ballspy = contentmanager.Load<Texture2D>("textures/ballspy");
+            if (ballspy.Width != 250 || ballspy.Height != 250)
+            {
+                return true;
+            }
             ballmurderer = contentmanager.Load<Texture2D>("textures/ballmurderer");
             if (ballmurderer.Width != 250 || ballmurderer.Height != 250)
             {
@@ -97,6 +110,11 @@ class SceneContentManager
             }
             balldied = contentmanager.Load<Texture2D>("textures/balldied");
             if (balldied.Width != 250 || balldied.Height != 250)
+            {
+                return true;
+            }
+            camera = contentmanager.Load<Texture2D>("textures/camera");
+            if (camera.Width != 121 || camera.Height != 124)
             {
                 return true;
             }
@@ -146,7 +164,7 @@ class SceneContentManager
     }
     public void UnloadAllSceneContents()
     {
-        List<string> assetnames = new List<string>() { "textures/logo", "sounds/winmatch", "sounds/losematch", "sounds/spectatorendmatch", "sounds/kill", "sounds/countdownbeforehunt", "textures/ball", "textures/ballmurderer", "textures/balldied", "textures/stone", "textures/bed", "textures/chair", "textures/toilet", "textures/pumpkin", "textures/tree" };
+        List<string> assetnames = new List<string>() { "textures/camera", "textures/ballspy", "textures/ballmechanic", "textures/logo", "sounds/winmatch", "sounds/losematch", "sounds/spectatorendmatch", "sounds/kill", "sounds/countdownbeforehunt", "textures/ball", "textures/ballmurderer", "textures/balldied", "textures/stone", "textures/bed", "textures/chair", "textures/toilet", "textures/pumpkin", "textures/tree" };
         contentmanager.UnloadAssets(assetnames);
         if (square != null)
         {
@@ -168,5 +186,8 @@ class SceneContentManager
         losematch = null!;
         winmatch = null!;
         countdownbeforehunt = null!;
+        ballmechanic = null!;
+        ballspy = null!;
+        camera = null!;
     }
 }

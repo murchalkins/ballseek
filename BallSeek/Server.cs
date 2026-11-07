@@ -3,6 +3,27 @@ using System.Net.Sockets;
 
 class Server
 {
+    public struct CreatedObject
+    {
+        public byte id;
+        public byte type;
+        public float x;
+        public float y;
+        public CreatedObject(byte type, float x, float y)
+        {
+            this.x = x;
+            this.y = y;
+            this.type = type;
+            if(createdobjects.Count == 0)
+            {
+                id = 1;
+            }
+            else
+            {
+                id = (byte)(createdobjects[createdobjects.Count - 1].id + 1);
+            }
+        }
+    }
     public class PlayerInfo
     {
         public byte id;
@@ -45,14 +66,39 @@ class Server
     List<byte> murderervision = [];
     public bool matchstarted;
     int timer;
-    int asyncid;
-    public int asyncid2;
     byte holidayid;
     public TcpListener serverlistener = null!;
     public byte authorizedplayers;
+    CancellationTokenSource source;
+    CancellationTokenSource sourcetimer = null!;
+    public static List<CreatedObject> createdobjects = null!;
+    public static object createdobjectslock = null!;
     public Server()
     {
+        source = new CancellationTokenSource();
+        createdobjects = [];
+        createdobjectslock = new object();
         CreateMatch();
+    }
+    public void ShutdownServer()
+    {
+        lock (playerslock)
+        {
+            for (int i = 0; i < players.Count; i++)
+            {
+                Player player = players[i];
+                if (player.playerinfo != null)
+                {
+                    KickPlayer(players[i], "Создатель вышел из сервера", false);
+                }
+            }
+        }
+        serverlistener.Dispose();
+        if(sourcetimer != null)
+        {
+            sourcetimer.Cancel();
+        }
+        source.Cancel();
     }
     void CreateMatch()
     {
@@ -75,10 +121,9 @@ class Server
     }
     async Task GameListener()
     {
-        try
-        {
             while (true)
             {
+                source.Token.ThrowIfCancellationRequested();
                 if (matchstarted) // Игра
                 {
                     Player murderer = GetPlayerMurderer();
@@ -97,8 +142,11 @@ class Server
                                     {
                                         if (!murderervision.Contains(thisplayer.playerinfo.id))
                                         {
-                                            if (murderer.client.Connected) 
-                                               murderer.client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(thisplayer.playerinfo.id, thisplayer.playerinfo.x, thisplayer.playerinfo.y, thisplayer.playerinfo.rotation, 1));
+                                        if (murderer.client.Connected)
+                                        {
+                                            murderer.client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(thisplayer.playerinfo.id, thisplayer.playerinfo.x, thisplayer.playerinfo.y, thisplayer.playerinfo.rotation, 1));
+                                            murderer.client.GetStream().Write(Protocol.Server.SetRolePlayerPacket(thisplayer.playerinfo.roleid, thisplayer.playerinfo.rolesubid, thisplayer.playerinfo.id));
+                                        }   
                                             murderervision.Add(thisplayer.playerinfo.id);
                                         }
                                     }
@@ -126,30 +174,24 @@ class Server
                         EndGame(true); // Победа убийцы
                     }
                 }
-                await Task.Delay(50);
+                await Task.Delay(50, source.Token);
             }
-        }
-        catch
-        {
-            return;
-        }
     }
     async Task PlayerJoinListener()
     {
             while (true)
             {
-                try
-                {
-                    TcpClient client = await serverlistener.AcceptTcpClientAsync();
+            source.Token.ThrowIfCancellationRequested();
+            TcpClient client = await serverlistener.AcceptTcpClientAsync(source.Token);
                     client.NoDelay = true;
-                    if (authorizedplayers + 1 > 255)
+                if (authorizedplayers + 1 > 255)
                     {
                     if (client.Connected)
                     {
                         client.GetStream().Write(Protocol.Server.KickPlayerPacket("Сервер переполнен"));
                         client.Close();
                     }
-                        await Task.Delay(2000); // Ограничу
+                        await Task.Delay(2000, source.Token); // Ограничу
                         continue;
                     }
                     Player player = new Player { client = client };
@@ -159,11 +201,6 @@ class Server
                     }
                 _ = Task.Run(() => PacketJoinServerWaiter(player));
                 _ = Task.Run(() => PlayerPacketHandler(player));
-                }
-                catch
-                {
-                    return;
-                }
             }
         
     }
@@ -229,6 +266,7 @@ class Server
     public void StartMatch()
     {
         timer = 300;
+        sourcetimer = new CancellationTokenSource();
         Player randomplayer = null!;
         while (true)
         {
@@ -279,16 +317,10 @@ class Server
     }
     async Task HolidayListener()
     {
-        try
-        {
-            int thisid = asyncid2;
             while (true)
             {
-                await Task.Delay(5000);
-                if (thisid != asyncid2)
-                {
-                    return;
-                }
+            source.Token.ThrowIfCancellationRequested();
+            await Task.Delay(5000, source.Token);
                 int month = DateTime.Now.Month;
                 bool changed = false;
                 bool haveholiday = false;
@@ -339,24 +371,13 @@ class Server
                     }
                 }
             }
-        }
-        catch
-        {
-            return;
-        }
     }
     async Task TimeListener()
     {
-        try
-        {
-            int thisid = asyncid;
-            while (matchstarted && timer > 0)
+            while (timer > 0)
             {
-                await Task.Delay(6000);
-                if (thisid != asyncid)
-                {
-                    return;
-                }
+            sourcetimer.Token.ThrowIfCancellationRequested();
+            await Task.Delay(6000, sourcetimer.Token);
                 timer -= 6;
                 lock (playerslock)
                 {
@@ -370,83 +391,9 @@ class Server
             }
 
             EndGame(false);
-        }
-        catch
-        {
-            return;
-        }
     }
     void EndGame(bool murdererwin)
     {
-        asyncid++;
-        if (murdererwin)
-        {
-            lock (playerslock)
-            {
-                for (int i = 0; i < players.Count; i++)
-                {
-                    if (players[i].playerinfo == null) continue;
-                    if (players[i].playerinfo.visitor)
-                    {
-                        if (players[i].client.Connected)
-                        {
-                            players[i].client.GetStream().Write(Protocol.Server.SendTitlePacket("Убийца выиграл", 1));
-                            players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(3));
-                        }
-                    }
-                    else
-                    {
-                        if (players[i].client.Connected)
-                        {
-                            if (players[i].playerinfo.roleid == 1)
-                            {
-                                players[i].client.GetStream().Write(Protocol.Server.SendTitlePacket("Победа", 2));
-                                players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(2));
-                            }
-                            else
-                            {
-                                players[i].client.GetStream().Write(Protocol.Server.SendTitlePacket("Поражение", 0));
-                                players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(1));
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        else
-        {
-            lock (playerslock)
-            {
-                for (int i = 0; i < players.Count; i++)
-                {
-                    if (players[i].playerinfo == null) continue;
-                    if (players[i].playerinfo.visitor)
-                    {
-                        if (players[i].client.Connected)
-                        {
-                            players[i].client.GetStream().Write(Protocol.Server.SendTitlePacket("Мирные выиграли", 1));
-                            players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(3));
-                        }
-                    }
-                    else
-                    {
-                        if (players[i].client.Connected)
-                        {
-                            if (players[i].playerinfo.roleid == 1)
-                            {
-                                players[i].client.GetStream().Write(Protocol.Server.SendTitlePacket("Поражение", 0));
-                                players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(1));
-                            }
-                            else
-                            {
-                                players[i].client.GetStream().Write(Protocol.Server.SendTitlePacket("Победа", 2));
-                                players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(2));
-                            }
-                        }
-                    }
-                }
-            }
-        }
         lock (playerslock)
         {
             for (int i = 0; i < players.Count; i++)
@@ -454,6 +401,74 @@ class Server
                 if (players[i].playerinfo == null) continue;
                 if (players[i].client.Connected)
                     players[i].client.GetStream().Write(Protocol.Server.EndMatchPacket());
+            }
+            if (murdererwin)
+            {
+                lock (playerslock)
+                {
+                    for (int i = 0; i < players.Count; i++)
+                    {
+                        if (players[i].playerinfo == null) continue;
+                        if (players[i].playerinfo.visitor)
+                        {
+                            if (players[i].client.Connected)
+                            {
+                                players[i].client.GetStream().Write(Protocol.Server.SendTitlePacket("Убийца выиграл", 1));
+                                players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(3));
+                            }
+                        }
+                        else
+                        {
+                            if (players[i].client.Connected)
+                            {
+                                if (players[i].playerinfo.roleid == 1)
+                                {
+                                    players[i].client.GetStream().Write(Protocol.Server.SendTitlePacket("Победа", 2));
+                                    players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(2));
+                                }
+                                else
+                                {
+                                    players[i].client.GetStream().Write(Protocol.Server.SendTitlePacket("Поражение", 0));
+                                    players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(1));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            else
+            {
+                lock (playerslock)
+                {
+                    for (int i = 0; i < players.Count; i++)
+                    {
+                        if (players[i].playerinfo == null) continue;
+                        if (players[i].playerinfo.visitor)
+                        {
+                            if (players[i].client.Connected)
+                            {
+                                players[i].client.GetStream().Write(Protocol.Server.SendTitlePacket("Мирные выиграли", 1));
+                                players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(3));
+                            }
+                        }
+                        else
+                        {
+                            if (players[i].client.Connected)
+                            {
+                                if (players[i].playerinfo.roleid == 1)
+                                {
+                                    players[i].client.GetStream().Write(Protocol.Server.SendTitlePacket("Поражение", 0));
+                                    players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(1));
+                                }
+                                else
+                                {
+                                    players[i].client.GetStream().Write(Protocol.Server.SendTitlePacket("Победа", 2));
+                                    players[i].client.GetStream().Write(Protocol.Server.SendSoundPacket(2));
+                                }
+                            }
+                        }
+                    }
+                }
             }
             for (int i = 0; i < players.Count; i++)
             {
@@ -495,6 +510,11 @@ class Server
             GetPlayerMurderer().playerinfo.ClearRole();
         }
         murderervision.Clear();
+        sourcetimer.Cancel();
+        lock (createdobjectslock)
+        {
+            createdobjects.Clear();
+        }
         matchstarted = false;
     }
     byte GenerateNewId()
@@ -559,11 +579,10 @@ class Server
     }
     async Task KeepAliveManager(Player player)
     {
-        try
-        {
             while (players.Contains(player))
             {
-                if(player.playerinfo.ticks <= 0)
+            source.Token.ThrowIfCancellationRequested();
+            if (player.playerinfo.ticks <= 0)
                 {
                     RemovePlayer(player);
                 }
@@ -571,13 +590,8 @@ class Server
                 {
                     player.playerinfo.ticks--;
                 }
-                    await Task.Delay(50);
+                await Task.Delay(50, source.Token);
             }
-        }
-        catch
-        {
-            return;
-        }
     }
     void JoinPlayer(Player player)
     {
@@ -599,6 +613,13 @@ class Server
             {
             if (player.client.Connected)
                 player.client.GetStream().Write(Protocol.Server.SetMatchTimePacket(timer));
+            lock (createdobjectslock)
+            {
+                for(int i = 0; i < createdobjects.Count; i++)
+                {
+                    player.client.GetStream().Write(Protocol.Server.InstantiateMapObjectPacket(createdobjects[i].x, createdobjects[i].y, createdobjects[i].id, createdobjects[i].type));
+                }
+            }
             lock (playerslock)
             {
                 for (int i = 0; i < players.Count; i++)
@@ -607,8 +628,11 @@ class Server
                     if (players[i].playerinfo.disguised) continue;
                     if (players[i].playerinfo.visitor) continue;
                     byte state = GetPlayerState(players[i]);
-                    player.client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(players[i].playerinfo.id, players[i].playerinfo.x, players[i].playerinfo.y, players[i].playerinfo.rotation, state));
-                    player.client.GetStream().Write(Protocol.Server.SetRolePlayerPacket(players[i].playerinfo.roleid, players[i].playerinfo.rolesubid, players[i].playerinfo.id));
+                    if (player.client.Connected)
+                    {
+                        player.client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(players[i].playerinfo.id, players[i].playerinfo.x, players[i].playerinfo.y, players[i].playerinfo.rotation, state));
+                        player.client.GetStream().Write(Protocol.Server.SetRolePlayerPacket(players[i].playerinfo.roleid, players[i].playerinfo.rolesubid, players[i].playerinfo.id));
+                    }
                 }
             }
         }
@@ -620,8 +644,10 @@ class Server
                 {
                     if (players[i].playerinfo == null) continue;
                     if (players[i].playerinfo.id == newid) continue;
-                    player.client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(players[i].playerinfo.id, players[i].playerinfo.x, players[i].playerinfo.y, players[i].playerinfo.rotation, 2));
-                    players[i].client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(player.playerinfo.id, player.playerinfo.x, player.playerinfo.y, player.playerinfo.rotation, 2));
+                    if(player.client.Connected)
+                       player.client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(players[i].playerinfo.id, players[i].playerinfo.x, players[i].playerinfo.y, players[i].playerinfo.rotation, 2));
+                    if (players[i].client.Connected)
+                       players[i].client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(player.playerinfo.id, player.playerinfo.x, player.playerinfo.y, player.playerinfo.rotation, 2));
                 }
             }
         }
@@ -630,6 +656,7 @@ class Server
     {
         while (true)
         {
+            source.Token.ThrowIfCancellationRequested();
             lock (playerslock)
             {
                 for (int i = 0; i < players.Count; i++)
@@ -660,22 +687,15 @@ class Server
                     }
                 }
             }
-            await Task.Delay(50);
+            await Task.Delay(50, source.Token);
         }
     }
     async Task PacketJoinServerWaiter(Player player)
     {
-        try
+        await Task.Delay(2000, source.Token);
+        if (player.playerinfo == null)
         {
-            await Task.Delay(2000);
-            if (player.playerinfo == null)
-            {
-                RemovePlayer(player);
-            }
-        }
-        catch
-        {
-            return;
+           RemovePlayer(player);
         }
     }
     void PlayerPacketHandler(Player player)
@@ -752,7 +772,25 @@ class Server
                 if (player.playerinfo.died) break;
                 if (player.playerinfo.visitor) break;
                 float rotation = StreamReader.ReadFloat(stream);
-                player.playerinfo.newrotation = rotation;
+                bool teleport2 = StreamReader.ReadBool(stream);
+                if (teleport2)
+                {
+                    player.playerinfo.rotation = rotation;
+                    player.playerinfo.newrotation = rotation;
+                    lock (playerslock)
+                    {
+                        for (int i = 0; i < players.Count; i++)
+                        {
+                            if (players[i].playerinfo == null) continue;
+                            if (players[i].client.Connected)
+                                players[i].client.GetStream().Write(Protocol.Server.SetTransformRotationPlayerPacket(player.playerinfo.id, player.playerinfo.rotation));
+                        }
+                    }
+                }
+                else
+                {
+                    player.playerinfo.newrotation = rotation;
+                }
                 break;
                 case 3:
                 if (player.playerinfo == null) break;
@@ -810,13 +848,19 @@ class Server
                                 else
                                 {
                                     if (players[i].client.Connected)
+                                    {
                                         players[i].client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(player.playerinfo.id, player.playerinfo.x, player.playerinfo.y, player.playerinfo.rotation, 2));
+                                        players[i].client.GetStream().Write(Protocol.Server.SetRolePlayerPacket(player.playerinfo.roleid, player.playerinfo.rolesubid, player.playerinfo.id));
+                                    }
                                 }
                             }
                             else
                             {
                                 if (players[i].client.Connected)
+                                {
                                     players[i].client.GetStream().Write(Protocol.Server.InstantiatePlayerPacket(player.playerinfo.id, player.playerinfo.x, player.playerinfo.y, player.playerinfo.rotation, 2));
+                                    players[i].client.GetStream().Write(Protocol.Server.SetRolePlayerPacket(player.playerinfo.roleid, player.playerinfo.rolesubid, player.playerinfo.id));
+                                }
                             }
                         }
                     }
@@ -824,6 +868,7 @@ class Server
                 player.playerinfo.disguised = disguise;
                     break;
                 case 4:
+                if (!matchstarted) break;
                 if (player.playerinfo == null) break;
                 if (player.playerinfo.roleid == 0) break;
                 if (player.playerinfo.visitor) break;
@@ -907,6 +952,28 @@ class Server
                     if (player.client.Connected)
                         player.client.GetStream().Write(Protocol.Server.SendKeepAlivePacket());
                     break;
+            case 26:
+                if (!matchstarted) break;
+                if (player.playerinfo == null) break;
+                if (player.playerinfo.roleid == 0) break;
+                if (player.playerinfo.rolesubid != 1) break;
+                float camerax = StreamReader.ReadFloat(stream);
+                float cameray = StreamReader.ReadFloat(stream);
+                CreatedObject createdobject = new CreatedObject(1, camerax, cameray);
+                lock (createdobjectslock)
+                {
+                    createdobjects.Add(createdobject);
+                }
+                lock (playerslock)
+                {
+                    for(int i = 0; i < players.Count; i++)
+                    {
+                        if (players[i].playerinfo == null) continue;
+                        if (players[i].client.Connected)
+                           players[i].client.GetStream().Write(Protocol.Server.InstantiateMapObjectPacket(createdobject.x, createdobject.y, createdobject.id, createdobject.type));
+                    }
+                }
+                break;
             }
         }
 }

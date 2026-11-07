@@ -15,6 +15,7 @@
 	  <DebugSymbols>false</DebugSymbols>
 	  <DebugType>none</DebugType>
 	  <ApplicationIcon>ball.ico</ApplicationIcon>
+	  <Platforms>AnyCPU;x86</Platforms>
   </PropertyGroup>
 
   <ItemGroup>

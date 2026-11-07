@@ -1,4 +1,4 @@
-Пакеты, которые отправляет клиент
+Пакеты, которые отправляет Client
 {
 SendTransformPositionPlayerPacket(Идентификатор: 1) 13 байтов
 {
@@ -7,10 +7,11 @@ float - Позиция X
 float - Позиция Y
 bool - Телепорт
 }
-SendTransformRotationPlayerPacket(Идентификатор: 2) 8 байтов
+SendTransformRotationPlayerPacket(Идентификатор: 2) 9 байтов
 {
 int - Идентификатор пакета
 float - Вращение
+bool - Телепорт
 }
 SwitchDisguisePlayerPacket(Идентификатор: 3) 5 байтов
 {
@@ -35,8 +36,14 @@ SendKeepAlivePacket(Идентификатор: 7) 4 байта
 {
 int - Идентификатор пакета
 }
+SendInstantiateCameraRequestPacket(Идентификатор: 26) 12 байтов
+{
+int - Идентификатор пакета
+float - Позиция X
+float - Позиция Y
 }
-Пакеты, которые отправляет сервер
+}
+Пакеты, которые отправляет Server
 {
 InterpolateTransformPositionPlayerPacket(Идентификатор: 8) 13 байтов
 {
@@ -53,6 +60,12 @@ float - Позиция Y
 byte - Идентификатор игрока
 }
 InterpolateTransformRotationPlayerPacket(Идентификатор: 9) 9 байтов
+{
+int - Идентификатор пакета
+float - Вращение
+byte - Идентификатор игрока
+}
+SetTransformRotationPlayerPacket(Идентификатор: 26) 9 байтов
 {
 int - Идентификатор пакета
 float - Вращение
@@ -128,5 +141,18 @@ int - Идентификатор пакета
 byte - Идентификатор роли
 byte - Субидентификатор роли
 byte - Идентификатор игрока
+}
+InstantiateMapObjectPacket(Идентификатор: 24) 14 байтов
+{
+int - Идентификатор пакета
+float - Позиция X
+float - Позиция Y
+byte - Идентификатор объекта
+byte - Тип объекта
+}
+DestroyMapObjectPacket(Идентификатор: 25) 5 байтов
+{
+int - Идентификатор пакета
+byte - Идентификатор объекта
 }
 }

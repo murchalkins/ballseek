@@ -11,11 +11,12 @@ class Protocol
             packet[12] = Converter.BoolToByte(teleport);
             return BuildPacket(packet);
         }
-        public static byte[] SendTransformRotationPlayerPacket(float rotation)
+        public static byte[] SendTransformRotationPlayerPacket(float rotation, bool teleport)
         {
-            byte[] packet = new byte[8];
+            byte[] packet = new byte[9];
             Converter.IntToBytes(2).CopyTo(packet, 0);
             Converter.FloatToBytes(rotation).CopyTo(packet, 4);
+            packet[8] = Converter.BoolToByte(teleport);
             return BuildPacket(packet);
         }
         public static byte[] SwitchDisguisePlayerPacket(bool switcher)
@@ -51,6 +52,14 @@ class Protocol
             Converter.IntToBytes(7).CopyTo(packet, 0);
             return BuildPacket(packet);
         }
+        public static byte[] SendInstantiateCameraRequestPacket(float x, float y)
+        {
+            byte[] packet = new byte[12];
+            Converter.IntToBytes(26).CopyTo(packet, 0);
+            Converter.FloatToBytes(x).CopyTo(packet, 4);
+            Converter.FloatToBytes(y).CopyTo(packet, 8);
+            return BuildPacket(packet);
+        }
     }
     public class Server
     {
@@ -76,6 +85,14 @@ class Protocol
         {
             byte[] packet = new byte[9];
             Converter.IntToBytes(9).CopyTo(packet, 0);
+            Converter.FloatToBytes(rotation).CopyTo(packet, 4);
+            packet[8] = id;
+            return BuildPacket(packet);
+        }
+        public static byte[] SetTransformRotationPlayerPacket(byte id, float rotation)
+        {
+            byte[] packet = new byte[9];
+            Converter.IntToBytes(26).CopyTo(packet, 0);
             Converter.FloatToBytes(rotation).CopyTo(packet, 4);
             packet[8] = id;
             return BuildPacket(packet);
@@ -177,6 +194,16 @@ class Protocol
             packet[4] = roleid;
             packet[5] = subroleid;
             packet[6] = playerid;
+            return BuildPacket(packet);
+        }
+        public static byte[] InstantiateMapObjectPacket(float x, float y, byte id, byte type)
+        {
+            byte[] packet = new byte[14];
+            Converter.IntToBytes(24).CopyTo(packet, 0);
+            Converter.FloatToBytes(x).CopyTo(packet, 4);
+            Converter.FloatToBytes(y).CopyTo(packet, 8);
+            packet[12] = id;
+            packet[13] = type;
             return BuildPacket(packet);
         }
     }
