@@ -1348,15 +1348,20 @@ class GameClient : Game
                                     {
                                         me!.viewingcamera = false;
                                         camera.position = me.position;
+                                        if (client!.Connected)
+                                        {
+                                            client.GetStream().Write(Protocol.Client.UseCameraPacket(false));
+                                        }
                                     }
                                     else
-                                    {
+                                    {                                   
                                         me!.viewingcamera = true;
                                         me.rotation = 0f;
                                         me.oldrotation = 0f;
                                         if (client!.Connected)
                                         {
                                             client.GetStream().Write(Protocol.Client.SendTransformRotationPlayerPacket(me.rotation, true));
+                                            client.GetStream().Write(Protocol.Client.UseCameraPacket(true));
                                         }
                                     }
                                     return;

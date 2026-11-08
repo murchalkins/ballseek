@@ -123,8 +123,11 @@ class Map
                     objects.Add(new Object { position = new Vector2(x, y), size = new Vector2(1f, 1f), sortinglayer = 0.2f, texture = General.scenecontentmanager.camera, id = id }); // Камера
                 }
                 break;
-            case 3:
-                
+            case 2:
+                lock (lockobjects)
+                {
+                    objects.Add(new Object { position = new Vector2(x, y), size = new Vector2(1f, 1f), sortinglayer = 0.2f, texture = General.scenecontentmanager.tablet, id = id }); // Планшет
+                }
                 break;
         }
     }

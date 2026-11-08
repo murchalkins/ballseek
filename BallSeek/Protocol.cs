@@ -60,6 +60,13 @@ class Protocol
             Converter.FloatToBytes(y).CopyTo(packet, 8);
             return BuildPacket(packet);
         }
+        public static byte[] UseCameraPacket(bool use)
+        {
+            byte[] packet = new byte[5];
+            Converter.IntToBytes(27).CopyTo(packet, 0);
+            packet[4] = Converter.BoolToByte(use);
+            return BuildPacket(packet);
+        }
     }
     public class Server
     {
@@ -196,7 +203,7 @@ class Protocol
             packet[6] = playerid;
             return BuildPacket(packet);
         }
-        public static byte[] InstantiateMapObjectPacket(float x, float y, byte id, byte type)
+        public static byte[] InstantiateCreatedObjectPacket(float x, float y, byte id, byte type)
         {
             byte[] packet = new byte[14];
             Converter.IntToBytes(24).CopyTo(packet, 0);
@@ -204,6 +211,13 @@ class Protocol
             Converter.FloatToBytes(y).CopyTo(packet, 8);
             packet[12] = id;
             packet[13] = type;
+            return BuildPacket(packet);
+        }
+        public static byte[] DestroyCreatedObjectPacket(byte id)
+        {
+            byte[] packet = new byte[5];
+            Converter.IntToBytes(25).CopyTo(packet, 0);
+            packet[4] = id;
             return BuildPacket(packet);
         }
     }

@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
+using Microsoft.Xna.Framework.Design;
+using static Server;
 
 class Server
 {
@@ -617,7 +619,7 @@ class Server
             {
                 for(int i = 0; i < createdobjects.Count; i++)
                 {
-                    player.client.GetStream().Write(Protocol.Server.InstantiateMapObjectPacket(createdobjects[i].x, createdobjects[i].y, createdobjects[i].id, createdobjects[i].type));
+                    player.client.GetStream().Write(Protocol.Server.InstantiateCreatedObjectPacket(createdobjects[i].x, createdobjects[i].y, createdobjects[i].id, createdobjects[i].type));
                 }
             }
             lock (playerslock)
@@ -970,7 +972,68 @@ class Server
                     {
                         if (players[i].playerinfo == null) continue;
                         if (players[i].client.Connected)
-                           players[i].client.GetStream().Write(Protocol.Server.InstantiateMapObjectPacket(createdobject.x, createdobject.y, createdobject.id, createdobject.type));
+                           players[i].client.GetStream().Write(Protocol.Server.InstantiateCreatedObjectPacket(createdobject.x, createdobject.y, createdobject.id, createdobject.type));
+                    }
+                }
+                break;
+            case 27:
+                if (!matchstarted) break;
+                if (player.playerinfo == null) break;
+                if (player.playerinfo.roleid == 0) break;
+                if (player.playerinfo.rolesubid != 1) break;
+                bool use = StreamReader.ReadBool(stream);
+                if (use)
+                {
+                    lock (createdobjectslock)
+                    {
+                        for(int i = 0; i < createdobjects.Count; i++)
+                        {
+                            if (createdobjects[i].type == 2)
+                            {
+                                return;
+                            }
+                        }
+                    }
+                    CreatedObject createdobject2 = new CreatedObject(2, player.playerinfo.newx + 200f, player.playerinfo.newy);
+                    lock (createdobjectslock)
+                    {
+                        createdobjects.Add(createdobject2);
+                    }
+                    lock (playerslock)
+                    {
+                        for (int i = 0; i < players.Count; i++)
+                        {
+                            if (players[i].playerinfo == null) continue;
+                            if (players[i].client.Connected)
+                                players[i].client.GetStream().Write(Protocol.Server.InstantiateCreatedObjectPacket(createdobject2.x, createdobject2.y, createdobject2.id, createdobject2.type));
+                        }
+                    }
+                }
+                else
+                {
+                    byte tableid = 0;
+                    lock (createdobjectslock)
+                    {
+                        for(int i = 0; i < createdobjects.Count; i++)
+                        {
+                            if (createdobjects[i].type == 2)
+                            {
+                                tableid = createdobjects[i].id;
+                                createdobjects.RemoveAt(i);
+                                break;
+                            }
+                        }
+                    }
+                    if(tableid != 0) {
+                        lock (playerslock)
+                        {
+                            for (int i = 0; i < players.Count; i++)
+                            {
+                                if (players[i].playerinfo == null) continue;
+                                if (players[i].client.Connected)
+                                    players[i].client.GetStream().Write(Protocol.Server.DestroyCreatedObjectPacket(tableid));
+                            }
+                        }
                     }
                 }
                 break;
