@@ -1,7 +1,5 @@
 using System.Net;
 using System.Net.Sockets;
-using Microsoft.Xna.Framework.Design;
-using static Server;
 
 class Server
 {
@@ -41,6 +39,7 @@ class Server
         public bool visitor;
         public byte roleid;
         public byte rolesubid;
+        public bool doorcooldown;
         public void SetRandomRoleMurderer()
         {
             roleid = 1;
@@ -483,10 +482,12 @@ class Server
             for (int i = 0; i < players.Count; i++)
             {
                 if (players[i].playerinfo == null) continue;
-                if (players[i].playerinfo.visitor)
-                {
-                    players[i].playerinfo.visitor = false;
-                }
+                players[i].playerinfo.visitor = false;
+            }
+            for (int i = 0; i < players.Count; i++)
+            {
+                if (players[i].playerinfo == null) continue;
+                players[i].playerinfo.doorcooldown = false;
             }
             for (int i = 0; i < players.Count; i++)
             {
@@ -1037,6 +1038,48 @@ class Server
                     }
                 }
                 break;
+            case 28:
+                if (!matchstarted) break;
+                if (player.playerinfo == null) break;
+                if (player.playerinfo.roleid == 1) break;
+                if (player.playerinfo.rolesubid != 1) break;
+                if (player.playerinfo.doorcooldown) break;
+                player.playerinfo.doorcooldown = true;
+                float doorx = StreamReader.ReadFloat(stream);
+                float doory = StreamReader.ReadFloat(stream);
+                CreatedObject createdobject3 = new CreatedObject(0, doorx, doory);
+                lock (createdobjectslock)
+                {
+                    createdobjects.Add(createdobject3);
+                }
+                lock (playerslock)
+                {
+                    for (int i = 0; i < players.Count; i++)
+                    {
+                        if (players[i].playerinfo == null) continue;
+                        if (players[i].client.Connected)
+                            players[i].client.GetStream().Write(Protocol.Server.InstantiateCreatedObjectPacket(createdobject3.x, createdobject3.y, createdobject3.id, createdobject3.type));
+                    }
+                }
+                _ = UnCloseDoor(player, createdobject3.id);
+                break;
             }
         }
+    async Task UnCloseDoor(Player sender, byte doorid)
+    {
+        await Task.Delay(5000, sourcetimer.Token);
+        lock (playerslock)
+        {
+            for (int i = 0; i < players.Count; i++)
+            {
+                if (players[i].playerinfo == null) continue;
+                if (players[i].client.Connected)
+                    players[i].client.GetStream().Write(Protocol.Server.DestroyCreatedObjectPacket(doorid));
+            }
+        }
+        await Task.Delay(5000, sourcetimer.Token);
+        if (sender == null) return;
+        sender.playerinfo.doorcooldown = false;
+        sender.client.GetStream().Write(Protocol.Server.ClearCloseDoorCooldownPacket());
+    }
 }

@@ -36,7 +36,7 @@ SendKeepAlivePacket(Идентификатор: 7) 4 байта
 {
 int - Идентификатор пакета
 }
-SendInstantiateCameraRequestPacket(Идентификатор: 26) 12 байтов
+PlaceCameraPacket(Идентификатор: 26) 12 байтов
 {
 int - Идентификатор пакета
 float - Позиция X
@@ -46,6 +46,12 @@ UseCameraPacket(Идентификатор: 27) 5 байтов
 {
 int - Идентификатор пакета
 bool - Использовать
+}
+CloseDoorPacket(Идентификатор: 28) 12 байтов
+{
+int - Идентификатор пакета
+float - Позиция X
+float - Позиция Y
 }
 }
 Пакеты, которые отправляет Server
@@ -159,5 +165,9 @@ DestroyCreatedObjectPacket(Идентификатор: 25) 5 байтов
 {
 int - Идентификатор пакета
 byte - Идентификатор объекта
+}
+ClearCloseDoorCooldownPacket(Идентификатор: 29) 4 байта
+{
+int - Идентификатор пакета
 }
 }

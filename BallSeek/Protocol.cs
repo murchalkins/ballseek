@@ -52,7 +52,7 @@ class Protocol
             Converter.IntToBytes(7).CopyTo(packet, 0);
             return BuildPacket(packet);
         }
-        public static byte[] SendInstantiateCameraRequestPacket(float x, float y)
+        public static byte[] PlaceCameraPacket(float x, float y)
         {
             byte[] packet = new byte[12];
             Converter.IntToBytes(26).CopyTo(packet, 0);
@@ -65,6 +65,14 @@ class Protocol
             byte[] packet = new byte[5];
             Converter.IntToBytes(27).CopyTo(packet, 0);
             packet[4] = Converter.BoolToByte(use);
+            return BuildPacket(packet);
+        }
+        public static byte[] CloseDoorPacket(float x, float y)
+        {
+            byte[] packet = new byte[12];
+            Converter.IntToBytes(28).CopyTo(packet, 0);
+            Converter.FloatToBytes(x).CopyTo(packet, 4);
+            Converter.FloatToBytes(y).CopyTo(packet, 8);
             return BuildPacket(packet);
         }
     }
@@ -218,6 +226,12 @@ class Protocol
             byte[] packet = new byte[5];
             Converter.IntToBytes(25).CopyTo(packet, 0);
             packet[4] = id;
+            return BuildPacket(packet);
+        }
+        public static byte[] ClearCloseDoorCooldownPacket()
+        {
+            byte[] packet = new byte[4];
+            Converter.IntToBytes(29).CopyTo(packet, 0);
             return BuildPacket(packet);
         }
     }

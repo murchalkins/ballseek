@@ -66,6 +66,8 @@ class GameClient : Game
         public bool placingcamera;
         public bool viewingcamera;
         public Vector2? cameraposition;
+        public Vector2? doorposition;
+        public bool doorcooldown;
     }
     class Empty
     {
@@ -572,6 +574,7 @@ class GameClient : Game
                         if (state == 0)
                         {
                             GetButtonById(2).active = false;
+                            GetButtonById(6).active = false;
                             me.texture = General.scenecontentmanager.balldied;
                             me.color = Microsoft.Xna.Framework.Color.White;
                             me.sortinglayer = 0.2f;
@@ -648,15 +651,21 @@ class GameClient : Game
                     me.cameraposition = null;
                     me.viewingcamera = false;
                     me.placingcamera = false;
+                    me.doorposition = null;
+                    me.doorcooldown = false;
                     }
-                    map.ClearCreatedObjects();
+                if (map.rooms != null)
+                {
+                    map.ClearRooms();
+                }
+                map.ClearCreatedObjects();
                     camera.position = Vector2.Zero;
                     visitor = false;
                     matchstarted = false;
                     GetButtonById(2).active = false;
                     GetButtonById(2).text.text = "Скрыться";
                     GetButtonById(5).active = false;
-                    GetTextById(2).active = false;
+                GetTextById(2).active = false;
                     GetTextById(3).active = false;
                     lock (playerslock)
                     {
@@ -758,6 +767,7 @@ class GameClient : Game
                                     _ = PushTitleScene2("Матч начался, прячься и закрывай двери!", 1);
                                     me.texture = General.scenecontentmanager.ballmechanic;
                                     GetTextById(3).text = "Роль: Механик";
+                                    map.InitRooms();
                                     break;
                             }
                         }
@@ -854,6 +864,9 @@ class GameClient : Game
                 byte objectid2 = (byte)stream.ReadByte();
                 map.RemoveCreatedObjectById(objectid2);
                 break;
+            case 29:
+                me.doorcooldown = false;
+                break;
             }
     }
     async Task PushTitleScene2(string text, byte color)
@@ -932,9 +945,10 @@ class GameClient : Game
         {
             players.Clear();
         }
-        lock (map.lockobjects)
+        map.ClearObjects();
+        if(map.rooms != null)
         {
-            map.objects.Clear();
+            map.ClearRooms();
         }
             if (General.server != null)
             {
@@ -1025,7 +1039,7 @@ class GameClient : Game
                     return;
                 }
                 camera = new Camera();
-                map.DefaultMapTheme();
+                map.InitObjects();
                 lock (uilock)
                 {
                     buttons.Add(new Button { text = new TextButton { text = "Выйти" }, id = 1, position = new Vector2(-750f, -450f), size = new Vector2(30f, 10f) });
@@ -1033,6 +1047,7 @@ class GameClient : Game
                     buttons.Add(new Button { text = new TextButton { text = "Убить" }, id = 3, position = new Vector2(750f, 450f), size = new Vector2(30f, 10f) });
                     buttons.Add(new Button { text = new TextButton { text = "Запустить матч" }, id = 4, position = new Vector2(0f, 200f), size = new Vector2(40f, 10f) });
                     buttons.Add(new Button { text = new TextButton { text = "Камера" }, id = 5, position = new Vector2(750f, 340f), size = new Vector2(30f, 10f) });
+                    buttons.Add(new Button { text = new TextButton { text = "Закрыть" }, id = 6, position = new Vector2(750f, 340f), size = new Vector2(30f, 10f) });
                     texts.Add(new Text { position = new Vector2(0f, -200f), size = new Vector2(3f, 3f), id = 1 });
                     texts.Add(new Text { position = new Vector2(600f, -450f), size = new Vector2(3f, 3f), id = 2 });
                     texts.Add(new Text { position = new Vector2(600f, -400f), size = new Vector2(3f, 3f), id = 3 });
@@ -1041,6 +1056,7 @@ class GameClient : Game
                 GetButtonById(3).active = false;
                 GetButtonById(4).active = false;
                 GetButtonById(5).active = false;
+                GetButtonById(6).active = false;
                 GetTextById(1).active = false;
                 GetTextById(2).active = false;
                 GetTextById(3).active = false;
@@ -1287,7 +1303,7 @@ class GameClient : Game
                         {
                             me.cameraposition = camera.position;
                             if (client!.Connected)
-                                client!.GetStream().Write(Protocol.Client.SendInstantiateCameraRequestPacket(me.cameraposition.Value.X, me.cameraposition.Value.Y));
+                                client!.GetStream().Write(Protocol.Client.PlaceCameraPacket(me.cameraposition.Value.X, me.cameraposition.Value.Y));
                             me.placingcamera = false;
                             camera.position = Vector2.Zero;
                         }
@@ -1366,6 +1382,16 @@ class GameClient : Game
                                     }
                                     return;
                                 }
+                                if(selectedbutton.id == 6)
+                                {
+                                    me!.doorcooldown = true;
+                                    GetButtonById(6).active = false;
+                                    if (client!.Connected)
+                                    {
+                                        client.GetStream().Write(Protocol.Client.CloseDoorPacket(me.doorposition!.Value.X, me.doorposition.Value.Y));
+                                    }
+                                    return;
+                                }
                                 break;
                         }
                     }
@@ -1417,6 +1443,43 @@ class GameClient : Game
             }
             if (me != null)
             {
+                if(me.state == 2 || me.state == 1)
+                {
+                    if (!me.IsMurderer() && me.rolesubid == 1)
+                    {
+                        if (map.rooms != null)
+                        {
+                            lock (map.lockrooms)
+                            {
+                                bool collided = false;
+                                for (int i = 0; i < map.rooms.Count; i++)
+                                {
+                                    if (map.rooms[i].angle.IntersectsWith(me.angle))
+                                    {
+                                        me.doorposition = map.rooms[i].doorposition;
+                                        collided = true;
+                                        break;
+                                    }
+                                }
+                                if (!collided)
+                                {
+                                    me.doorposition = null;
+                                }
+                            }
+                        }
+                        if (!me.doorcooldown)
+                        {
+                            if (me.doorposition != null)
+                            {
+                                GetButtonById(6).active = true;
+                            }
+                            else
+                            {
+                                GetButtonById(6).active = false;
+                            }
+                        }
+                    }
+                }
                 if (me.state == 2)
                 {
                     lock (map.lockobjects)

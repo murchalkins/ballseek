@@ -4,6 +4,19 @@ using Microsoft.Xna.Framework.Graphics;
 
 class Map
 {
+    public struct Room
+    {
+        public Vector2 position;
+        public Vector2 size;
+        public RectangleF angle
+        {
+            get
+            {
+                return new RectangleF(position.X - (size.X / 2), position.Y - (size.Y / 2), size.X, size.Y);
+            }
+        }
+        public Vector2 doorposition;
+    }
     public struct Object
     {
         public byte id;
@@ -25,14 +38,16 @@ class Map
             size = new Vector2(1f, 1f);
         }
     }
-    public List<Object> objects = [];
-    public readonly object lockobjects = new object();
+    public List<Object> objects = null!;
+    public List<Room> rooms = null!;
+    public object lockobjects = null!;
+    public object lockrooms = null!;
     public void DefaultMapTheme()
     {
         lock (lockobjects)
         {
             objects.Clear();
-            AddObjectsMap();
+            AddObjects();
         }
     }
     public void HalloweenMapTheme()
@@ -40,7 +55,7 @@ class Map
         lock (lockobjects)
         {
             objects.Clear();
-            AddObjectsMap();
+            AddObjects();
             objects.Add(new Object { position = new Vector2(-1150f, -1315f), size = new Vector2(1.4482f, 1.428f), sortinglayer = 0.1f, rotation = 0.101037110398f, texture = General.scenecontentmanager.pumpkin }); // Тыква
             objects.Add(new Object { position = new Vector2(-1911f, 2309f), size = new Vector2(1.4482f, 1.428f), sortinglayer = 0.1f, rotation = -0.412002423226f, texture = General.scenecontentmanager.pumpkin }); // Тыква
             objects.Add(new Object { position = new Vector2(-1911f, 2309f), size = new Vector2(1.4482f, 1.428f), sortinglayer = 0.1f, rotation = -0.312675735495f, texture = General.scenecontentmanager.pumpkin }); // Тыква
@@ -55,11 +70,11 @@ class Map
         lock (lockobjects)
         {
             objects.Clear();
-            AddObjectsMap();
+            AddObjects();
             objects.Add(new Object { position = new Vector2(-787f, 14f), size = new Vector2(0.8378667f, 1.010175f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.tree }); // Ёлка
         }
     }
-    void AddObjectsMap()
+    void AddObjects()
     {
         objects.Add(new Object { position = Vector2.Zero, size = new Vector2(19.3382f, 7.2397f), rotation = 0, sortinglayer = 0f, collide = false, texture = General.scenecontentmanager.stone });
         objects.Add(new Object { position = new Vector2(2.73f, -3745.2f), size = new Vector2(1934.434f, 30.64292f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
@@ -91,6 +106,10 @@ class Map
         objects.Add(new Object { position = new Vector2(-6250.96f, 2597f), size = new Vector2(687.1903f, 20.24142f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.square });
         objects.Add(new Object { position = new Vector2(2075f, -2979f), size = new Vector2(0.5817423f, 0.732279f), rotation = 0, sortinglayer = 0.1f, collide = true, texture = General.scenecontentmanager.toilet });
     }
+    void AddRooms()
+    {
+        rooms.Add(new Room { position = new Vector2(-7274f, -2370f), size = new Vector2(4155.967f, 2461.004f), doorposition = new Vector2(-5692.31f, -998.91f) });
+    }
     public void ClearCreatedObjects()
     {
         lock (lockobjects)
@@ -114,7 +133,7 @@ class Map
             case 0:
                 lock (lockobjects)
                 {
-                    objects.Add(new Object { position = new Vector2(x, y), size = new Vector2(1547.141f, 20.24142f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square, id = id }); // Стена
+                    objects.Add(new Object { position = new Vector2(x, y), size = new Vector2(102.6704f, 28.14933f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square, id = id }); // Стена
                 }
                 break;
             case 1:
@@ -157,5 +176,32 @@ class Map
             }
         }
         return new Object();
+    }
+    public void InitRooms()
+    {
+        rooms = [];
+        lockrooms = new object();
+        lock (lockrooms)
+        {
+            AddRooms();
+        }
+    }
+    public void InitObjects()
+    {
+        objects = [];
+        lockobjects = new object();
+        DefaultMapTheme();
+    }
+    public void ClearRooms()
+    {
+        rooms.Clear();
+        rooms = null!;
+        lockrooms = null!;
+    }
+    public void ClearObjects()
+    {
+        objects.Clear();
+        objects = null!;
+        lockobjects = null!;
     }
 }
