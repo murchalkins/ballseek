@@ -663,8 +663,9 @@ class GameClient : Game
                     visitor = false;
                     matchstarted = false;
                     GetButtonById(2).active = false;
-                    GetButtonById(2).text.text = "Скрыться";
+                    GetButtonById(2).text.text = "РЎРєСЂС‹С‚СЊСЃСЏ";
                     GetButtonById(5).active = false;
+                GetButtonById(6).active = false;
                 GetTextById(2).active = false;
                     GetTextById(3).active = false;
                     lock (playerslock)
@@ -685,7 +686,7 @@ class GameClient : Game
                 case 17:
                     float time = (float)Math.Round(StreamReader.ReadInt(stream) / 60f, 1);
                     GetTextById(2).active = true;
-                    GetTextById(2).text = $"Осталось времени: {time}м";
+                    GetTextById(2).text = $"РћСЃС‚Р°Р»РѕСЃСЊ РІСЂРµРјРµРЅРё: {time}Рј";
                     break;
                 case 18:
                     byte soundid = (byte)stream.ReadByte();
@@ -759,14 +760,14 @@ class GameClient : Game
                             switch (rolesubid)
                             {
                                 case 0:
-                                    _ = PushTitleScene2("Матч начался, прячься!", 1);
+                                    _ = PushTitleScene2("РњР°С‚С‡ РЅР°С‡Р°Р»СЃСЏ, РїСЂСЏС‡СЊСЃСЏ!", 1);
                                     me.texture = General.scenecontentmanager.ball;
-                                    GetTextById(3).text = "Роль: Мирный";
+                                    GetTextById(3).text = "Р РѕР»СЊ: РњРёСЂРЅС‹Р№";
                                     break;
                                 case 1:
-                                    _ = PushTitleScene2("Матч начался, прячься и закрывай двери!", 1);
+                                    _ = PushTitleScene2("РњР°С‚С‡ РЅР°С‡Р°Р»СЃСЏ, РїСЂСЏС‡СЊСЃСЏ Рё Р·Р°РєСЂС‹РІР°Р№ РґРІРµСЂРё!", 1);
                                     me.texture = General.scenecontentmanager.ballmechanic;
-                                    GetTextById(3).text = "Роль: Механик";
+                                    GetTextById(3).text = "Р РѕР»СЊ: РњРµС…Р°РЅРёРє";
                                     map.InitRooms();
                                     break;
                             }
@@ -778,14 +779,14 @@ class GameClient : Game
                             switch (rolesubid)
                             {
                                 case 0:
-                                    _ = PushTitleScene2("Ты выйдешь на охоту через 30 секунд", 1);
+                                    _ = PushTitleScene2("РўС‹ РІС‹Р№РґРµС€СЊ РЅР° РѕС…РѕС‚Сѓ С‡РµСЂРµР· 30 СЃРµРєСѓРЅРґ", 1);
                                     me.texture = General.scenecontentmanager.ballmurderer;
-                                    GetTextById(3).text = "Роль: Убийца";
+                                    GetTextById(3).text = "Р РѕР»СЊ: РЈР±РёР№С†Р°";
                                     break;
                                 case 1:
-                                    _ = PushTitleScene2("Ты выйдешь на охоту через 30 секунд\nПоставь в любое место камеру с помощью ПКМ", 1);
+                                    _ = PushTitleScene2("РўС‹ РІС‹Р№РґРµС€СЊ РЅР° РѕС…РѕС‚Сѓ С‡РµСЂРµР· 30 СЃРµРєСѓРЅРґ\nРџРѕСЃС‚Р°РІСЊ РІ Р»СЋР±РѕРµ РјРµСЃС‚Рѕ РєР°РјРµСЂСѓ СЃ РїРѕРјРѕС‰СЊСЋ РџРљРњ", 1);
                                     me.texture = General.scenecontentmanager.ballspy;
-                                    GetTextById(3).text = "Роль: Шпион";
+                                    GetTextById(3).text = "Р РѕР»СЊ: РЁРїРёРѕРЅ";
                                     me.placingcamera = true;
                                     break;
                             }
@@ -1021,12 +1022,12 @@ class GameClient : Game
                 }
                 lock (uilock)
                 {
-                    texts.Add(new Text { text = "IP-адрес сервера", position = new Vector2(0f, -150f), size = new Vector2(3f, 3f), id = 1, color = Microsoft.Xna.Framework.Color.White });
+                    texts.Add(new Text { text = "IP-Р°РґСЂРµСЃ СЃРµСЂРІРµСЂР°", position = new Vector2(0f, -150f), size = new Vector2(3f, 3f), id = 1, color = Microsoft.Xna.Framework.Color.White });
                     texts.Add(new Text { position = new Vector2(0f, -250f), size = new Vector2(3f, 3f), id = 2, color = Microsoft.Xna.Framework.Color.Red });
-                    buttons.Add(new Button { text = new TextButton { text = "Создать сервер" }, id = 1, position = new Vector2(0f, 400f), size = new Vector2(40f, 10f) });
-                    buttons.Add(new Button { text = new TextButton { text = "Зайти на сервер" }, id = 2, position = new Vector2(0f, 150f), size = new Vector2(40f, 10f) });
-                    buttons.Add(new Button { text = new TextButton { text = "Выйти из игры" }, id = 3, position = new Vector2(650f, 420f), size = new Vector2(45f, 10f) });
-                    buttons.Add(new Button { text = new TextButton { text = "Настройки" }, id = 4, position = new Vector2(-650f, 420f), size = new Vector2(40f, 10f) });
+                    buttons.Add(new Button { text = new TextButton { text = "РЎРѕР·РґР°С‚СЊ СЃРµСЂРІРµСЂ" }, id = 1, position = new Vector2(0f, 400f), size = new Vector2(40f, 10f) });
+                    buttons.Add(new Button { text = new TextButton { text = "Р—Р°Р№С‚Рё РЅР° СЃРµСЂРІРµСЂ" }, id = 2, position = new Vector2(0f, 150f), size = new Vector2(40f, 10f) });
+                    buttons.Add(new Button { text = new TextButton { text = "Р’С‹Р№С‚Рё РёР· РёРіСЂС‹" }, id = 3, position = new Vector2(650f, 420f), size = new Vector2(45f, 10f) });
+                    buttons.Add(new Button { text = new TextButton { text = "РќР°СЃС‚СЂРѕР№РєРё" }, id = 4, position = new Vector2(-650f, 420f), size = new Vector2(40f, 10f) });
                     inputfield = new InputField { size = new Vector2(3f, 3f), id = 1 };
                 }
                 GetTextById(2).active = false;
@@ -1042,12 +1043,12 @@ class GameClient : Game
                 map.InitObjects();
                 lock (uilock)
                 {
-                    buttons.Add(new Button { text = new TextButton { text = "Выйти" }, id = 1, position = new Vector2(-750f, -450f), size = new Vector2(30f, 10f) });
-                    buttons.Add(new Button { text = new TextButton { text = "Скрыться" }, id = 2, position = new Vector2(750f, 450f), size = new Vector2(30f, 10f) });
-                    buttons.Add(new Button { text = new TextButton { text = "Убить" }, id = 3, position = new Vector2(750f, 450f), size = new Vector2(30f, 10f) });
-                    buttons.Add(new Button { text = new TextButton { text = "Запустить матч" }, id = 4, position = new Vector2(0f, 200f), size = new Vector2(40f, 10f) });
-                    buttons.Add(new Button { text = new TextButton { text = "Камера" }, id = 5, position = new Vector2(750f, 340f), size = new Vector2(30f, 10f) });
-                    buttons.Add(new Button { text = new TextButton { text = "Закрыть" }, id = 6, position = new Vector2(750f, 340f), size = new Vector2(30f, 10f) });
+                    buttons.Add(new Button { text = new TextButton { text = "Р’С‹Р№С‚Рё" }, id = 1, position = new Vector2(-750f, -450f), size = new Vector2(30f, 10f) });
+                    buttons.Add(new Button { text = new TextButton { text = "РЎРєСЂС‹С‚СЊСЃСЏ" }, id = 2, position = new Vector2(750f, 450f), size = new Vector2(30f, 10f) });
+                    buttons.Add(new Button { text = new TextButton { text = "РЈР±РёС‚СЊ" }, id = 3, position = new Vector2(750f, 450f), size = new Vector2(30f, 10f) });
+                    buttons.Add(new Button { text = new TextButton { text = "Р—Р°РїСѓСЃС‚РёС‚СЊ РјР°С‚С‡" }, id = 4, position = new Vector2(0f, 200f), size = new Vector2(40f, 10f) });
+                    buttons.Add(new Button { text = new TextButton { text = "РљР°РјРµСЂР°" }, id = 5, position = new Vector2(750f, 340f), size = new Vector2(30f, 10f) });
+                    buttons.Add(new Button { text = new TextButton { text = "Р—Р°РєСЂС‹С‚СЊ" }, id = 6, position = new Vector2(750f, 340f), size = new Vector2(30f, 10f) });
                     texts.Add(new Text { position = new Vector2(0f, -200f), size = new Vector2(3f, 3f), id = 1 });
                     texts.Add(new Text { position = new Vector2(600f, -450f), size = new Vector2(3f, 3f), id = 2 });
                     texts.Add(new Text { position = new Vector2(600f, -400f), size = new Vector2(3f, 3f), id = 3 });
@@ -1072,7 +1073,7 @@ class GameClient : Game
         if (boolmake)
         {
             me.color = new Microsoft.Xna.Framework.Color(Microsoft.Xna.Framework.Color.DarkSlateGray.R, Microsoft.Xna.Framework.Color.DarkSlateGray.G, Microsoft.Xna.Framework.Color.DarkSlateGray.B, (byte)5);
-            GetButtonById(2).text.text = "Появиться";
+            GetButtonById(2).text.text = "РџРѕСЏРІРёС‚СЊСЃСЏ";
             me.oldposition = me.position;
             if (client.Connected)
                client.GetStream().Write(Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, false));
@@ -1080,7 +1081,7 @@ class GameClient : Game
         else
         {
             me.color = Microsoft.Xna.Framework.Color.White;
-            GetButtonById(2).text.text = "Скрыться";
+            GetButtonById(2).text.text = "РЎРєСЂС‹С‚СЊСЃСЏ";
         }
         if (client.Connected)
             client.GetStream().Write(Protocol.Client.SwitchDisguisePlayerPacket(boolmake));
@@ -1210,7 +1211,7 @@ class GameClient : Game
                                     }
                                 }
                                 me.move = true;
-                                _ = PushTitleScene2("Ты вышел на охоту!", 1);
+                                _ = PushTitleScene2("РўС‹ РІС‹С€РµР» РЅР° РѕС…РѕС‚Сѓ!", 1);
                             }
                             else
                             {
@@ -1233,7 +1234,7 @@ class GameClient : Game
                         }
                         else
                         {
-                            KickedFromMatch("Превышено время ожидания");
+                            KickedFromMatch("РџСЂРµРІС‹С€РµРЅРѕ РІСЂРµРјСЏ РѕР¶РёРґР°РЅРёСЏ");
                         }
                     }
                     else
@@ -1422,14 +1423,21 @@ class GameClient : Game
             {
                 if (matchstarted && me.move)
                 {
-                    me.target = GetTarget();
-                    if (me.target != null)
+                    if (me.viewingcamera)
                     {
-                        GetButtonById(3).active = true;
+                        GetButtonById(3).active = false;
                     }
                     else
                     {
-                        GetButtonById(3).active = false;
+                        me.target = GetTarget();
+                        if (me.target != null)
+                        {
+                            GetButtonById(3).active = true;
+                        }
+                        else
+                        {
+                            GetButtonById(3).active = false;
+                        }
                     }
                 }
                 else
@@ -1633,11 +1641,11 @@ class GameClient : Game
             batch.Begin(transformMatrix: GetUIMatrix());          
             if (error)
             {
-                batch.DrawString(General.scenecontentmanager.font, "Ошибка загрузки контента", Vector2.Zero, Microsoft.Xna.Framework.Color.Red, 0f, new Vector2(General.scenecontentmanager.font.MeasureString("Ошибка загрузки контента").X / 2, General.scenecontentmanager.font.MeasureString("Ошибка загрузки контента").Y / 2), 2f, SpriteEffects.None, 0f);
+                batch.DrawString(General.scenecontentmanager.font, "РћС€РёР±РєР° Р·Р°РіСЂСѓР·РєРё РєРѕРЅС‚РµРЅС‚Р°", Vector2.Zero, Microsoft.Xna.Framework.Color.Red, 0f, new Vector2(General.scenecontentmanager.font.MeasureString("РћС€РёР±РєР° Р·Р°РіСЂСѓР·РєРё РєРѕРЅС‚РµРЅС‚Р°").X / 2, General.scenecontentmanager.font.MeasureString("РћС€РёР±РєР° Р·Р°РіСЂСѓР·РєРё РєРѕРЅС‚РµРЅС‚Р°").Y / 2), 2f, SpriteEffects.None, 0f);
             }
             else
             {
-                batch.DrawString(General.scenecontentmanager.font, "Загрузка сцены...", Vector2.Zero, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(General.scenecontentmanager.font.MeasureString("Загрузка сцены...").X / 2, General.scenecontentmanager.font.MeasureString("Загрузка сцены...").Y / 2), 2f, SpriteEffects.None, 0f);
+                batch.DrawString(General.scenecontentmanager.font, "Р—Р°РіСЂСѓР·РєР° СЃС†РµРЅС‹...", Vector2.Zero, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(General.scenecontentmanager.font.MeasureString("Р—Р°РіСЂСѓР·РєР° СЃС†РµРЅС‹...").X / 2, General.scenecontentmanager.font.MeasureString("Р—Р°РіСЂСѓР·РєР° СЃС†РµРЅС‹...").Y / 2), 2f, SpriteEffects.None, 0f);
             }
                 batch.End();
             return;
@@ -1645,10 +1653,10 @@ class GameClient : Game
         GraphicsDevice.Clear(Microsoft.Xna.Framework.Color.Black);
         if (scene == 2)
         {
-            batch.Begin(SpriteSortMode.FrontToBack, transformMatrix: GetWorldMatrix()); // Мир
+            batch.Begin(SpriteSortMode.FrontToBack, transformMatrix: GetWorldMatrix()); // РњРёСЂ
             lock (map.lockobjects)
             {
-                for (int i = 0; i < map.objects.Count; i++) // Объекты карты
+                for (int i = 0; i < map.objects.Count; i++) // РћР±СЉРµРєС‚С‹ РєР°СЂС‚С‹
                 {
                     if(me != null) if (map.objects[i].id != 0 && me!.placingcamera) continue;
                     if (me != null) if (map.objects[i].id == 1 && me!.viewingcamera) continue;
@@ -1659,7 +1667,7 @@ class GameClient : Game
                         }
                 }
             }
-            if (me != null) // Наш силуэт
+            if (me != null) // РќР°С€ СЃРёР»СѓСЌС‚
             {
                 if (!me.placingcamera)
                 {
@@ -1669,7 +1677,7 @@ class GameClient : Game
             }
             lock (playerslock)
             {
-                for(int i = 0; i < players.Count; i++) // Чужие силуэты
+                for(int i = 0; i < players.Count; i++) // Р§СѓР¶РёРµ СЃРёР»СѓСЌС‚С‹
                 {
                     if (camera.angle.IntersectsWith(players[i].angle))
                     {
@@ -1681,7 +1689,7 @@ class GameClient : Game
             }
             batch.End();
         }
-        batch.Begin(transformMatrix: GetUIMatrix()); // Интерфейс
+        batch.Begin(transformMatrix: GetUIMatrix()); // РРЅС‚РµСЂС„РµР№СЃ
         lock (uilock)
         {
             switch (scene)

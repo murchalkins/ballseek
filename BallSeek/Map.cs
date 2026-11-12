@@ -56,13 +56,13 @@ class Map
         {
             objects.Clear();
             AddObjects();
-            objects.Add(new Object { position = new Vector2(-1150f, -1315f), size = new Vector2(1.4482f, 1.428f), sortinglayer = 0.1f, rotation = 0.101037110398f, texture = General.scenecontentmanager.pumpkin }); // “˚Í‚‡
-            objects.Add(new Object { position = new Vector2(-1911f, 2309f), size = new Vector2(1.4482f, 1.428f), sortinglayer = 0.1f, rotation = -0.412002423226f, texture = General.scenecontentmanager.pumpkin }); // “˚Í‚‡
-            objects.Add(new Object { position = new Vector2(-1911f, 2309f), size = new Vector2(1.4482f, 1.428f), sortinglayer = 0.1f, rotation = -0.312675735495f, texture = General.scenecontentmanager.pumpkin }); // “˚Í‚‡
-            objects.Add(new Object { position = new Vector2(-9235f, 3477f), size = new Vector2(1.4482f, 1.428f), sortinglayer = 0.1f, rotation = 0.308469491997f, texture = General.scenecontentmanager.pumpkin }); // “˚Í‚‡
-            objects.Add(new Object { position = new Vector2(8363f, 2452f), size = new Vector2(1.4482f, 1.428f), sortinglayer = 0.1f, rotation = 0.0723613507877f, texture = General.scenecontentmanager.pumpkin }); // “˚Í‚‡
-            objects.Add(new Object { position = new Vector2(9205f, -3415f), size = new Vector2(1.4482f, 1.428f), sortinglayer = 0.1f, rotation = -1.15167296022f, texture = General.scenecontentmanager.pumpkin }); // “˚Í‚‡
-            objects.Add(new Object { position = new Vector2(3099f, -1283f), size = new Vector2(1.4482f, 1.428f), sortinglayer = 0.1f, rotation = -0.0479616478448f, texture = General.scenecontentmanager.pumpkin }); // “˚Í‚‡
+            objects.Add(new Object { position = new Vector2(-1150f, -1315f), size = new Vector2(1.4482f, 1.428f), sortinglayer = 0.1f, rotation = 0.101037110398f, texture = General.scenecontentmanager.pumpkin }); // –¢—ã–∫–≤–∞
+            objects.Add(new Object { position = new Vector2(-1911f, 2309f), size = new Vector2(1.4482f, 1.428f), sortinglayer = 0.1f, rotation = -0.412002423226f, texture = General.scenecontentmanager.pumpkin }); // –¢—ã–∫–≤–∞
+            objects.Add(new Object { position = new Vector2(-1911f, 2309f), size = new Vector2(1.4482f, 1.428f), sortinglayer = 0.1f, rotation = -0.312675735495f, texture = General.scenecontentmanager.pumpkin }); // –¢—ã–∫–≤–∞
+            objects.Add(new Object { position = new Vector2(-9235f, 3477f), size = new Vector2(1.4482f, 1.428f), sortinglayer = 0.1f, rotation = 0.308469491997f, texture = General.scenecontentmanager.pumpkin }); // –¢—ã–∫–≤–∞
+            objects.Add(new Object { position = new Vector2(8363f, 2452f), size = new Vector2(1.4482f, 1.428f), sortinglayer = 0.1f, rotation = 0.0723613507877f, texture = General.scenecontentmanager.pumpkin }); // –¢—ã–∫–≤–∞
+            objects.Add(new Object { position = new Vector2(9205f, -3415f), size = new Vector2(1.4482f, 1.428f), sortinglayer = 0.1f, rotation = -1.15167296022f, texture = General.scenecontentmanager.pumpkin }); // –¢—ã–∫–≤–∞
+            objects.Add(new Object { position = new Vector2(3099f, -1283f), size = new Vector2(1.4482f, 1.428f), sortinglayer = 0.1f, rotation = -0.0479616478448f, texture = General.scenecontentmanager.pumpkin }); // –¢—ã–∫–≤–∞
         }
     }
     public void NewYearMapTheme()
@@ -71,7 +71,7 @@ class Map
         {
             objects.Clear();
             AddObjects();
-            objects.Add(new Object { position = new Vector2(-787f, 14f), size = new Vector2(0.8378667f, 1.010175f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.tree }); // ®ÎÍ‡
+            objects.Add(new Object { position = new Vector2(-787f, 14f), size = new Vector2(0.8378667f, 1.010175f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.tree }); // –Å–ª–∫–∞
         }
     }
     void AddObjects()
@@ -133,19 +133,19 @@ class Map
             case 0:
                 lock (lockobjects)
                 {
-                    objects.Add(new Object { position = new Vector2(x, y), size = new Vector2(102.6704f, 28.14933f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square, id = id }); // —ÚÂÌ‡
+                    objects.Add(new Object { position = new Vector2(x, y), size = new Vector2(102.6704f, 28.14933f), collide = true, sortinglayer = 0.1f, texture = General.scenecontentmanager.square, id = id }); // –°—Ç–µ–Ω–∞
                 }
                 break;
             case 1:
                 lock (lockobjects)
                 {
-                    objects.Add(new Object { position = new Vector2(x, y), size = new Vector2(1f, 1f), sortinglayer = 0.2f, texture = General.scenecontentmanager.camera, id = id }); //  ‡ÏÂ‡
+                    objects.Add(new Object { position = new Vector2(x, y), size = new Vector2(1f, 1f), sortinglayer = 0.2f, texture = General.scenecontentmanager.camera, id = id }); // –ö–∞–º–µ—Ä–∞
                 }
                 break;
             case 2:
                 lock (lockobjects)
                 {
-                    objects.Add(new Object { position = new Vector2(x, y), size = new Vector2(1f, 1f), sortinglayer = 0.2f, texture = General.scenecontentmanager.tablet, id = id }); // œÎ‡Ì¯ÂÚ
+                    objects.Add(new Object { position = new Vector2(x, y), size = new Vector2(1f, 1f), sortinglayer = 0.2f, texture = General.scenecontentmanager.tablet, id = id }); // –ü–ª–∞–Ω—à–µ—Ç
                 }
                 break;
         }
