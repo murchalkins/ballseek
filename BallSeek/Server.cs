@@ -33,13 +33,13 @@ class Server
         public float newy;
         public float rotation;
         public float newrotation;
-        public short ticks = 400;
         public bool died;
         public bool disguised;
         public bool visitor;
         public byte roleid;
         public byte rolesubid;
         public bool doorcooldown;
+        public bool keepalived;
         public void SetRandomRoleMurderer()
         {
             roleid = 1;
@@ -114,7 +114,7 @@ class Server
         {
             holidayid = 2;
         }
-        Task.Run(() => General.gameclient.JoinMatch("127.0.0.1"));
+        General.gameclient.JoinMatch("127.0.0.1");
         Task.Run(HolidayListener);
         Task.Run(PlayerJoinListener);
         Task.Run(GameListener);
@@ -580,33 +580,33 @@ class Server
         if (player.client.Connected)
             player.client.Close();
     }
-    async Task KeepAliveManager(Player player)
-    {
-            while (players.Contains(player))
-            {
-            source.Token.ThrowIfCancellationRequested();
-            if (player.playerinfo.ticks <= 0)
-                {
-                    RemovePlayer(player);
-                }
-                else
-                {
-                    player.playerinfo.ticks--;
-                }
-                await Task.Delay(50, source.Token);
-            }
-    }
     void JoinPlayer(Player player)
     {
         if (player == null) return;
         authorizedplayers++;
         player.playerinfo = new PlayerInfo();
-        Task.Run(() => KeepAliveManager(player));
         byte newid = GenerateNewId();
         player.playerinfo.id = newid;
         player.playerinfo.visitor = matchstarted;
         if (player.client.Connected)
+        {
             player.client.GetStream().Write(Protocol.Server.SetFirstDataPacket(newid, matchstarted));
+        }
+        Task.Run(async () =>
+        {
+            while (players.Contains(player))
+            {
+                player.playerinfo.keepalived = false;
+                if (player.client.Connected)
+                    player.client.GetStream().Write(Protocol.Server.SendKeepAlivePacket(true));
+                await Task.Delay(10000);
+                if (!player.playerinfo.keepalived)
+                {
+                    KickPlayer(player, "Превышено время ожидания", true);
+                    return;
+                }
+            }
+        });
             if (holidayid != 0)
             {
             if (player.client.Connected)
@@ -941,7 +941,7 @@ class Server
                     int clientversion = StreamReader.ReadInt(stream);
                     if (clientversion < General.version || clientversion > General.version)
                     {
-                        KickPlayer(player, "Другая версия клиента", false);
+                        KickPlayer(player, "Другая версия клиента", true);
                         break;
                     }
                     lock (playerslock)
@@ -951,10 +951,12 @@ class Server
                     break;
                 case 7:
                 if (player.playerinfo == null) break;
-                player.playerinfo.ticks = 400;
-                    if (player.client.Connected)
-                        player.client.GetStream().Write(Protocol.Server.SendKeepAlivePacket());
-                    break;
+                bool server = StreamReader.ReadBool(stream);
+                if (server)
+                {
+                    player.playerinfo.keepalived = true;
+                }
+                break;
             case 26:
                 if (!matchstarted) break;
                 if (player.playerinfo == null) break;

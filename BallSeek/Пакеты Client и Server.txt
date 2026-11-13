@@ -32,9 +32,10 @@ JoinServerPacket(Идентификатор: 6) 8 байтов
 int - Идентификатор пакета
 int - Версия протокола клиента
 }
-SendKeepAlivePacket(Идентификатор: 7) 4 байта
+SendKeepAlivePacket(Идентификатор: 7) 5 байтов
 {
 int - Идентификатор пакета
+bool - Сервер
 }
 PlaceCameraPacket(Идентификатор: 26) 12 байтов
 {
@@ -142,9 +143,10 @@ KickPlayerPacket(Идентификатор: 20) 9-108 байтов
 int - Идентификатор пакета
 string - Причина
 }
-SendKeepAlivePacket(Идентификатор: 21) 4 байта
+SendKeepAlivePacket(Идентификатор: 21) 5 байтов
 {
 int - Идентификатор пакета
+bool - Сервер
 }
 SetRolePlayerPacket(Идентификатор: 22) 7 байтов
 {

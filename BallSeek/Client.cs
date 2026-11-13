@@ -60,7 +60,7 @@ class GameClient : Game
         {
             return roleid == 1;
         }
-        public Texture2D texture = General.scenecontentmanager.ball;
+        public Texture2D texture = null!;
         public Microsoft.Xna.Framework.Color color = Microsoft.Xna.Framework.Color.White;
         public float sortinglayer = 0.3f;
         public bool placingcamera;
@@ -68,6 +68,13 @@ class GameClient : Game
         public Vector2? cameraposition;
         public Vector2? doorposition;
         public bool doorcooldown;
+        public bool haveplayer;
+        // Ниже важно
+        public byte id;
+        public TcpClient client = null!;
+        public bool matchstarted;
+        public bool visitor;
+        public Camera camera = new Camera();
     }
     class Empty
     {
@@ -135,11 +142,8 @@ class GameClient : Game
         public Vector2 size;
         public bool active = true;
     }
-    TcpClient client = null!;
-    bool matchstarted;
     List<Player> players = [];
     PlayerMe me = null!;
-    byte myid;
     readonly GraphicsDeviceManager? devicemanager;
     byte scene;
     SpriteBatch batch = null!;
@@ -150,24 +154,22 @@ class GameClient : Game
     readonly Empty mouse = new Empty();
     Button selectedbutton = null!;
     MouseState state = new MouseState();
-    bool visitor;
-    Camera camera = null!;
     readonly Map map = new Map();
     List<Sound> instancesounds = [];
     readonly object instancesoundslock = new object();
     readonly object uilock = new object();
     readonly object playerslock = new object();
-    float keepalivetimer = 10f;
-    bool pushedkeepalive;
-    bool keepalived;
     bool pressedctrl;
     bool pressedv;
-    Dictionary<string, bool> settings = [];
+    Dictionary<string, object> settings = [];
     bool error;
     CancellationTokenSource source = new CancellationTokenSource();
     CancellationTokenSource sourcetitle = new CancellationTokenSource();
     float timermurderer;
     RectangleF screen = new RectangleF(-960, -540, 1920, 1080);
+    float seconds;
+    int fps;
+    public bool loading;
 
     public GameClient()
     {
@@ -191,8 +193,6 @@ class GameClient : Game
             }
             if (pressedctrl && pressedv && scene == 1)
             {
-                if (General.gamestatus == General.GameStatus.done)
-                {
                     if (inputfield != null)
                     {
                         string text = Paste();
@@ -209,7 +209,7 @@ class GameClient : Game
                             inputfield.text += text;
                         }
                     }
-                }
+                
             }
         };
         Window.KeyUp += (e, s) =>
@@ -227,8 +227,6 @@ class GameClient : Game
         {
             if (scene == 1)
             {
-                if (General.gamestatus == General.GameStatus.done)
-                {
                     if (s.Key == Keys.Back)
                     {
                         if (inputfield.text.Length > 0)
@@ -239,8 +237,8 @@ class GameClient : Game
                     }
                     if (s.Key == Keys.Enter)
                     {
-                        if (inputfield.text.Trim() == "") return;
-                        Task.Run(() => JoinMatch(inputfield.text));
+                        if (inputfield.text == "") return;
+                        JoinMatch(inputfield.text);
                         return;
                     }
                     string allowedchars = "qwertyuiopasdfghjklzxcvbnm1234567890.:-";
@@ -248,10 +246,24 @@ class GameClient : Game
                     {
                         inputfield.text += s.Character;
                     }
-                }
+                
             }
         };
+        devicemanager.SynchronizeWithVerticalRetrace = false;
         LoadSettings();
+        if (settings["fps"] is int fps)
+        {
+            if (fps == -1)
+            {
+               
+                IsFixedTimeStep = false;
+            }
+            else
+            {
+                IsFixedTimeStep = true;
+                TargetElapsedTime = TimeSpan.FromSeconds(1f / fps);
+            }
+        }
         devicemanager.HardwareModeSwitch = false;
         devicemanager.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width / 2;
         devicemanager.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height / 2;
@@ -369,49 +381,49 @@ class GameClient : Game
         while (true)
         {
             source.Token.ThrowIfCancellationRequested();
-            if (me != null)
+            if (me.haveplayer)
             {
                 if(me.roleid == 1)
                 {
-                    if (matchstarted)
+                    if (me.matchstarted)
                     {
                         if (me.move)
                         {
                             if (me.oldposition != me.position)
                             {
-                                if (client.Connected)
-                                    client.GetStream().Write(Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, false));
+                                if (me.client.Connected)
+                                    me.client.GetStream().Write(Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, false));
                                 me.oldposition = me.position;
                             }
                         }
                     }
                     if (me.oldrotation != me.rotation)
                     {
-                        if (client.Connected)
-                            client.GetStream().Write(Protocol.Client.SendTransformRotationPlayerPacket(me.rotation, false));
+                        if (me.client.Connected)
+                            me.client.GetStream().Write(Protocol.Client.SendTransformRotationPlayerPacket(me.rotation, false));
                         me.oldrotation = me.rotation;
                     }
                 }
                 else
                 {
-                    if (!visitor && me.state != 0)
+                    if (!me.visitor && me.state != 0)
                     {
-                        if (matchstarted)
+                        if (me.matchstarted)
                         {
                             if (me.state == 2)
                             {
                                 if (me.oldposition != me.position)
                                 {
-                                    if (client.Connected)
-                                        client.GetStream().Write(Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, false));
+                                    if (me.client.Connected)
+                                        me.client.GetStream().Write(Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, false));
                                     me.oldposition = me.position;
                                 }
                             }
                         }
                         if (me.oldrotation != me.rotation)
                         {
-                            if (client.Connected)
-                                client.GetStream().Write(Protocol.Client.SendTransformRotationPlayerPacket(me.rotation, false));
+                            if (me.client.Connected)
+                                me.client.GetStream().Write(Protocol.Client.SendTransformRotationPlayerPacket(me.rotation, false));
                             me.oldrotation = me.rotation;
                         }
                     }
@@ -422,7 +434,7 @@ class GameClient : Game
     }
     void PacketManager()
     {
-            NetworkStream stream = client.GetStream();
+            NetworkStream stream = me.client.GetStream();
             while (true)
             {
                 int packetlength = 0;
@@ -471,9 +483,9 @@ class GameClient : Game
                 float x23 = StreamReader.ReadFloat(stream);
                 float y23 = StreamReader.ReadFloat(stream);
                 byte idthis22 = (byte)stream.ReadByte();
-                if(me != null)
+                if(me.haveplayer)
                 {
-                    if(myid == idthis22)
+                    if(me.id == idthis22)
                     {
                         me.position = new Vector2(x23, y23);
                         me.oldposition = new Vector2(x23, y23);
@@ -490,9 +502,9 @@ class GameClient : Game
             case 26:
                 float rotation2 = StreamReader.ReadFloat(stream);
                 byte idthis223 = (byte)stream.ReadByte();
-                if (me != null)
+                if (me.haveplayer)
                 {
-                    if (myid == idthis223)
+                    if (me.id == idthis223)
                     {
                         me.rotation = rotation2;
                         me.oldrotation = rotation2;
@@ -509,9 +521,9 @@ class GameClient : Game
             case 9:
                     float rotation = StreamReader.ReadFloat(stream);
                     byte idthis2 = (byte)stream.ReadByte();
-                    if (me != null)
+                    if (me.haveplayer)
                     {
-                        if (idthis2 == myid)
+                        if (idthis2 == me.id)
                         {
                             me.rotation = rotation;
                             break;
@@ -567,9 +579,9 @@ class GameClient : Game
                 case 12:
                     byte state = (byte)stream.ReadByte();
                     byte idthis5 = (byte)stream.ReadByte();
-                    if (me != null)
+                    if (me.haveplayer)
                     {
-                        if (idthis5 == myid)
+                        if (idthis5 == me.id)
                         {
                         if (state == 0)
                         {
@@ -613,29 +625,30 @@ class GameClient : Game
                     SoundEffectInstance countdownbeforehuntinstance = General.scenecontentmanager.countdownbeforehunt.CreateInstance();
                     _ = PlaySound(countdownbeforehuntinstance, 36, 4);
                 }
-                    matchstarted = true;
+                    me.matchstarted = true;
                     break;
                 case 14:
                     byte idthis6 = (byte)stream.ReadByte();
                     bool data2 = StreamReader.ReadBool(stream);
-                myid = idthis6;
-                matchstarted = data2;
-                if (matchstarted)
+                me.id = idthis6;
+                me.matchstarted = data2;
+                if (me.matchstarted)
                 {
-                    visitor = true;
+                    me.visitor = true;
                 }
                 else
                 {
-                    me = new PlayerMe();
+                    me.texture = General.scenecontentmanager.ball;
+                    me.haveplayer = true;
                 }
                     break;
                 case 15:
                     StopSoundsById(4);
                 sourcetitle.Cancel();
                 sourcetitle = new CancellationTokenSource();
-                if (me == null)
+                if (!me.haveplayer)
                     {
-                        me = new PlayerMe();
+                    me.haveplayer = true;
                     }
                     else
                     {
@@ -658,10 +671,10 @@ class GameClient : Game
                 {
                     map.ClearRooms();
                 }
+                me.matchstarted = false;
+                me.visitor = false;
                 map.ClearCreatedObjects();
-                    camera.position = Vector2.Zero;
-                    visitor = false;
-                    matchstarted = false;
+                    me.camera.position = Vector2.Zero;
                     GetButtonById(2).active = false;
                     GetButtonById(2).text.text = "Скрыться";
                     GetButtonById(5).active = false;
@@ -742,15 +755,20 @@ class GameClient : Game
                     KickedFromMatch(reason);
                     break;
                 case 21:
-                    keepalived = true;
+                bool server = StreamReader.ReadBool(stream);
+                if (server)
+                {
+                    if (me.client.Connected)
+                        me.client.GetStream().Write(Protocol.Client.SendKeepAlivePacket(true));
+                }
                     break;
                 case 22:
                 byte roleid = (byte)stream.ReadByte();
                 byte rolesubid = (byte)stream.ReadByte();
                 byte playerid = (byte)stream.ReadByte();
-                if (me != null)
+                if (me.haveplayer)
                 {
-                    if (playerid == myid)
+                    if (playerid == me.id)
                     {
                         if(roleid == 0)
                         {
@@ -903,7 +921,6 @@ class GameClient : Game
     }
     void CreateMatch()
     {
-        if (General.gamestatus == General.GameStatus.joiningmatch) return;
         if (General.server == null)
         {
             try
@@ -924,32 +941,16 @@ class GameClient : Game
     }
     void LeaveMatch(bool kicked)
     {
-        if (General.gamestatus == General.GameStatus.leavingmatch) return;
-        General.gamestatus = General.GameStatus.leavingmatch;
         if (!kicked)
         {
-            if (client.Connected)
-                client.GetStream().Write(Protocol.Client.LeaveServerPacket());
+            if (me.client.Connected)
+                me.client.GetStream().Write(Protocol.Client.LeaveServerPacket());
         }
-        matchstarted = false;
-        visitor = false;
-        if (client.Connected)
-            client.Close();
-        client = null!;
-        me = null!;
-        myid = 0;
-        camera = null!;
-        keepalivetimer = 10f;
-        keepalived = false;
-        pushedkeepalive = false;
+        if (me.client.Connected)
+            me.client.Close();
         lock (playerslock)
         {
             players.Clear();
-        }
-        map.ClearObjects();
-        if(map.rooms != null)
-        {
-            map.ClearRooms();
         }
             if (General.server != null)
             {
@@ -961,12 +962,15 @@ class GameClient : Game
         
         StopAllSounds();
         ToScene(1);
-        General.gamestatus = General.GameStatus.done;
+        map.ClearObjects();
+        if (map.rooms != null)
+        {
+            map.ClearRooms();
+        }
+        me = null!;
     }
     public void JoinMatch(string ip)
     {
-        if (General.gamestatus == General.GameStatus.joiningmatch) return;
-        General.gamestatus = General.GameStatus.joiningmatch;
         TcpClient client = new TcpClient();
         client.NoDelay = true;
         string[] iparray = ip.Split(':');
@@ -985,22 +989,19 @@ class GameClient : Game
         {
             inputfield.text = "";
             _ = PushTitleScene1(e.Message);
-            General.gamestatus = General.GameStatus.done;
             return;
         }
-        this.client = client;
+        me = new PlayerMe();
+        me.client = client;
         ToScene(2);
-        Task.Run(PacketManager);
-        Task.Run(MovementPacketsPlayer);
-        if (client.Connected)
-            client.GetStream().Write(Protocol.Client.JoinServerPacket(General.version));
-        if (error) return;
-        General.gamestatus = General.GameStatus.done;
+        if(me.client.Connected)
+           me.client.GetStream().Write(Protocol.Client.JoinServerPacket(General.version));
+        _ = Task.Run(PacketManager);
+        _ = Task.Run(MovementPacketsPlayer);
     }
     void ToScene(byte scenenumber)
     {
-        if (General.gamestatus == General.GameStatus.loadingscene) return;
-        General.gamestatus = General.GameStatus.loadingscene;
+        loading = true;
         source.Cancel();
         source = new CancellationTokenSource();
         sourcetitle.Cancel();
@@ -1039,7 +1040,6 @@ class GameClient : Game
                     error = true;
                     return;
                 }
-                camera = new Camera();
                 map.InitObjects();
                 lock (uilock)
                 {
@@ -1063,8 +1063,8 @@ class GameClient : Game
                 GetTextById(3).active = false;
                 break;
         }
-        scene = scenenumber;
-        General.gamestatus = General.GameStatus.done;
+       scene = scenenumber;
+        loading = false;
     }
     void Disguise()
     {
@@ -1075,16 +1075,16 @@ class GameClient : Game
             me.color = new Microsoft.Xna.Framework.Color(Microsoft.Xna.Framework.Color.DarkSlateGray.R, Microsoft.Xna.Framework.Color.DarkSlateGray.G, Microsoft.Xna.Framework.Color.DarkSlateGray.B, (byte)5);
             GetButtonById(2).text.text = "Появиться";
             me.oldposition = me.position;
-            if (client.Connected)
-               client.GetStream().Write(Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, false));
+            if (me.client.Connected)
+               me.client.GetStream().Write(Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, false));
         }
         else
         {
             me.color = Microsoft.Xna.Framework.Color.White;
             GetButtonById(2).text.text = "Скрыться";
         }
-        if (client.Connected)
-            client.GetStream().Write(Protocol.Client.SwitchDisguisePlayerPacket(boolmake));
+        if (me.client.Connected)
+            me.client.GetStream().Write(Protocol.Client.SwitchDisguisePlayerPacket(boolmake));
     }
     void Kill(Player player)
     {
@@ -1092,10 +1092,10 @@ class GameClient : Game
         {
             me.position = player.position;
             me.oldposition = player.position;
-            if (client.Connected)
+            if (me.client.Connected)
             {
-                client.GetStream().Write(Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, true));
-                client.GetStream().Write(Protocol.Client.KillPlayerPacket(player.id));
+                me.client.GetStream().Write(Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, true));
+                me.client.GetStream().Write(Protocol.Client.KillPlayerPacket(player.id));
             }
         }
     }
@@ -1163,12 +1163,13 @@ class GameClient : Game
     {
         batch = new SpriteBatch(GraphicsDevice);
         General.scenecontentmanager = new SceneContentManager(Services);
+        loading = true;
         if (General.scenecontentmanager.LoadContentScene0())
         {
-            General.gamestatus = General.GameStatus.loadingscene;
             error = true;
             return;
         }
+        loading = false;
         Task.Run(LogoRun);
     }
     async Task LogoRun()
@@ -1178,22 +1179,22 @@ class GameClient : Game
     }
     protected override void Update(GameTime gameTime)
     {
-        if (General.gamestatus == General.GameStatus.loadingscene) return;
+        if (loading) return;
         Matrix newmatrix = Matrix.Invert(GetUIMatrix());
         mouse.position = Vector2.Transform(new Vector2(Mouse.GetState().X, Mouse.GetState().Y), newmatrix);
-        if(scene == 0)
+        float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        if (scene == 0)
         {
             if (logosize < 0.8f)
             {
-                logosize += 0.005f;
+                logosize += 0.3f * deltaTime;
             }
         }
-        float amount = (float)gameTime.ElapsedGameTime.TotalSeconds;
         if (scene == 2)
         {
-            if (me != null)
+            if (me.haveplayer)
             {
-                if (matchstarted)
+                if (me.matchstarted)
                 {
                     if(me.roleid == 1) 
                     {
@@ -1204,7 +1205,7 @@ class GameClient : Game
                                 if (me.rolesubid == 1)
                                 {
                                     me.placingcamera = false;
-                                    camera.position = Vector2.Zero;
+                                    me.camera.position = Vector2.Zero;
                                     if (me.cameraposition != null)
                                     {
                                         GetButtonById(5).active = true;
@@ -1215,39 +1216,10 @@ class GameClient : Game
                             }
                             else
                             {
-                                timermurderer -= amount;
+                                timermurderer -= deltaTime;
                             }
                         }
                     }
-                }
-            }
-            if (client != null)
-            {
-                if (pushedkeepalive)
-                {
-                    if (keepalivetimer <= 0f)
-                    {
-                        if (keepalived)
-                        {
-                            pushedkeepalive = false;
-                            keepalived = false;
-                        }
-                        else
-                        {
-                            KickedFromMatch("Превышено время ожидания");
-                        }
-                    }
-                    else
-                    {
-                        keepalivetimer -= amount;
-                    }
-                }
-                else
-                {
-                    keepalivetimer = 10f;
-                    if (client.Connected)
-                        client.GetStream().Write(Protocol.Client.SendKeepAlivePacket());
-                    pushedkeepalive = true;
                 }
             }
         }
@@ -1255,9 +1227,9 @@ class GameClient : Game
         {
             for(int i = 0; i < players.Count; i++)
             {
-                players[i].position = Vector2.Lerp(players[i].position, players[i].newposition, amount * 6f);
+                players[i].position = Vector2.Lerp(players[i].position, players[i].newposition, deltaTime * 6f);
                 float normalized = MathHelper.WrapAngle(players[i].newrotation - players[i].rotation);
-                players[i].rotation = MathHelper.Lerp(players[i].rotation, players[i].rotation + normalized, amount * 6f);
+                players[i].rotation = MathHelper.Lerp(players[i].rotation, players[i].rotation + normalized, deltaTime * 6f);
             }
         }
         if (selectedbutton == null)
@@ -1296,17 +1268,17 @@ class GameClient : Game
         {
             if(Mouse.GetState().RightButton == ButtonState.Released && state.RightButton == ButtonState.Pressed)
             {
-                if (scene == 2 && General.gamestatus == General.GameStatus.done)
+                if (scene == 2)
                 {
                     if (me != null)
                     {
                         if (me.placingcamera)
                         {
-                            me.cameraposition = camera.position;
-                            if (client!.Connected)
-                                client!.GetStream().Write(Protocol.Client.PlaceCameraPacket(me.cameraposition.Value.X, me.cameraposition.Value.Y));
+                            me.cameraposition = me.camera.position;
+                            if (me.client!.Connected)
+                                me.client!.GetStream().Write(Protocol.Client.PlaceCameraPacket(me.cameraposition.Value.X, me.cameraposition.Value.Y));
                             me.placingcamera = false;
-                            camera.position = Vector2.Zero;
+                            me.camera.position = Vector2.Zero;
                         }
                     }
                 }
@@ -1327,8 +1299,8 @@ class GameClient : Game
                                 }
                                 if (selectedbutton.id == 2)
                                 {
-                                    if (inputfield.text.Trim() == "") return;
-                                    Task.Run(() => JoinMatch(inputfield.text.Trim()));
+                                    if (inputfield.text == "") return;
+                                    JoinMatch(inputfield.text);
                                     return;
                                 }
                                 if (selectedbutton.id == 3)
@@ -1340,7 +1312,7 @@ class GameClient : Game
                             case 2:
                                 if (selectedbutton.id == 1)
                                 {
-                                    Task.Run(() => LeaveMatch(false));
+                                    LeaveMatch(false);
                                     return;
                                 }
                                 if (selectedbutton.id == 2)
@@ -1364,10 +1336,10 @@ class GameClient : Game
                                     if (me!.viewingcamera)
                                     {
                                         me!.viewingcamera = false;
-                                        camera.position = me.position;
-                                        if (client!.Connected)
+                                        me.camera.position = me.position;
+                                        if (me.client!.Connected)
                                         {
-                                            client.GetStream().Write(Protocol.Client.UseCameraPacket(false));
+                                            me.client.GetStream().Write(Protocol.Client.UseCameraPacket(false));
                                         }
                                     }
                                     else
@@ -1375,10 +1347,10 @@ class GameClient : Game
                                         me!.viewingcamera = true;
                                         me.rotation = 0f;
                                         me.oldrotation = 0f;
-                                        if (client!.Connected)
+                                        if (me.client!.Connected)
                                         {
-                                            client.GetStream().Write(Protocol.Client.SendTransformRotationPlayerPacket(me.rotation, true));
-                                            client.GetStream().Write(Protocol.Client.UseCameraPacket(true));
+                                            me.client.GetStream().Write(Protocol.Client.SendTransformRotationPlayerPacket(me.rotation, true));
+                                            me.client.GetStream().Write(Protocol.Client.UseCameraPacket(true));
                                         }
                                     }
                                     return;
@@ -1387,9 +1359,9 @@ class GameClient : Game
                                 {
                                     me!.doorcooldown = true;
                                     GetButtonById(6).active = false;
-                                    if (client!.Connected)
+                                    if (me.client!.Connected)
                                     {
-                                        client.GetStream().Write(Protocol.Client.CloseDoorPacket(me.doorposition!.Value.X, me.doorposition.Value.Y));
+                                        me.client.GetStream().Write(Protocol.Client.CloseDoorPacket(me.doorposition!.Value.X, me.doorposition.Value.Y));
                                     }
                                     return;
                                 }
@@ -1419,9 +1391,9 @@ class GameClient : Game
                     }
                 }
             }
-            if (me != null && me.IsMurderer())
+            if (me.haveplayer && me.IsMurderer())
             {
-                if (matchstarted && me.move)
+                if (me.matchstarted && me.move)
                 {
                     if (me.viewingcamera)
                     {
@@ -1449,7 +1421,7 @@ class GameClient : Game
             {
                 GetButtonById(3).active = false;
             }
-            if (me != null)
+            if (me.haveplayer)
             {
                 if(me.state == 2 || me.state == 1)
                 {
@@ -1504,19 +1476,19 @@ class GameClient : Game
                                     RectangleF toprect = new RectangleF(map.objects[i].angle.Left, map.objects[i].angle.Top, map.objects[i].angle.Width, 1);
                                     if (leftrect.IntersectsWith(me.angle))
                                     {
-                                        me.position.X -= 6f;
+                                        me.position.X -= 300f * deltaTime;
                                     }
                                     if (rightrect.IntersectsWith(me.angle))
                                     {
-                                        me.position.X += 6f;
+                                        me.position.X += 300f * deltaTime;
                                     }
                                     if (toprect.IntersectsWith(me.angle))
                                     {
-                                        me.position.Y -= 6f;
+                                        me.position.Y -= 300f * deltaTime;
                                     }
                                     if (bottomrect.IntersectsWith(me.angle))
                                     {
-                                        me.position.Y += 6f;
+                                        me.position.Y += 300f * deltaTime;
                                     }
                                 }
                             }
@@ -1524,19 +1496,19 @@ class GameClient : Game
                     }
                 }
             }
-            if (me != null)
+            if (me.haveplayer)
             {
                 if (me.state != 0)
                 {
                     if (!me.placingcamera && !me.viewingcamera)
                     {
-                        camera.position = Vector2.Lerp(camera.position, me.position, amount * 6f);
+                        me.camera.position = Vector2.Lerp(me.camera.position, me.position, deltaTime * 6f);
                     }
                     if (me.viewingcamera)
                     {
-                        camera.position = new Vector2(me.cameraposition!.Value.X, me.cameraposition!.Value.Y);
+                        me.camera.position = new Vector2(me.cameraposition!.Value.X, me.cameraposition!.Value.Y);
                     }
-                    if (matchstarted)
+                    if (me.matchstarted)
                     {
                         if (me.state != 1)
                         {
@@ -1546,19 +1518,19 @@ class GameClient : Game
                                 {
                                     if (Keyboard.GetState().IsKeyDown(Keys.W))
                                     {
-                                        me.position.Y -= 6f;
+                                        me.position.Y -= 300f * deltaTime;
                                     }
                                     if (Keyboard.GetState().IsKeyDown(Keys.S))
                                     {
-                                        me.position.Y += 6f;
+                                        me.position.Y += 300f * deltaTime;
                                     }
                                     if (Keyboard.GetState().IsKeyDown(Keys.A))
                                     {
-                                        me.position.X -= 6f;
+                                        me.position.X -= 300f * deltaTime;
                                     }
                                     if (Keyboard.GetState().IsKeyDown(Keys.D))
                                     {
-                                        me.position.X += 6f;
+                                        me.position.X += 300f * deltaTime;
                                     }
                                 }
                             }
@@ -1569,51 +1541,51 @@ class GameClient : Game
                 {
                     if (Keyboard.GetState().IsKeyDown(Keys.W))
                     {
-                        camera.position.Y -= 12f;
+                        me.camera.position.Y -= 600f * deltaTime;
                     }
                     if (Keyboard.GetState().IsKeyDown(Keys.S))
                     {
-                        camera.position.Y += 12f;
+                        me.camera.position.Y += 600f * deltaTime;
                     }
                     if (Keyboard.GetState().IsKeyDown(Keys.A))
                     {
-                        camera.position.X -= 12f;
+                        me.camera.position.X -= 600f * deltaTime;
                     }
                     if (Keyboard.GetState().IsKeyDown(Keys.D))
                     {
-                        camera.position.X += 12f;
+                        me.camera.position.X += 600f * deltaTime;
                     }
                 }
             }
             else
             {
-                if (visitor)
+                if (me.visitor)
                 {
                     if (Keyboard.GetState().IsKeyDown(Keys.W))
                     {
-                        camera.position.Y -= 12f;
+                        me.camera.position.Y -= 600f * deltaTime;
                     }
                     if (Keyboard.GetState().IsKeyDown(Keys.S))
                     {
-                        camera.position.Y += 12f;
+                        me.camera.position.Y += 600f * deltaTime;
                     }
                     if (Keyboard.GetState().IsKeyDown(Keys.A))
                     {
-                        camera.position.X -= 12f;
+                        me.camera.position.X -= 600f * deltaTime;
                     }
                     if (Keyboard.GetState().IsKeyDown(Keys.D))
                     {
-                        camera.position.X += 12f;
+                        me.camera.position.X += 600f * deltaTime;
                     }
                 }
             }
-            if (visitor) return;
-            if (me != null)
+            if (me.visitor) return;
+            if (me.haveplayer)
             {
                 if (me.state == 0) return;
                 if (!me.placingcamera && !me.viewingcamera)
                 {
-                    Vector2 mousenew2 = Vector2.Transform(new Vector2(Mouse.GetState().X, Mouse.GetState().Y), Matrix.Invert(GetWorldMatrix()));
+                    Vector2 mousenew2 = Vector2.Transform(new Vector2(Mouse.GetState().X, Mouse.GetState().Y), Matrix.Invert(GetWorldMatrix(me.camera)));
                     float newx = mousenew2.X - me.position.X;
                     float newy = mousenew2.Y - me.position.Y;
                     me.rotation = (float)Math.Atan2(newy, newx);
@@ -1625,7 +1597,7 @@ class GameClient : Game
                         Vector2 mousenew3 = Vector2.Transform(new Vector2(Mouse.GetState().X, Mouse.GetState().Y), Matrix.Invert(GetUIMatrix()));
                         float newx2 = mousenew3.X - me.position.X;
                         float newy2 = mousenew3.Y - me.position.Y;
-                        camera.position = new Vector2(newx2 * 10f, newy2 * 6f);
+                        me.camera.position = new Vector2(newx2 * 10f, newy2 * 6f);
                     }
 
                 }
@@ -1635,55 +1607,63 @@ class GameClient : Game
     }
     protected override void Draw(GameTime gameTime)
     {
-        if (General.gamestatus == General.GameStatus.loadingscene)
+        if (error)
         {
             GraphicsDevice.Clear(Microsoft.Xna.Framework.Color.DarkSlateGray);
-            batch.Begin(transformMatrix: GetUIMatrix());          
-            if (error)
-            {
-                batch.DrawString(General.scenecontentmanager.font, "Ошибка загрузки контента", Vector2.Zero, Microsoft.Xna.Framework.Color.Red, 0f, new Vector2(General.scenecontentmanager.font.MeasureString("Ошибка загрузки контента").X / 2, General.scenecontentmanager.font.MeasureString("Ошибка загрузки контента").Y / 2), 2f, SpriteEffects.None, 0f);
-            }
-            else
-            {
-                batch.DrawString(General.scenecontentmanager.font, "Загрузка сцены...", Vector2.Zero, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(General.scenecontentmanager.font.MeasureString("Загрузка сцены...").X / 2, General.scenecontentmanager.font.MeasureString("Загрузка сцены...").Y / 2), 2f, SpriteEffects.None, 0f);
-            }
-                batch.End();
+            batch.Begin(transformMatrix: GetUIMatrix());
+            batch.DrawString(General.scenecontentmanager.font, "Ошибка загрузки контента", Vector2.Zero, Microsoft.Xna.Framework.Color.Red, 0f, new Vector2(General.scenecontentmanager.font.MeasureString("Ошибка загрузки контента").X / 2, General.scenecontentmanager.font.MeasureString("Ошибка загрузки контента").Y / 2), 2f, SpriteEffects.None, 0f);
+            batch.End();
             return;
         }
+        if (loading) return;
+        float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        if (seconds < 1f)
+        {
+            fps++;
+            seconds += deltaTime;
+        }
+        else
+        {
+            Console.WriteLine($"Фпс: {fps}");
+            fps = 0;
+            seconds = 0f;
+        }
         GraphicsDevice.Clear(Microsoft.Xna.Framework.Color.Black);
+        
         if (scene == 2)
         {
-            batch.Begin(SpriteSortMode.FrontToBack, transformMatrix: GetWorldMatrix()); // Мир
+            batch.Begin(SpriteSortMode.FrontToBack, transformMatrix: GetWorldMatrix(me.camera)); // Мир
             lock (map.lockobjects)
             {
                 for (int i = 0; i < map.objects.Count; i++) // Объекты карты
                 {
-                    if(me != null) if (map.objects[i].id != 0 && me!.placingcamera) continue;
-                    if (me != null) if (map.objects[i].id == 1 && me!.viewingcamera) continue;
-                    if (camera.angle.IntersectsWith(map.objects[i].angle))
-                        {
-                            if (map.objects[i].texture != null)
-                                batch.Draw(map.objects[i].texture, map.objects[i].position, null, Microsoft.Xna.Framework.Color.White, map.objects[i].rotation, new Vector2(map.objects[i].texture.Width / 2, map.objects[i].texture.Height / 2), map.objects[i].size, SpriteEffects.None, map.objects[i].sortinglayer);
-                        }
+                    if (me.haveplayer) if (map.objects[i].id != 0 && me!.placingcamera) continue;
+                    if (me.haveplayer) if (map.objects[i].id == 1 && me!.viewingcamera) continue;
+                    if (me.camera.angle.IntersectsWith(map.objects[i].angle))
+                    {
+                        if (map.objects[i].texture != null)
+                            batch.Draw(map.objects[i].texture, map.objects[i].position, null, Microsoft.Xna.Framework.Color.White, map.objects[i].rotation, new Vector2(map.objects[i].texture.Width / 2, map.objects[i].texture.Height / 2), map.objects[i].size, SpriteEffects.None, map.objects[i].sortinglayer);
+                    }
                 }
             }
-            if (me != null) // Наш силуэт
+            if (me.haveplayer) // Наш силуэт
             {
+               
                 if (!me.placingcamera)
                 {
-                    if (me.texture != null)
+                   if(me.texture != null)
                         batch.Draw(me.texture, me.position, null, me.color, me.rotation, new Vector2(me.texture.Width / 2, me.texture.Height / 2), 1f, SpriteEffects.None, me.sortinglayer);
                 }
             }
             lock (playerslock)
             {
-                for(int i = 0; i < players.Count; i++) // Чужие силуэты
+                for (int i = 0; i < players.Count; i++) // Чужие силуэты
                 {
-                    if (camera.angle.IntersectsWith(players[i].angle))
+                    if (me!.camera.angle.IntersectsWith(players[i].angle))
                     {
-                        if(me != null) if (me.placingcamera) continue;
+                        if (me != null) if (me.placingcamera) continue;
                         if (players[i].texture != null)
-                           batch.Draw(players[i].texture, players[i].position, null, players[i].color, players[i].rotation, new Vector2(players[i].texture.Width / 2, players[i].texture.Height / 2), 1f, SpriteEffects.None, players[i].sortinglayer);
+                            batch.Draw(players[i].texture, players[i].position, null, players[i].color, players[i].rotation, new Vector2(players[i].texture.Width / 2, players[i].texture.Height / 2), 1f, SpriteEffects.None, players[i].sortinglayer);
                     }
                 }
             }
@@ -1772,16 +1752,60 @@ class GameClient : Game
         if (!Directory.Exists(folderpath))
         {
             Directory.CreateDirectory(folderpath);
-            File.WriteAllText(settingspath, "sound=true");
+            File.WriteAllText(settingspath, "fps=60\nsound=True");
         }
         string[][] content = File.ReadAllText(settingspath).Split('\n').Select(item => item.Split('=')).ToArray();
-        Dictionary<string, bool> dictionarycontent = content.ToDictionary(item => item[0].Trim(), item => bool.Parse(item[1].Trim()));
+        settings = content.ToDictionary(item => item[0].Trim(), item => int.TryParse(item[1], out int intik) ? (object)intik : bool.Parse(item[1]));
+    }
+    void ChangeSetting(string setting, object value)
+    {
+        if (value is int fps)
+        {
+            if(setting == "fps")
+            {
+                if(fps == -1)
+                {
+                    IsFixedTimeStep = false;
+                }
+                else
+                {
+                    IsFixedTimeStep = true;
+                    TargetElapsedTime = TimeSpan.FromSeconds(1f / fps);
+                }
+            }
+        }
+        if(value is bool)
+        {
+            if (setting == "sound")
+            {
+
+            }
+        }
+        settings[setting] = value;
+        string content = "";
+        int index = 0;
+        foreach(var item in settings)
+        {
+            if(index == settings.Count - 1)
+            {
+                content += $"{item.Key}={item.Value}";
+            }
+            else
+            {
+                content += $"{item.Key}={item.Value}\n";
+            }
+            index++;
+        }
+        string userspath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        string folderpath = userspath + @"\AppData\Local\BallSeek";
+        string settingspath = folderpath + @"\settings.txt";
+        File.WriteAllText(settingspath, content);
     }
     Matrix GetUIMatrix()
     {
         return Matrix.CreateScale(new Vector3(GraphicsDevice.Viewport.Width / 1920f, GraphicsDevice.Viewport.Height / 1080f, 1f)) * Matrix.CreateTranslation(GraphicsDevice.Viewport.Width / 2, GraphicsDevice.Viewport.Height / 2, 0f);
     }
-    Matrix GetWorldMatrix()
+    Matrix GetWorldMatrix(Camera camera)
     {
         return Matrix.CreateTranslation(new Vector3(-camera.position.X, -camera.position.Y, 0f)) * Matrix.CreateScale(new Vector3(GraphicsDevice.Viewport.Width / 1920f, GraphicsDevice.Viewport.Height / 1080f, 1f)) * Matrix.CreateTranslation(GraphicsDevice.Viewport.Width / 2, GraphicsDevice.Viewport.Height / 2, 0f);
     }

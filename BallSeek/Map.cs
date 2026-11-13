@@ -194,13 +194,19 @@ class Map
     }
     public void ClearRooms()
     {
-        rooms.Clear();
+        lock (lockrooms)
+        {
+            rooms.Clear();
+        }
         rooms = null!;
         lockrooms = null!;
     }
     public void ClearObjects()
     {
-        objects.Clear();
+        lock (lockobjects)
+        {
+            objects.Clear();
+        }
         objects = null!;
         lockobjects = null!;
     }

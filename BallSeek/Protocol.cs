@@ -1,3 +1,5 @@
+using static Protocol;
+
 class Protocol
 {
     public class Client
@@ -46,12 +48,6 @@ class Protocol
             Converter.IntToBytes(version).CopyTo(packet, 4);
             return BuildPacket(packet);
         }
-        public static byte[] SendKeepAlivePacket()
-        {
-            byte[] packet = new byte[4];
-            Converter.IntToBytes(7).CopyTo(packet, 0);
-            return BuildPacket(packet);
-        }
         public static byte[] PlaceCameraPacket(float x, float y)
         {
             byte[] packet = new byte[12];
@@ -73,6 +69,13 @@ class Protocol
             Converter.IntToBytes(28).CopyTo(packet, 0);
             Converter.FloatToBytes(x).CopyTo(packet, 4);
             Converter.FloatToBytes(y).CopyTo(packet, 8);
+            return BuildPacket(packet);
+        }
+        public static byte[] SendKeepAlivePacket(bool server)
+        {
+            byte[] packet = new byte[5];
+            Converter.IntToBytes(7).CopyTo(packet, 0);
+            packet[4] = Converter.BoolToByte(server);
             return BuildPacket(packet);
         }
     }
@@ -196,12 +199,6 @@ class Protocol
             stringarray.CopyTo(packet, 4);
             return BuildPacket(packet);
         }
-        public static byte[] SendKeepAlivePacket()
-        {
-            byte[] packet = new byte[4];
-            Converter.IntToBytes(21).CopyTo(packet, 0);
-            return BuildPacket(packet);
-        }
         public static byte[] SetRolePlayerPacket(byte roleid, byte subroleid, byte playerid)
         {
             byte[] packet = new byte[7];
@@ -232,6 +229,13 @@ class Protocol
         {
             byte[] packet = new byte[4];
             Converter.IntToBytes(29).CopyTo(packet, 0);
+            return BuildPacket(packet);
+        }
+        public static byte[] SendKeepAlivePacket(bool server)
+        {
+            byte[] packet = new byte[5];
+            Converter.IntToBytes(21).CopyTo(packet, 0);
+            packet[4] = Converter.BoolToByte(server);
             return BuildPacket(packet);
         }
     }
