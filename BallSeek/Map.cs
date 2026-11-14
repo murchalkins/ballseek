@@ -109,6 +109,11 @@ class Map
     void AddRooms()
     {
         rooms.Add(new Room { position = new Vector2(-7274f, -2370f), size = new Vector2(4155.967f, 2461.004f), doorposition = new Vector2(-5692.31f, -998.91f) });
+        rooms.Add(new Room { position = new Vector2(-3280f, -2370f), size = new Vector2(3120f, 2461.004f), doorposition = new Vector2(-4466f, -999f) });
+        rooms.Add(new Room { position = new Vector2(580f, -2370f), size = new Vector2(3888f, 2461.004f), doorposition = new Vector2(2056f, -997f) });
+        rooms.Add(new Room { position = new Vector2(4456f, -2370f), size = new Vector2(3230f, 2461.004f), doorposition = new Vector2(5587f, -1003f) });
+        rooms.Add(new Room { position = new Vector2(7880f, -2370f), size = new Vector2(2920f, 2461.004f), doorposition = new Vector2(6918f, -994f) });
+        rooms.Add(new Room { position = new Vector2(0f, 2890f), size = new Vector2(18700.98f, 1360.693f), doorposition = new Vector2(9036f, 2064f) });
     }
     public void ClearCreatedObjects()
     {

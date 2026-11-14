@@ -79,16 +79,19 @@ class SceneContentManager
         }
         return false;
     }
-    public bool LoadContentScene2()
+    public bool LoadContentScene2(bool sound)
     {
         UnloadAllSceneContents();
         try
         {
-            winmatch = contentmanager.Load<SoundEffect>("sounds/winmatch");
-            losematch = contentmanager.Load<SoundEffect>("sounds/losematch");
-            spectatorendmatch = contentmanager.Load<SoundEffect>("sounds/spectatorendmatch");
-            kill = contentmanager.Load<SoundEffect>("sounds/kill");
-            countdownbeforehunt = contentmanager.Load<SoundEffect>("sounds/countdownbeforehunt");
+            if (sound)
+            {
+                winmatch = contentmanager.Load<SoundEffect>("sounds/winmatch");
+                losematch = contentmanager.Load<SoundEffect>("sounds/losematch");
+                spectatorendmatch = contentmanager.Load<SoundEffect>("sounds/spectatorendmatch");
+                kill = contentmanager.Load<SoundEffect>("sounds/kill");
+                countdownbeforehunt = contentmanager.Load<SoundEffect>("sounds/countdownbeforehunt");
+            }
             ball = contentmanager.Load<Texture2D>("textures/ball");
             if (ball.Width != 250 || ball.Height != 250)
             {

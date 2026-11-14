@@ -169,6 +169,7 @@ class GameClient : Game
     RectangleF screen = new RectangleF(-960, -540, 1920, 1080);
     float seconds;
     int fps;
+    int savedfps;
     public bool loading;
 
     public GameClient()
@@ -253,9 +254,13 @@ class GameClient : Game
         LoadSettings();
         if (settings["fps"] is int fps)
         {
+            if(fps <= 1)
+            {
+                fps = -1;
+                settings["fps"] = -1;
+            }
             if (fps == -1)
             {
-               
                 IsFixedTimeStep = false;
             }
             else
@@ -299,6 +304,7 @@ class GameClient : Game
     }
     void StopSoundsById(byte id)
     {
+        if (!bool.Parse(settings["sound"].ToString()!)) return;
         lock (instancesoundslock)
         {
         back:
@@ -318,6 +324,7 @@ class GameClient : Game
     }
     void StopAllSounds()
     {
+        if (!bool.Parse(settings["sound"].ToString()!)) return;
         lock (instancesoundslock)
         {
         back:
@@ -702,6 +709,7 @@ class GameClient : Game
                     GetTextById(2).text = $"Осталось времени: {time}м";
                     break;
                 case 18:
+                if (!bool.Parse(settings["sound"].ToString()!)) return;
                     byte soundid = (byte)stream.ReadByte();
                     switch (soundid)
                     {
@@ -1035,7 +1043,7 @@ class GameClient : Game
                 GetTextById(2).fit = true;
                 break;
             case 2:
-                if (General.scenecontentmanager.LoadContentScene2())
+                if (General.scenecontentmanager.LoadContentScene2(bool.Parse(settings["sound"].ToString()!)))
                 {
                     error = true;
                     return;
@@ -1061,6 +1069,18 @@ class GameClient : Game
                 GetTextById(1).active = false;
                 GetTextById(2).active = false;
                 GetTextById(3).active = false;
+                break;
+            case 3:
+                string indicatorfps = settings["indicatorfps"].ToString()!;
+                string sound = settings["sound"].ToString()!;
+                string fps = settings["fps"].ToString()!;
+                lock (uilock)
+                {
+                    buttons.Add(new Button { text = new TextButton { text = $"Индикатор FPS: {indicatorfps}" }, id = 1, position = new Vector2(-680f, -440f), size = new Vector2(50f, 10f) });
+                    buttons.Add(new Button { text = new TextButton { text = $"Звук: {sound}" }, id = 2, position = new Vector2(-680f, -340f), size = new Vector2(50f, 10f) });
+                    buttons.Add(new Button { text = new TextButton { text = $"FPS: {fps}" }, id = 3, position = new Vector2(-680f, -240f), size = new Vector2(50f, 10f) });
+                    buttons.Add(new Button { text = new TextButton { text = "Назад" }, id = 4, position = new Vector2(750f, 450f), size = new Vector2(30f, 10f) });
+                }
                 break;
         }
        scene = scenenumber;
@@ -1268,6 +1288,19 @@ class GameClient : Game
         {
             if(Mouse.GetState().RightButton == ButtonState.Released && state.RightButton == ButtonState.Pressed)
             {
+                if(scene == 3)
+                {
+                    if (selectedbutton != null)
+                    {
+                        if (selectedbutton.id == 3)
+                        {
+                            int fps = int.Parse(settings["fps"].ToString()!);
+                            fps = fps == -1 ? 30 : fps += 30;
+                            GetButtonById(3).text.text = $"FPS: {fps}";
+                            ChangeSetting("fps", fps);
+                        }
+                    }
+                }
                 if (scene == 2)
                 {
                     if (me != null)
@@ -1306,6 +1339,11 @@ class GameClient : Game
                                 if (selectedbutton.id == 3)
                                 {
                                     Environment.Exit(0);
+                                    return;
+                                }
+                                if(selectedbutton.id == 4)
+                                {
+                                    ToScene(3);
                                     return;
                                 }
                                 break;
@@ -1363,6 +1401,38 @@ class GameClient : Game
                                     {
                                         me.client.GetStream().Write(Protocol.Client.CloseDoorPacket(me.doorposition!.Value.X, me.doorposition.Value.Y));
                                     }
+                                    return;
+                                }
+                                break;
+                            case 3:
+                                if(selectedbutton.id == 1)
+                                {
+                                    bool indicatorfps = !bool.Parse(settings["indicatorfps"].ToString()!);
+                                    GetButtonById(1).text.text = $"Индикатор FPS: {indicatorfps}";
+                                    ChangeSetting("indicatorfps", indicatorfps);
+                                    return;
+                                }
+                                if (selectedbutton.id == 2)
+                                {
+                                    bool sound = !bool.Parse(settings["sound"].ToString()!);
+                                    GetButtonById(2).text.text = $"Звук: {sound}";
+                                    ChangeSetting("sound", sound);
+                                    return;
+                                }
+                                if (selectedbutton.id == 3)
+                                {
+                                    int fps = int.Parse(settings["fps"].ToString()!) - 30;
+                                    if(fps <= 1)
+                                    {
+                                        fps = -1;
+                                    }
+                                    GetButtonById(3).text.text = $"FPS: {fps}";
+                                    ChangeSetting("fps", fps);
+                                    return;
+                                }
+                                if (selectedbutton.id == 4)
+                                {
+                                    ToScene(1);
                                     return;
                                 }
                                 break;
@@ -1613,23 +1683,10 @@ class GameClient : Game
             batch.Begin(transformMatrix: GetUIMatrix());
             batch.DrawString(General.scenecontentmanager.font, "Ошибка загрузки контента", Vector2.Zero, Microsoft.Xna.Framework.Color.Red, 0f, new Vector2(General.scenecontentmanager.font.MeasureString("Ошибка загрузки контента").X / 2, General.scenecontentmanager.font.MeasureString("Ошибка загрузки контента").Y / 2), 2f, SpriteEffects.None, 0f);
             batch.End();
-            return;
+            goto fpsindicate;
         }
         if (loading) return;
-        float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
-        if (seconds < 1f)
-        {
-            fps++;
-            seconds += deltaTime;
-        }
-        else
-        {
-            Console.WriteLine($"Фпс: {fps}");
-            fps = 0;
-            seconds = 0f;
-        }
         GraphicsDevice.Clear(Microsoft.Xna.Framework.Color.Black);
-        
         if (scene == 2)
         {
             batch.Begin(SpriteSortMode.FrontToBack, transformMatrix: GetWorldMatrix(me.camera)); // Мир
@@ -1743,6 +1800,25 @@ class GameClient : Game
             }
         }
         batch.End();
+    fpsindicate:
+        if (bool.Parse(settings["indicatorfps"].ToString()!))
+        {
+            float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+            if (seconds < 1f)
+            {
+                fps++;
+                seconds += deltaTime;
+            }
+            else
+            {
+                savedfps = fps;
+                fps = 0;
+                seconds = 0f;
+            }
+            batch.Begin(transformMatrix: GetUIMatrix());
+            batch.DrawString(General.scenecontentmanager.font, $"{savedfps}", new Vector2(-910f, -490f), Microsoft.Xna.Framework.Color.DarkViolet, 0f, new Vector2(General.scenecontentmanager.font.MeasureString($"{savedfps}").X / 2, General.scenecontentmanager.font.MeasureString($"{savedfps}").Y / 2), 2f, SpriteEffects.None, 0f);
+            batch.End();
+        }
     }
     void LoadSettings()
     {
@@ -1752,7 +1828,7 @@ class GameClient : Game
         if (!Directory.Exists(folderpath))
         {
             Directory.CreateDirectory(folderpath);
-            File.WriteAllText(settingspath, "fps=60\nsound=True");
+            File.WriteAllText(settingspath, "indicatorfps=False\nsound=True\nfps=60");
         }
         string[][] content = File.ReadAllText(settingspath).Split('\n').Select(item => item.Split('=')).ToArray();
         settings = content.ToDictionary(item => item[0].Trim(), item => int.TryParse(item[1], out int intik) ? (object)intik : bool.Parse(item[1]));
@@ -1772,13 +1848,6 @@ class GameClient : Game
                     IsFixedTimeStep = true;
                     TargetElapsedTime = TimeSpan.FromSeconds(1f / fps);
                 }
-            }
-        }
-        if(value is bool)
-        {
-            if (setting == "sound")
-            {
-
             }
         }
         settings[setting] = value;
