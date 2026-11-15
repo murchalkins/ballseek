@@ -1,0 +1,176 @@
+using System.Runtime.InteropServices;
+
+partial class Platform
+{
+    const bool windows = true; // Платформа
+
+    public class Global
+    {
+        public static string? GetTextFromClipboard()
+        {
+            return windows ? Windows.GetTextFromClipboard() : Linux.GetTextFromClipboard();
+        }
+        public static string GetUserPath()
+        {
+            return windows ? Windows.GetUserPath() : Linux.GetUserPath();
+        }
+        public static string GetFolderPath()
+        {
+            return windows ? Windows.GetFolderPath() : Linux.GetFolderPath();
+        }
+        public static string GetSettingsPath()
+        {
+            return windows ? Windows.GetSettingsPath() : Linux.GetSettingsPath();
+        }
+    }
+    partial class Linux
+    {
+        [LibraryImport("libX11.so.6")]
+        private static partial IntPtr XOpenDisplay(IntPtr displayname);
+        [LibraryImport("libX11.so.6")]
+        private static partial IntPtr XDefaultRootWindow(IntPtr display);
+        [LibraryImport("libX11.so.6")]
+        private static partial IntPtr XCreateSimpleWindow(IntPtr display, IntPtr parent, int x, int y, uint width, uint height, uint border_width, ulong border, ulong background);
+        [LibraryImport("libX11.so.6", StringMarshalling = StringMarshalling.Utf8)]
+        private static partial int XInternAtom(IntPtr display, string atomname, [MarshalAs(UnmanagedType.Bool)] bool exists);
+        [LibraryImport("libX11.so.6")]
+        private static partial int XConvertSelection(IntPtr display, IntPtr selection, IntPtr target, IntPtr property, IntPtr requestor, IntPtr time);
+        [LibraryImport("libX11.so.6")]
+        private static partial int XNextEvent(IntPtr display, IntPtr address);
+        [LibraryImport("libX11.so.6")]
+        private static partial int XGetWindowProperty(IntPtr display, IntPtr window, IntPtr property, long long_offset, long long_length, [MarshalAs(UnmanagedType.Bool)] bool delete, IntPtr req_type, out IntPtr actual_type_return, out IntPtr actual_format_return, out ulong nitems_return, out ulong bytes_after_return, out IntPtr prop_return);
+        [LibraryImport("libX11.so.6")]
+        private static partial int XDestroyWindow(IntPtr display, IntPtr window);
+        [LibraryImport("libX11.so.6")]
+        private static partial int XCloseDisplay(IntPtr display);
+        [LibraryImport("libX11.so.6")]
+        private static partial int XFree(IntPtr data);
+        [LibraryImport("libc")]
+        private static partial uint geteuid();
+        [LibraryImport("libc")]
+        private static partial IntPtr getpwuid(uint euid);
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct User
+        {
+            public IntPtr name;
+            public IntPtr a;
+            public uint b;
+            public uint c;
+            public IntPtr d;
+            public IntPtr e;
+            public IntPtr f;
+        }
+
+        public static string? GetTextFromClipboard()
+        {
+            IntPtr display = XOpenDisplay(0);
+            if (display == IntPtr.Zero) return null;
+            IntPtr rootwindow = XDefaultRootWindow(display);
+            IntPtr window = XCreateSimpleWindow(display, rootwindow, 0, 0, 1, 1, 0, 0, 0);
+            IntPtr eventik = Marshal.AllocHGlobal(192);
+            try
+            {
+                IntPtr clipboard = XInternAtom(display, "CLIPBOARD", false);
+                IntPtr utf8 = XInternAtom(display, "UTF8_STRING", false);
+                IntPtr ballseekcopy = XInternAtom(display, "ballseekcopy", false);
+                XConvertSelection(display, clipboard, utf8, ballseekcopy, window, 0);
+                while (true)
+                {
+                    XNextEvent(display, eventik);
+                    int eventid = Marshal.ReadInt32(eventik);
+                    if(eventid == 31)
+                    {
+                        XGetWindowProperty(display, window, ballseekcopy, 0, int.MaxValue / 4, true, 0, out _, out _, out ulong length, out _, out IntPtr property);
+                        string text = Marshal.PtrToStringUTF8(property, (int)length);
+                        XFree(property);
+                        return text;
+                    }
+                }
+            }
+            finally
+            {
+                if (window != IntPtr.Zero) XDestroyWindow(display, window);
+                XCloseDisplay(display);
+                Marshal.FreeHGlobal(eventik);
+            }
+        }
+        public static string GetUserPath()
+        {
+            uint id = geteuid();
+            IntPtr idstruct = getpwuid(id);
+            User user = Marshal.PtrToStructure<User>(idstruct);
+            string username = Marshal.PtrToStringUTF8(user.name)!;
+            if(id == 0)
+            {
+                return $"/{username}";
+            }
+            else
+            {
+                return $"/home/{username}";
+            }
+        }
+        public static string GetFolderPath()
+        {
+            return GetUserPath() + "/BallSeek";
+        }
+        public static string GetSettingsPath()
+        {
+            return GetFolderPath() + "/settings";
+        }
+    }
+    public partial class Windows
+    {
+        [LibraryImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static partial bool OpenClipboard(IntPtr window);
+        [LibraryImport("user32.dll")]
+        private static partial IntPtr GetClipboardData(uint format);
+        [LibraryImport("kernel32.dll")]
+        private static partial IntPtr GlobalLock(IntPtr address);
+        [LibraryImport("kernel32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static partial bool GlobalUnlock(IntPtr address);
+        [LibraryImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static partial bool CloseClipboard();
+
+        public static string? GetTextFromClipboard()
+        {
+            if (!OpenClipboard(IntPtr.Zero))
+            {
+                return null;
+            }
+            try
+            {
+                IntPtr text = GetClipboardData(13);
+                IntPtr lockedtext = GlobalLock(text);
+                try
+                {
+                    if (lockedtext == IntPtr.Zero) return null;
+                    return Marshal.PtrToStringUni(lockedtext);
+                }
+                finally
+                {
+                    GlobalUnlock(lockedtext);
+                }
+            }
+            finally
+            {
+                CloseClipboard();
+            }
+        }
+        public static string GetUserPath()
+        {
+            return Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        }
+        public static string GetFolderPath()
+        {
+            return GetUserPath() + @"\AppData\Local\BallSeek";
+        }
+        public static string GetSettingsPath()
+        {
+            return GetFolderPath() + @"\settings.txt";
+        }
+    }
+}

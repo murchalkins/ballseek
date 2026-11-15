@@ -1,7 +1,6 @@
 using System.Drawing;
 using System.Net;
 using System.Net.Sockets;
-using System.Runtime.InteropServices;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
@@ -196,7 +195,7 @@ class GameClient : Game
             {
                     if (inputfield != null)
                     {
-                        string text = Paste();
+                        string text = Platform.Global.GetTextFromClipboard()!;
                         if (text != null)
                         {
                             string allowedchars = "qwertyuiopasdfghjklzxcvbnm1234567890.:-";
@@ -254,40 +253,26 @@ class GameClient : Game
         LoadSettings();
         if (settings["fps"] is int fps)
         {
-            if(fps <= 1)
-            {
-                fps = -1;
-                settings["fps"] = -1;
-            }
-            if (fps == -1)
-            {
-                IsFixedTimeStep = false;
-            }
-            else
-            {
-                IsFixedTimeStep = true;
-                TargetElapsedTime = TimeSpan.FromSeconds(1f / fps);
-            }
+        if(fps <= 1)
+        {
+        fps = -1;
+        settings["fps"] = -1;
+        }
+        if (fps == -1)
+        {
+        IsFixedTimeStep = false;
+        }
+        else
+        {
+        IsFixedTimeStep = true;
+        TargetElapsedTime = TimeSpan.FromSeconds(1f / fps);
+        }
         }
         devicemanager.HardwareModeSwitch = false;
         devicemanager.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width / 2;
         devicemanager.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height / 2;
         devicemanager.ApplyChanges();
     }
-    [DllImport("user32.dll", SetLastError = true)]
-    static extern bool OpenClipboard(IntPtr hWndNewOwner);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    static extern IntPtr GetClipboardData(uint uFormat);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    static extern IntPtr GlobalLock(IntPtr hMem);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    static extern bool GlobalUnlock(IntPtr handle);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    static extern bool CloseClipboard();
     async Task PlaySound(SoundEffectInstance instance, byte seconds, byte id)
     {
             Sound createdsound = new Sound { id = id, instance = instance };
@@ -354,34 +339,6 @@ class GameClient : Game
             devicemanager.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height / 2;
         }
         devicemanager.ApplyChanges();
-    }
-    string Paste()
-    {
-        if (!OpenClipboard(IntPtr.Zero))
-        {
-            return null!;
-        }
-        try
-        {
-            IntPtr address = GetClipboardData(13);
-            IntPtr lockedaddress = GlobalLock(address);
-            if(lockedaddress == IntPtr.Zero)
-            {
-                return null!;
-            }
-            try
-            {
-                return Marshal.PtrToStringUni(lockedaddress)!;
-            }
-            finally
-            {
-                GlobalUnlock(address);
-            }
-        }
-        finally
-        {
-            CloseClipboard();
-        }
     }
     async Task MovementPacketsPlayer()
     {
@@ -1822,9 +1779,9 @@ class GameClient : Game
     }
     void LoadSettings()
     {
-        string userspath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        string folderpath = userspath + @"\AppData\Local\BallSeek";
-        string settingspath = folderpath + @"\settings.txt";
+        string userspath = Platform.Global.GetUserPath();
+        string folderpath = Platform.Global.GetFolderPath();
+        string settingspath = Platform.Global.GetSettingsPath();
         if (!Directory.Exists(folderpath))
         {
             Directory.CreateDirectory(folderpath);
@@ -1865,9 +1822,9 @@ class GameClient : Game
             }
             index++;
         }
-        string userspath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        string folderpath = userspath + @"\AppData\Local\BallSeek";
-        string settingspath = folderpath + @"\settings.txt";
+        string userspath = Platform.Global.GetUserPath();
+        string folderpath = Platform.Global.GetFolderPath();
+        string settingspath = Platform.Global.GetSettingsPath();
         File.WriteAllText(settingspath, content);
     }
     Matrix GetUIMatrix()
