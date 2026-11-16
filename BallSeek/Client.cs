@@ -74,6 +74,7 @@ class GameClient : Game
         public bool matchstarted;
         public bool visitor;
         public Camera camera = new Camera();
+        public bool keepalived;
     }
     class Empty
     {
@@ -394,6 +395,21 @@ class GameClient : Game
                 }
             }
             await Task.Delay(50, source.Token);
+        }
+    }
+    async Task KeepAlivePlayer()
+    {
+        while (true)
+        {
+            source.Token.ThrowIfCancellationRequested();
+            me.keepalived = false;
+            if(me.client.Connected)
+               me.client.GetStream().Write(Protocol.Client.SendKeepAlivePacket(false));
+            await Task.Delay(10000, source.Token);
+            if (!me.keepalived)
+            {
+                KickedFromMatch("Превышено время ожидания");
+            }
         }
     }
     void PacketManager()
@@ -726,6 +742,10 @@ class GameClient : Game
                     if (me.client.Connected)
                         me.client.GetStream().Write(Protocol.Client.SendKeepAlivePacket(true));
                 }
+                else
+                {
+                    me.keepalived = true;
+                }
                     break;
                 case 22:
                 byte roleid = (byte)stream.ReadByte();
@@ -963,6 +983,7 @@ class GameClient : Game
            me.client.GetStream().Write(Protocol.Client.JoinServerPacket(General.version));
         _ = Task.Run(PacketManager);
         _ = Task.Run(MovementPacketsPlayer);
+        _ = Task.Run(KeepAlivePlayer);
     }
     void ToScene(byte scenenumber)
     {
@@ -1543,19 +1564,19 @@ class GameClient : Game
                             {
                                 if (!me.viewingcamera)
                                 {
-                                    if (Keyboard.GetState().IsKeyDown(Keys.W))
+                                    if (Keyboard.GetState().IsKeyDown(Keys.Up))
                                     {
                                         me.position.Y -= 300f * deltaTime;
                                     }
-                                    if (Keyboard.GetState().IsKeyDown(Keys.S))
+                                    if (Keyboard.GetState().IsKeyDown(Keys.Down))
                                     {
                                         me.position.Y += 300f * deltaTime;
                                     }
-                                    if (Keyboard.GetState().IsKeyDown(Keys.A))
+                                    if (Keyboard.GetState().IsKeyDown(Keys.Left))
                                     {
                                         me.position.X -= 300f * deltaTime;
                                     }
-                                    if (Keyboard.GetState().IsKeyDown(Keys.D))
+                                    if (Keyboard.GetState().IsKeyDown(Keys.Right))
                                     {
                                         me.position.X += 300f * deltaTime;
                                     }
@@ -1566,19 +1587,19 @@ class GameClient : Game
                 }
                 else
                 {
-                    if (Keyboard.GetState().IsKeyDown(Keys.W))
+                    if (Keyboard.GetState().IsKeyDown(Keys.Up))
                     {
                         me.camera.position.Y -= 600f * deltaTime;
                     }
-                    if (Keyboard.GetState().IsKeyDown(Keys.S))
+                    if (Keyboard.GetState().IsKeyDown(Keys.Down))
                     {
                         me.camera.position.Y += 600f * deltaTime;
                     }
-                    if (Keyboard.GetState().IsKeyDown(Keys.A))
+                    if (Keyboard.GetState().IsKeyDown(Keys.Left))
                     {
                         me.camera.position.X -= 600f * deltaTime;
                     }
-                    if (Keyboard.GetState().IsKeyDown(Keys.D))
+                    if (Keyboard.GetState().IsKeyDown(Keys.Right))
                     {
                         me.camera.position.X += 600f * deltaTime;
                     }
@@ -1588,19 +1609,19 @@ class GameClient : Game
             {
                 if (me.visitor)
                 {
-                    if (Keyboard.GetState().IsKeyDown(Keys.W))
+                    if (Keyboard.GetState().IsKeyDown(Keys.Up))
                     {
                         me.camera.position.Y -= 600f * deltaTime;
                     }
-                    if (Keyboard.GetState().IsKeyDown(Keys.S))
+                    if (Keyboard.GetState().IsKeyDown(Keys.Down))
                     {
                         me.camera.position.Y += 600f * deltaTime;
                     }
-                    if (Keyboard.GetState().IsKeyDown(Keys.A))
+                    if (Keyboard.GetState().IsKeyDown(Keys.Left))
                     {
                         me.camera.position.X -= 600f * deltaTime;
                     }
-                    if (Keyboard.GetState().IsKeyDown(Keys.D))
+                    if (Keyboard.GetState().IsKeyDown(Keys.Right))
                     {
                         me.camera.position.X += 600f * deltaTime;
                     }
@@ -1662,7 +1683,6 @@ class GameClient : Game
             }
             if (me.haveplayer) // Наш силуэт
             {
-               
                 if (!me.placingcamera)
                 {
                    if(me.texture != null)
@@ -1689,7 +1709,8 @@ class GameClient : Game
             switch (scene)
             {
                 case 0:
-                    batch.Draw(General.scenecontentmanager.logo, Vector2.Zero, null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(General.scenecontentmanager.logo.Width / 2, General.scenecontentmanager.logo.Height / 2), logosize, SpriteEffects.None, 0f);
+                    if(General.scenecontentmanager.logo != null)
+                       batch.Draw(General.scenecontentmanager.logo, Vector2.Zero, null, Microsoft.Xna.Framework.Color.White, 0f, new Vector2(General.scenecontentmanager.logo.Width / 2, General.scenecontentmanager.logo.Height / 2), logosize, SpriteEffects.None, 0f);
                     break;
                 case 2:
                     if(me != null)
@@ -1768,7 +1789,7 @@ class GameClient : Game
             }
             else
             {
-                savedfps = fps;
+                savedfps = Math.Clamp(fps, 0, int.Parse(settings["fps"].ToString()!) == -1 ? int.MaxValue : int.Parse(settings["fps"].ToString()!));
                 fps = 0;
                 seconds = 0f;
             }

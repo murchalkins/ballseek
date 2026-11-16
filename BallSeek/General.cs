@@ -6,5 +6,5 @@ class General
     public static GameClient gameclient = null!;
 
     // Версия
-    public static readonly int version = 4;
+    public const int version = 4;
 }

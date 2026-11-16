@@ -90,7 +90,7 @@ class Server
                 Player player = players[i];
                 if (player.playerinfo != null)
                 {
-                    KickPlayer(players[i], "Создатель вышел из сервера", false);
+                    KickPlayer(players[i], "Создатель вышел из сервера");
                 }
             }
         }
@@ -524,59 +524,50 @@ class Server
     {
         return authorizedplayers;
     }
-    public void KickPlayer(Player player, string reason, bool withlist)
+    public void KickPlayer(Player player, string? reason)
     {
-        if (player.client.Connected)
-            player.client.GetStream().Write(Protocol.Server.KickPlayerPacket(reason));
-        if (withlist)
-        {
-            RemovePlayer(player);
-        }
-        else
+        if (reason != null)
         {
             if (player.client.Connected)
-                player.client.Close();
+                player.client.GetStream().Write(Protocol.Server.KickPlayerPacket(reason));
         }
-    }
-    void RemovePlayer(Player player)
-    {
-            if (player.playerinfo != null)
+        if (player.playerinfo != null)
+        {
+            if (!player.playerinfo.visitor)
             {
-                if (!player.playerinfo.visitor)
+                lock (playerslock)
                 {
-                    lock (playerslock)
+                    for (int i = 0; i < players.Count; i++)
                     {
-                        for (int i = 0; i < players.Count; i++)
+                        if (players[i].playerinfo == null) continue;
+                        if (players[i] != player)
                         {
-                            if (players[i].playerinfo == null) continue;
-                            if (players[i] != player)
+                            if (player.playerinfo.disguised)
                             {
-                                if (player.playerinfo.disguised)
+                                if (players[i].playerinfo.roleid == 1)
                                 {
-                                    if (players[i].playerinfo.roleid == 1)
+                                    if (murderervision.Contains(player.playerinfo.id))
                                     {
-                                        if (murderervision.Contains(player.playerinfo.id))
-                                        {
-                                            if (players[i].client.Connected)
-                                                players[i].client.GetStream().Write(Protocol.Server.DestroyPlayerPacket(player.playerinfo.id));
-                                        }
+                                        if (players[i].client.Connected)
+                                            players[i].client.GetStream().Write(Protocol.Server.DestroyPlayerPacket(player.playerinfo.id));
                                     }
                                 }
-                                else
-                                {
-                                    if (players[i].client.Connected)
-                                        players[i].client.GetStream().Write(Protocol.Server.DestroyPlayerPacket(player.playerinfo.id));
-                                }
+                            }
+                            else
+                            {
+                                if (players[i].client.Connected)
+                                    players[i].client.GetStream().Write(Protocol.Server.DestroyPlayerPacket(player.playerinfo.id));
                             }
                         }
                     }
                 }
-                authorizedplayers--;
             }
-            lock (playerslock)
-            {
-                players.Remove(player);
-            }
+            authorizedplayers--;
+        }
+        lock (playerslock)
+        {
+            players.Remove(player);
+        }
         if (player.client.Connected)
             player.client.Close();
     }
@@ -599,10 +590,10 @@ class Server
                 player.playerinfo.keepalived = false;
                 if (player.client.Connected)
                     player.client.GetStream().Write(Protocol.Server.SendKeepAlivePacket(true));
-                await Task.Delay(10000);
+                await Task.Delay(10000, source.Token);
                 if (!player.playerinfo.keepalived)
                 {
-                    KickPlayer(player, "Превышено время ожидания", true);
+                    KickPlayer(player, "Превышено время ожидания");
                     return;
                 }
             }
@@ -698,7 +689,7 @@ class Server
         await Task.Delay(2000, source.Token);
         if (player.playerinfo == null)
         {
-           RemovePlayer(player);
+           KickPlayer(player, null);
         }
     }
     void PlayerPacketHandler(Player player)
@@ -709,12 +700,12 @@ class Server
                 int packetlength = StreamReader.ReadInt(stream);
                 if (packetlength == -1)
                 {
-                    RemovePlayer(player);
+                    KickPlayer(player, null);
                     return;
                 }
                 if (packetlength > 13)
                 {
-                    KickPlayer(player, "Недопустимые пакеты", true);
+                    KickPlayer(player, "Недопустимые пакеты");
                     return;
                 }
                ReadPacket(packetlength, stream, player);
@@ -934,14 +925,14 @@ class Server
                 victim.playerinfo.died = true;
                 break;
                 case 5:
-                    RemovePlayer(player);
+                    KickPlayer(player, null);
                     break;
                 case 6:
                 if (player.playerinfo != null) break;
                     int clientversion = StreamReader.ReadInt(stream);
                     if (clientversion < General.version || clientversion > General.version)
                     {
-                        KickPlayer(player, "Другая версия клиента", true);
+                        KickPlayer(player, "Другая версия клиента");
                         break;
                     }
                     lock (playerslock)
@@ -955,6 +946,11 @@ class Server
                 if (server)
                 {
                     player.playerinfo.keepalived = true;
+                }
+                else
+                {
+                    if(player.client.Connected)
+                       player.client.GetStream().Write(Protocol.Server.SendKeepAlivePacket(false));
                 }
                 break;
             case 26:
