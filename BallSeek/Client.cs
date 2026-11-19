@@ -356,16 +356,14 @@ class GameClient : Game
                         {
                             if (me.oldposition != me.position)
                             {
-                                if (me.client.Connected)
-                                    me.client.GetStream().Write(Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, false));
+                                PushPacket<Protocol.Client.TransformPositionPlayerPacket>(me.client, Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, false));
                                 me.oldposition = me.position;
                             }
                         }
                     }
                     if (me.oldrotation != me.rotation)
                     {
-                        if (me.client.Connected)
-                            me.client.GetStream().Write(Protocol.Client.SendTransformRotationPlayerPacket(me.rotation, false));
+                        PushPacket<Protocol.Client.TransformRotationPlayerPacket>(me.client, Protocol.Client.SendTransformRotationPlayerPacket(me.rotation, false));
                         me.oldrotation = me.rotation;
                     }
                 }
@@ -379,16 +377,14 @@ class GameClient : Game
                             {
                                 if (me.oldposition != me.position)
                                 {
-                                    if (me.client.Connected)
-                                        me.client.GetStream().Write(Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, false));
+                                    PushPacket<Protocol.Client.TransformPositionPlayerPacket>(me.client, Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, false));
                                     me.oldposition = me.position;
                                 }
                             }
                         }
                         if (me.oldrotation != me.rotation)
                         {
-                            if (me.client.Connected)
-                                me.client.GetStream().Write(Protocol.Client.SendTransformRotationPlayerPacket(me.rotation, false));
+                            PushPacket<Protocol.Client.TransformRotationPlayerPacket>(me.client, Protocol.Client.SendTransformRotationPlayerPacket(me.rotation, false));
                             me.oldrotation = me.rotation;
                         }
                     }
@@ -403,8 +399,7 @@ class GameClient : Game
         {
             source.Token.ThrowIfCancellationRequested();
             me.keepalived = false;
-            if(me.client.Connected)
-               me.client.GetStream().Write(Protocol.Client.SendKeepAlivePacket(false));
+            PushPacket<Protocol.Client.KeepAlivePacket>(me.client, Protocol.Client.SendKeepAlivePacket(false));
             await Task.Delay(10000, source.Token);
             if (!me.keepalived)
             {
@@ -668,7 +663,8 @@ class GameClient : Game
                     break;
                 case 16:
                     byte colorid = (byte)stream.ReadByte();
-                    string title = StreamReader.ReadString(stream);
+                    byte symbolslength = (byte)stream.ReadByte();
+                    string title = StreamReader.ReadString(stream, symbolslength);
                     if(title == "")
                     {
                         LeaveMatch(false);
@@ -732,15 +728,20 @@ class GameClient : Game
                     }
                     break;
                 case 20:
-                    string reason = StreamReader.ReadString(stream);
-                    KickedFromMatch(reason);
+                byte lengthsymbols = (byte)stream.ReadByte();
+                    string reason = StreamReader.ReadString(stream, lengthsymbols);
+                if (reason == "")
+                {
+                    LeaveMatch(false);
+                    break;
+                }
+                KickedFromMatch(reason);
                     break;
                 case 21:
                 bool server = StreamReader.ReadBool(stream);
                 if (server)
                 {
-                    if (me.client.Connected)
-                        me.client.GetStream().Write(Protocol.Client.SendKeepAlivePacket(true));
+                    PushPacket<Protocol.Client.KeepAlivePacket>(me.client, Protocol.Client.SendKeepAlivePacket(true));
                 }
                 else
                 {
@@ -928,8 +929,7 @@ class GameClient : Game
     {
         if (!kicked)
         {
-            if (me.client.Connected)
-                me.client.GetStream().Write(Protocol.Client.LeaveServerPacket());
+            PushPacket<Protocol.Client.LeaveServerPacket>(me.client, Protocol.Client.SendLeaveServerPacket());
         }
         if (me.client.Connected)
             me.client.Close();
@@ -979,8 +979,7 @@ class GameClient : Game
         me = new PlayerMe();
         me.client = client;
         ToScene(2);
-        if(me.client.Connected)
-           me.client.GetStream().Write(Protocol.Client.JoinServerPacket(General.version));
+        PushPacket<Protocol.Client.JoinServerPacket>(me.client, Protocol.Client.SendJoinServerPacket(General.version));
         _ = Task.Run(PacketManager);
         _ = Task.Run(MovementPacketsPlayer);
         _ = Task.Run(KeepAlivePlayer);
@@ -1073,16 +1072,14 @@ class GameClient : Game
             me.color = new Microsoft.Xna.Framework.Color(Microsoft.Xna.Framework.Color.DarkSlateGray.R, Microsoft.Xna.Framework.Color.DarkSlateGray.G, Microsoft.Xna.Framework.Color.DarkSlateGray.B, (byte)5);
             GetButtonById(2).text.text = "Появиться";
             me.oldposition = me.position;
-            if (me.client.Connected)
-               me.client.GetStream().Write(Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, false));
+            PushPacket<Protocol.Client.TransformPositionPlayerPacket>(me.client, Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, false));
         }
         else
         {
             me.color = Microsoft.Xna.Framework.Color.White;
             GetButtonById(2).text.text = "Скрыться";
         }
-        if (me.client.Connected)
-            me.client.GetStream().Write(Protocol.Client.SwitchDisguisePlayerPacket(boolmake));
+        PushPacket<Protocol.Client.SwitchDisguisePlayerPacket>(me.client, Protocol.Client.SendSwitchDisguisePlayerPacket(boolmake));
     }
     void Kill(Player player)
     {
@@ -1090,11 +1087,8 @@ class GameClient : Game
         {
             me.position = player.position;
             me.oldposition = player.position;
-            if (me.client.Connected)
-            {
-                me.client.GetStream().Write(Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, true));
-                me.client.GetStream().Write(Protocol.Client.KillPlayerPacket(player.id));
-            }
+            PushPacket<Protocol.Client.TransformPositionPlayerPacket>(me.client, Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, true));
+            PushPacket<Protocol.Client.KillPlayerPacket>(me.client, Protocol.Client.SendKillPlayerPacket(player.id));
         }
     }
     Player GetTarget()
@@ -1286,8 +1280,7 @@ class GameClient : Game
                         if (me.placingcamera)
                         {
                             me.cameraposition = me.camera.position;
-                            if (me.client!.Connected)
-                                me.client!.GetStream().Write(Protocol.Client.PlaceCameraPacket(me.cameraposition.Value.X, me.cameraposition.Value.Y));
+                            PushPacket<Protocol.Client.PlaceCameraPacket>(me.client, Protocol.Client.SendPlaceCameraPacket(me.cameraposition.Value.X, me.cameraposition.Value.Y));
                             me.placingcamera = false;
                             me.camera.position = Vector2.Zero;
                         }
@@ -1353,21 +1346,15 @@ class GameClient : Game
                                     {
                                         me!.viewingcamera = false;
                                         me.camera.position = me.position;
-                                        if (me.client!.Connected)
-                                        {
-                                            me.client.GetStream().Write(Protocol.Client.UseCameraPacket(false));
-                                        }
+                                        PushPacket<Protocol.Client.UseCameraPacket>(me.client, Protocol.Client.SendUseCameraPacket(false));
                                     }
                                     else
                                     {                                   
                                         me!.viewingcamera = true;
                                         me.rotation = 0f;
                                         me.oldrotation = 0f;
-                                        if (me.client!.Connected)
-                                        {
-                                            me.client.GetStream().Write(Protocol.Client.SendTransformRotationPlayerPacket(me.rotation, true));
-                                            me.client.GetStream().Write(Protocol.Client.UseCameraPacket(true));
-                                        }
+                                        PushPacket<Protocol.Client.TransformRotationPlayerPacket>(me.client, Protocol.Client.SendTransformRotationPlayerPacket(me.rotation, true));
+                                        PushPacket<Protocol.Client.UseCameraPacket>(me.client, Protocol.Client.SendUseCameraPacket(true));
                                     }
                                     return;
                                 }
@@ -1375,10 +1362,7 @@ class GameClient : Game
                                 {
                                     me!.doorcooldown = true;
                                     GetButtonById(6).active = false;
-                                    if (me.client!.Connected)
-                                    {
-                                        me.client.GetStream().Write(Protocol.Client.CloseDoorPacket(me.doorposition!.Value.X, me.doorposition.Value.Y));
-                                    }
+                                    PushPacket<Protocol.Client.CloseDoorPacket>(me.client, Protocol.Client.SendCloseDoorPacket(me.doorposition!.Value.X, me.doorposition.Value.Y));
                                     return;
                                 }
                                 break;
@@ -1855,5 +1839,11 @@ class GameClient : Game
     Matrix GetWorldMatrix(Camera camera)
     {
         return Matrix.CreateTranslation(new Vector3(-camera.position.X, -camera.position.Y, 0f)) * Matrix.CreateScale(new Vector3(GraphicsDevice.Viewport.Width / 1920f, GraphicsDevice.Viewport.Height / 1080f, 1f)) * Matrix.CreateTranslation(GraphicsDevice.Viewport.Width / 2, GraphicsDevice.Viewport.Height / 2, 0f);
+    }
+    unsafe void PushPacket<T>(TcpClient client, T t) where T : unmanaged
+    {
+        ReadOnlySpan<byte> packet = new ReadOnlySpan<byte>(&t, sizeof(T));
+        if (client.Connected)
+            client.GetStream().Write(packet);
     }
 }

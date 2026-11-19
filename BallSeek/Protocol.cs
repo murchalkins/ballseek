@@ -1,257 +1,498 @@
-using static Protocol;
+
+using System.Runtime.InteropServices;
 
 class Protocol
 {
     public class Client
     {
-        public static byte[] SendTransformPositionPlayerPacket(float x, float y, bool teleport)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct TransformPositionPlayerPacket
         {
-            byte[] packet = new byte[13];
-            Converter.IntToBytes(1).CopyTo(packet, 0);
-            Converter.FloatToBytes(x).CopyTo(packet, 4);
-            Converter.FloatToBytes(y).CopyTo(packet, 8);
-            packet[12] = Converter.BoolToByte(teleport);
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public float x;
+            public float y;
+            public bool teleport;
         }
-        public static byte[] SendTransformRotationPlayerPacket(float rotation, bool teleport)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct TransformRotationPlayerPacket
         {
-            byte[] packet = new byte[9];
-            Converter.IntToBytes(2).CopyTo(packet, 0);
-            Converter.FloatToBytes(rotation).CopyTo(packet, 4);
-            packet[8] = Converter.BoolToByte(teleport);
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public float rotation;
+            public bool teleport;
         }
-        public static byte[] SwitchDisguisePlayerPacket(bool switcher)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct SwitchDisguisePlayerPacket
         {
-            byte[] packet = new byte[5];
-            Converter.IntToBytes(3).CopyTo(packet, 0);
-            packet[4] = Converter.BoolToByte(switcher);
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public bool switcher;
         }
-        public static byte[] KillPlayerPacket(byte id)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct KillPlayerPacket
         {
-            byte[] packet = new byte[5];
-            Converter.IntToBytes(4).CopyTo(packet, 0);
-            packet[4] = id;
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public byte playerid;
         }
-        public static byte[] LeaveServerPacket()
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct LeaveServerPacket
         {
-            byte[] packet = new byte[4];
-            Converter.IntToBytes(5).CopyTo(packet, 0);
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
         }
-        public static byte[] JoinServerPacket(int version)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct JoinServerPacket
         {
-            byte[] packet = new byte[8];
-            Converter.IntToBytes(6).CopyTo(packet, 0);
-            Converter.IntToBytes(version).CopyTo(packet, 4);
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public int protocolversion;
         }
-        public static byte[] PlaceCameraPacket(float x, float y)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct PlaceCameraPacket
         {
-            byte[] packet = new byte[12];
-            Converter.IntToBytes(26).CopyTo(packet, 0);
-            Converter.FloatToBytes(x).CopyTo(packet, 4);
-            Converter.FloatToBytes(y).CopyTo(packet, 8);
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public float x;
+            public float y;
         }
-        public static byte[] UseCameraPacket(bool use)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct UseCameraPacket
         {
-            byte[] packet = new byte[5];
-            Converter.IntToBytes(27).CopyTo(packet, 0);
-            packet[4] = Converter.BoolToByte(use);
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public bool use;
         }
-        public static byte[] CloseDoorPacket(float x, float y)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct CloseDoorPacket
         {
-            byte[] packet = new byte[12];
-            Converter.IntToBytes(28).CopyTo(packet, 0);
-            Converter.FloatToBytes(x).CopyTo(packet, 4);
-            Converter.FloatToBytes(y).CopyTo(packet, 8);
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public float x;
+            public float y;
         }
-        public static byte[] SendKeepAlivePacket(bool server)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct KeepAlivePacket
         {
-            byte[] packet = new byte[5];
-            Converter.IntToBytes(7).CopyTo(packet, 0);
-            packet[4] = Converter.BoolToByte(server);
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public bool server;
+        }
+        public static TransformPositionPlayerPacket SendTransformPositionPlayerPacket(float x, float y, bool teleport)
+        {
+            TransformPositionPlayerPacket packet = new TransformPositionPlayerPacket();
+            packet.length = 13;
+            packet.id = 1;
+            packet.x = x;
+            packet.y = y;
+            packet.teleport = teleport;
+            return packet;
+        }
+        public static TransformRotationPlayerPacket SendTransformRotationPlayerPacket(float rotation, bool teleport)
+        {
+            TransformRotationPlayerPacket packet = new TransformRotationPlayerPacket();
+            packet.length = 9;
+            packet.id = 2;
+            packet.rotation = rotation;
+            packet.teleport = teleport;
+            return packet;
+        }
+        public static SwitchDisguisePlayerPacket SendSwitchDisguisePlayerPacket(bool switcher)
+        {
+            SwitchDisguisePlayerPacket packet = new SwitchDisguisePlayerPacket();
+            packet.length = 5;
+            packet.id = 3;
+            packet.switcher = switcher;
+            return packet;
+        }
+        public static KillPlayerPacket SendKillPlayerPacket(byte id)
+        {
+            KillPlayerPacket packet = new KillPlayerPacket();
+            packet.length = 5;
+            packet.id = 4;
+            packet.playerid = id;
+            return packet;
+        }
+        public static LeaveServerPacket SendLeaveServerPacket()
+        {
+            LeaveServerPacket packet = new LeaveServerPacket();
+            packet.length = 4;
+            packet.id = 5;
+            return packet;
+        }
+        public static JoinServerPacket SendJoinServerPacket(int version)
+        {
+            JoinServerPacket packet = new JoinServerPacket();
+            packet.length = 8;
+            packet.id = 6;
+            packet.protocolversion = version;
+            return packet;
+        }
+        public static PlaceCameraPacket SendPlaceCameraPacket(float x, float y)
+        {
+            PlaceCameraPacket packet = new PlaceCameraPacket();
+            packet.length = 12;
+            packet.id = 26;
+            packet.x = x;
+            packet.y = y;
+            return packet;
+        }
+        public static UseCameraPacket SendUseCameraPacket(bool use)
+        {
+            UseCameraPacket packet = new UseCameraPacket();
+            packet.length = 5;
+            packet.id = 27;
+            packet.use = use;
+            return packet;
+        }
+        public static CloseDoorPacket SendCloseDoorPacket(float x, float y)
+        {
+            CloseDoorPacket packet = new CloseDoorPacket();
+            packet.length = 12;
+            packet.id = 28;
+            packet.x = x;
+            packet.y = y;
+            return packet;
+        }
+        public static KeepAlivePacket SendKeepAlivePacket(bool server)
+        {
+            KeepAlivePacket packet = new KeepAlivePacket();
+            packet.length = 5;
+            packet.id = 7;
+            packet.server = server;
+            return packet;
         }
     }
     public class Server
     {
-        public static byte[] InterpolateTransformPositionPlayerPacket(byte id, float x, float y)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct InterpolateTransformPositionPlayerPacket
         {
-            byte[] packet = new byte[13];
-            Converter.IntToBytes(8).CopyTo(packet, 0);
-            Converter.FloatToBytes(x).CopyTo(packet, 4);
-            Converter.FloatToBytes(y).CopyTo(packet, 8);
-            packet[12] = id;
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public float x;
+            public float y;
+            public byte playerid;
         }
-        public static byte[] SetTransformPositionPlayerPacket(byte id, float x, float y)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct SetTransformPositionPlayerPacket
         {
-            byte[] packet = new byte[13];
-            Converter.IntToBytes(23).CopyTo(packet, 0);
-            Converter.FloatToBytes(x).CopyTo(packet, 4);
-            Converter.FloatToBytes(y).CopyTo(packet, 8);
-            packet[12] = id;
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public float x;
+            public float y;
+            public byte playerid;
         }
-        public static byte[] InterpolateTransformRotationPlayerPacket(byte id, float rotation)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct InterpolateTransformRotationPlayerPacket
         {
-            byte[] packet = new byte[9];
-            Converter.IntToBytes(9).CopyTo(packet, 0);
-            Converter.FloatToBytes(rotation).CopyTo(packet, 4);
-            packet[8] = id;
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public float rotation;
+            public byte playerid;
         }
-        public static byte[] SetTransformRotationPlayerPacket(byte id, float rotation)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct SetTransformRotationPlayerPacket
         {
-            byte[] packet = new byte[9];
-            Converter.IntToBytes(26).CopyTo(packet, 0);
-            Converter.FloatToBytes(rotation).CopyTo(packet, 4);
-            packet[8] = id;
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public float rotation;
+            public byte playerid;
         }
-        public static byte[] DestroyPlayerPacket(byte id)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct DestroyPlayerPacket
         {
-            byte[] packet = new byte[5];
-            Converter.IntToBytes(10).CopyTo(packet, 0);
-            packet[4] = id;
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public byte playerid;
         }
-        public static byte[] InstantiatePlayerPacket(byte id, float x, float y, float rotation, byte state)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct InstantiatePlayerPacket
         {
-            byte[] packet = new byte[18];
-            Converter.IntToBytes(11).CopyTo(packet, 0);
-            Converter.FloatToBytes(x).CopyTo(packet, 4);
-            Converter.FloatToBytes(y).CopyTo(packet, 8);
-            Converter.FloatToBytes(rotation).CopyTo(packet, 12);
-            packet[16] = state;
-            packet[17] = id;
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public float x;
+            public float y;
+            public float rotation;
+            public byte stateid;
+            public byte playerid;
         }
-        public static byte[] SetStatePlayerPacket(byte id, byte state)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct SetStatePlayerPacket
         {
-            byte[] packet = new byte[6];
-            Converter.IntToBytes(12).CopyTo(packet, 0);
-            packet[4] = state;
-            packet[5] = id;
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public byte stateid;
+            public byte playerid;
         }
-        public static byte[] StartMatchPacket()
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct StartMatchPacket
         {
-            byte[] packet = new byte[4];
-            Converter.IntToBytes(13).CopyTo(packet, 0);
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
         }
-        public static byte[] SetFirstDataPacket(byte id, bool startedmatch)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct SetFirstDataPacket
         {
-            byte[] packet = new byte[6];
-            Converter.IntToBytes(14).CopyTo(packet, 0);
-            packet[4] = id;
-            packet[5] = Converter.BoolToByte(startedmatch);
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public byte playerid;
+            public bool matchstarted;
         }
-        public static byte[] EndMatchPacket()
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct EndMatchPacket
         {
-            byte[] packet = new byte[4];
-            Converter.IntToBytes(15).CopyTo(packet, 0);
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
         }
-        public static byte[] SendTitlePacket(string title, byte colorid)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct TitlePacket
         {
-            byte[] stringarray = BuildStringForPacket(title);
-            byte[] packet = new byte[5 + stringarray.Length];
-            Converter.IntToBytes(16).CopyTo(packet, 0);
-            packet[4] = colorid;
-            stringarray.CopyTo(packet, 5);
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public byte colorid;
+            public byte symbolslength;
         }
-        public static byte[] SetMatchTimePacket(int time)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct SetMatchTimePacket
         {
-            byte[] packet = new byte[8];
-            Converter.IntToBytes(17).CopyTo(packet, 0);
-            Converter.IntToBytes(time).CopyTo(packet, 4);
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public int seconds;
         }
-        public static byte[] SendSoundPacket(byte id)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct SoundPacket
         {
-            byte[] packet = new byte[5];
-            Converter.IntToBytes(18).CopyTo(packet, 0);
-            packet[4] = id;
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public byte soundid;
         }
-        public static byte[] SetHolidayPacket(byte id)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct SetHolidayPacket
         {
-            byte[] packet = new byte[5];
-            Converter.IntToBytes(19).CopyTo(packet, 0);
-            packet[4] = id;
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public byte holidayid;
         }
-        public static byte[] KickPlayerPacket(string reason)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct KickPlayerPacket
         {
-            byte[] stringarray = BuildStringForPacket(reason);
-            byte[] packet = new byte[4 + stringarray.Length];
-            Converter.IntToBytes(20).CopyTo(packet, 0);
-            stringarray.CopyTo(packet, 4);
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public byte symbolslength;
         }
-        public static byte[] SetRolePlayerPacket(byte roleid, byte subroleid, byte playerid)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct KeepAlivePacket
         {
-            byte[] packet = new byte[7];
-            Converter.IntToBytes(22).CopyTo(packet, 0);
-            packet[4] = roleid;
-            packet[5] = subroleid;
-            packet[6] = playerid;
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public bool server;
         }
-        public static byte[] InstantiateCreatedObjectPacket(float x, float y, byte id, byte type)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct SetRolePlayerPacket
         {
-            byte[] packet = new byte[14];
-            Converter.IntToBytes(24).CopyTo(packet, 0);
-            Converter.FloatToBytes(x).CopyTo(packet, 4);
-            Converter.FloatToBytes(y).CopyTo(packet, 8);
-            packet[12] = id;
-            packet[13] = type;
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public byte roleid;
+            public byte rolesubid;
+            public byte playerid;
         }
-        public static byte[] DestroyCreatedObjectPacket(byte id)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct InstantiateCreatedObjectPacket
         {
-            byte[] packet = new byte[5];
-            Converter.IntToBytes(25).CopyTo(packet, 0);
-            packet[4] = id;
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public float x;
+            public float y;
+            public byte objectid;
+            public byte objecttype;
         }
-        public static byte[] ClearCloseDoorCooldownPacket()
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct DestroyCreatedObjectPacket
         {
-            byte[] packet = new byte[4];
-            Converter.IntToBytes(29).CopyTo(packet, 0);
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
+            public byte objectid;
         }
-        public static byte[] SendKeepAlivePacket(bool server)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct ClearCloseDoorCooldownPacket
         {
-            byte[] packet = new byte[5];
-            Converter.IntToBytes(21).CopyTo(packet, 0);
-            packet[4] = Converter.BoolToByte(server);
-            return BuildPacket(packet);
+            public int length; // Длина
+            public int id;
         }
-    }
-    static byte[] BuildPacket(byte[] packet)
-    {
-        byte[] packets = new byte[packet.Length + 4];
-        Converter.IntToBytes(packet.Length).CopyTo(packets, 0);
-        packet.CopyTo(packets, 4);
-        return packets;
-    }
-    static byte[] BuildStringForPacket(string value)
-    {
-        byte[] byteschars = Converter.StringToBytes(value);
-        byte[] packets = new byte[byteschars.Length + 4];
-        Converter.IntToBytes(byteschars.Length).CopyTo(packets, 0);
-        byteschars.CopyTo(packets, 4);
-        return packets;
+        public static InterpolateTransformPositionPlayerPacket SendInterpolateTransformPositionPlayerPacket(byte id, float x, float y)
+        {
+            InterpolateTransformPositionPlayerPacket packet = new InterpolateTransformPositionPlayerPacket();
+            packet.length = 13;
+            packet.id = 8;
+            packet.x = x;
+            packet.y = y;
+            packet.playerid = id;
+            return packet;
+        }
+        public static SetTransformPositionPlayerPacket SendSetTransformPositionPlayerPacket(byte id, float x, float y)
+        {
+            SetTransformPositionPlayerPacket packet = new SetTransformPositionPlayerPacket();
+            packet.length = 13;
+            packet.id = 23;
+            packet.x = x;
+            packet.y = y;
+            packet.playerid = id;
+            return packet;
+        }
+        public static InterpolateTransformRotationPlayerPacket SendInterpolateTransformRotationPlayerPacket(byte id, float rotation)
+        {
+            InterpolateTransformRotationPlayerPacket packet = new InterpolateTransformRotationPlayerPacket();
+            packet.length = 9;
+            packet.id = 9;
+            packet.rotation = rotation;
+            packet.playerid = id;
+            return packet;
+        }
+        public static SetTransformRotationPlayerPacket SendSetTransformRotationPlayerPacket(byte id, float rotation)
+        {
+            SetTransformRotationPlayerPacket packet = new SetTransformRotationPlayerPacket();
+            packet.length = 9;
+            packet.id = 26;
+            packet.rotation = rotation;
+            packet.playerid = id;
+            return packet;
+        }
+        public static DestroyPlayerPacket SendDestroyPlayerPacket(byte id)
+        {
+            DestroyPlayerPacket packet = new DestroyPlayerPacket();
+            packet.length = 5;
+            packet.id = 10;
+            packet.playerid = id;
+            return packet;
+        }
+        public static InstantiatePlayerPacket SendInstantiatePlayerPacket(byte id, float x, float y, float rotation, byte state)
+        {
+            InstantiatePlayerPacket packet = new InstantiatePlayerPacket();
+            packet.length = 18;
+            packet.id = 11;
+            packet.x = x;
+            packet.y = y;
+            packet.rotation = rotation;
+            packet.stateid = state;
+            packet.playerid = id;
+            return packet;
+        }
+        public static SetStatePlayerPacket SendSetStatePlayerPacket(byte id, byte state)
+        {
+            SetStatePlayerPacket packet = new SetStatePlayerPacket();
+            packet.length = 6;
+            packet.id = 12;
+            packet.stateid = state;
+            packet.playerid = id;
+            return packet;
+        }
+        public static StartMatchPacket SendStartMatchPacket()
+        {
+            StartMatchPacket packet = new StartMatchPacket();
+            packet.length = 4;
+            packet.id = 13;
+            return packet;
+        }
+        public static SetFirstDataPacket SendSetFirstDataPacket(byte id, bool startedmatch)
+        {
+            SetFirstDataPacket packet = new SetFirstDataPacket();
+            packet.length = 6;
+            packet.id = 14;
+            packet.playerid = id;
+            packet.matchstarted = startedmatch;
+            return packet;
+        }
+        public static EndMatchPacket SendEndMatchPacket()
+        {
+            EndMatchPacket packet = new EndMatchPacket();
+            packet.length = 4;
+            packet.id = 15;
+            return packet;
+        }
+        public static TitlePacket SendTitlePacket(byte colorid)
+        {
+            TitlePacket packet = new TitlePacket();
+            packet.length = 6;
+            packet.id = 16;
+            packet.colorid = colorid;
+            return packet;
+        }
+        public static SetMatchTimePacket SendSetMatchTimePacket(int time)
+        {
+            SetMatchTimePacket packet = new SetMatchTimePacket();
+            packet.length = 8;
+            packet.id = 17;
+            packet.seconds = time;
+            return packet;
+        }
+        public static SoundPacket SendSoundPacket(byte id)
+        {
+            SoundPacket packet = new SoundPacket();
+            packet.length = 5;
+            packet.id = 18;
+            packet.soundid = id;
+            return packet;
+        }
+        public static SetHolidayPacket SendSetHolidayPacket(byte id)
+        {
+            SetHolidayPacket packet = new SetHolidayPacket();
+            packet.length = 5;
+            packet.id = 19;
+            packet.holidayid = id;
+            return packet;
+        }
+        public static KickPlayerPacket SendKickPlayerPacket()
+        {
+            KickPlayerPacket packet = new KickPlayerPacket();
+            packet.length = 5;
+            packet.id = 20;
+            return packet;
+        }
+        public static SetRolePlayerPacket SendSetRolePlayerPacket(byte roleid, byte subroleid, byte playerid)
+        {
+            SetRolePlayerPacket packet = new SetRolePlayerPacket();
+            packet.length = 7;
+            packet.id = 22;
+            packet.roleid = roleid;
+            packet.rolesubid = subroleid;
+            packet.playerid = playerid;
+            return packet;
+        }
+        public static InstantiateCreatedObjectPacket SendInstantiateCreatedObjectPacket(float x, float y, byte id, byte type)
+        {
+            InstantiateCreatedObjectPacket packet = new InstantiateCreatedObjectPacket();
+            packet.length = 14;
+            packet.id = 24;
+            packet.x = x;
+            packet.y = y;
+            packet.objectid = id;
+            packet.objecttype = type;
+            return packet;
+        }
+        public static DestroyCreatedObjectPacket SendDestroyCreatedObjectPacket(byte id)
+        {
+            DestroyCreatedObjectPacket packet = new DestroyCreatedObjectPacket();
+            packet.length = 5;
+            packet.id = 25;
+            packet.objectid = id;
+            return packet;
+        }
+        public static ClearCloseDoorCooldownPacket SendClearCloseDoorCooldownPacket()
+        {
+            ClearCloseDoorCooldownPacket packet = new ClearCloseDoorCooldownPacket();
+            packet.length = 4;
+            packet.id = 29;
+            return packet;
+        }
+        public static KeepAlivePacket SendKeepAlivePacket(bool server)
+        {
+            KeepAlivePacket packet = new KeepAlivePacket();
+            packet.length = 5;
+            packet.id = 21;
+            packet.server = server;
+            return packet;
+        }
     }
 }

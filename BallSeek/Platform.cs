@@ -62,13 +62,13 @@ partial class Platform
             public IntPtr f;
         }
 
-        public static string? GetTextFromClipboard()
+        public static unsafe string? GetTextFromClipboard()
         {
             IntPtr display = XOpenDisplay(0);
             if (display == IntPtr.Zero) return null;
             IntPtr rootwindow = XDefaultRootWindow(display);
             IntPtr window = XCreateSimpleWindow(display, rootwindow, 0, 0, 1, 1, 0, 0, 0);
-            IntPtr eventik = Marshal.AllocHGlobal(192);
+            IntPtr eventik = (IntPtr)NativeMemory.Alloc(192);
             try
             {
                 IntPtr clipboard = XInternAtom(display, "CLIPBOARD", false);
@@ -92,7 +92,7 @@ partial class Platform
             {
                 if (window != IntPtr.Zero) XDestroyWindow(display, window);
                 XCloseDisplay(display);
-                Marshal.FreeHGlobal(eventik);
+                NativeMemory.Free(eventik.ToPointer());
             }
         }
         public static string GetUserPath()

@@ -1,13 +1,13 @@
 Пакеты, которые отправляет Client
 {
-SendTransformPositionPlayerPacket(Идентификатор: 1) 13 байтов
+TransformPositionPlayerPacket(Идентификатор: 1) 13 байтов
 {
 int - Идентификатор пакета
 float - Позиция X
 float - Позиция Y
 bool - Телепорт
 }
-SendTransformRotationPlayerPacket(Идентификатор: 2) 9 байтов
+TransformRotationPlayerPacket(Идентификатор: 2) 9 байтов
 {
 int - Идентификатор пакета
 float - Вращение
@@ -32,7 +32,7 @@ JoinServerPacket(Идентификатор: 6) 8 байтов
 int - Идентификатор пакета
 int - Версия протокола клиента
 }
-SendKeepAlivePacket(Идентификатор: 7) 5 байтов
+KeepAlivePacket(Идентификатор: 7) 5 байтов
 {
 int - Идентификатор пакета
 bool - Сервер
@@ -117,18 +117,19 @@ EndMatchPacket(Идентификатор: 15) 4 байта
 {
 int - Идентификатор пакета
 }
-SendTitlePacket(Идентификатор: 16) 10-109 байтов
+TitlePacket(Идентификатор: 16) 8-106 байтов
 {
 int - Идентификатор пакета
 byte - Идентификатор цвета
-string - Текст
+byte - Количество байтов текста
+byte* - Символы
 }
 SetMatchTimePacket(Идентификатор: 17) 8 байтов
 {
 int - Идентификатор пакета
 int - Секунды
 }
-SendSoundPacket(Идентификатор: 18) 5 байтов
+SoundPacket(Идентификатор: 18) 5 байтов
 {
 int - Идентификатор пакета
 byte - Идентификатор звука
@@ -138,12 +139,13 @@ SetHolidayPacket(Идентификатор: 19) 5 байтов
 int - Идентификатор пакета
 byte - Идентификатор праздника
 }
-KickPlayerPacket(Идентификатор: 20) 9-108 байтов
+KickPlayerPacket(Идентификатор: 20) 7-105 байтов
 {
 int - Идентификатор пакета
-string - Причина
+byte - Количество байтов текста
+byte* - Символы
 }
-SendKeepAlivePacket(Идентификатор: 21) 5 байтов
+KeepAlivePacket(Идентификатор: 21) 5 байтов
 {
 int - Идентификатор пакета
 bool - Сервер

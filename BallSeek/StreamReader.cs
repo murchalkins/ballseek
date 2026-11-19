@@ -13,16 +13,11 @@ class StreamReader
             if (bytesReaded == 0) return -1;
            totalReaded += bytesReaded;
         }
-        if (BitConverter.IsLittleEndian)
-        {
-            buffer.Reverse();
-        }
         return BitConverter.ToInt32(buffer);
     }
-    public static string ReadString(MemoryStream stream)
+    public static string ReadString(MemoryStream stream, int length)
     {
-        int length = ReadInt(stream);
-        if(length > 100)
+        if(length > 100) // Думаю, 50 символов
         {
             return "";
         }
@@ -31,40 +26,22 @@ class StreamReader
         {
             bytes[i] = (byte)stream.ReadByte();
         }
-        return Encoding.UTF8.GetString(bytes);
+        return Encoding.Unicode.GetString(bytes);
     }
     public static int ReadInt(MemoryStream stream)
     {
         Span<byte> buffer = stackalloc byte[4];
         stream.Read(buffer);
-        if (BitConverter.IsLittleEndian)
-        {
-            buffer.Reverse();
-        }
         return BitConverter.ToInt32(buffer);
     }
     public static float ReadFloat(MemoryStream stream)
     {
         Span<byte> buffer = stackalloc byte[4];
         stream.Read(buffer);
-        if (BitConverter.IsLittleEndian)
-        {
-            buffer.Reverse();
-        }
         return BitConverter.ToSingle(buffer);
     }
     public static bool ReadBool(MemoryStream stream)
     {
         return stream.ReadByte() == 1;
-    }
-    public static uint ReadUInt(MemoryStream stream)
-    {
-        Span<byte> buffer = stackalloc byte[4];
-        stream.Read(buffer);
-        if (BitConverter.IsLittleEndian)
-        {
-            buffer.Reverse();
-        }
-        return BitConverter.ToUInt32(buffer);
     }
 }
