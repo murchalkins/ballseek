@@ -547,7 +547,6 @@ class Server
     }
     void JoinPlayer(Player player)
     {
-        if (player == null) return;
         authorizedplayers++;
         player.playerinfo = new PlayerInfo();
         byte newid = GenerateNewId();
@@ -989,6 +988,14 @@ class Server
                 lock (createdobjectslock)
                 {
                     createdobjects.Add(createdobject3);
+                }
+                lock (playerslock)
+                {
+                    for (int i = 0; i < players.Count; i++)
+                    {
+                        if (players[i].playerinfo == null) continue;
+                        PushPacket<Protocol.Server.SoundPacket>(players[i].client, Protocol.Server.SendSoundPacket(5));
+                    }
                 }
                 lock (playerslock)
                 {

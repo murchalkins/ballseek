@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -25,6 +24,7 @@ class SceneContentManager
     public SoundEffect losematch = null!;
     public SoundEffect winmatch = null!;
     public SoundEffect countdownbeforehunt = null!;
+    public SoundEffect closedoor = null!;
     public SpriteFont font = null!;
     public ContentManager contentmanager = null!;
 
@@ -32,8 +32,6 @@ class SceneContentManager
     {
         contentmanager = new ContentManager(provider, "content");
     }
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern int MessageBox(IntPtr hWnd, string text, string caption, uint type);
     public bool LoadContentScene0()
     {
         try
@@ -42,7 +40,7 @@ class SceneContentManager
         }
         catch(Exception e)
         {
-            MessageBox(IntPtr.Zero, e.Message, "Error", 0);
+            Platform.Global.ShowMessageBox(e.Message, "Error");
             Environment.Exit(0);
             return false;
         }
@@ -91,6 +89,7 @@ class SceneContentManager
                 spectatorendmatch = contentmanager.Load<SoundEffect>("sounds/spectatorendmatch");
                 kill = contentmanager.Load<SoundEffect>("sounds/kill");
                 countdownbeforehunt = contentmanager.Load<SoundEffect>("sounds/countdownbeforehunt");
+                closedoor = contentmanager.Load<SoundEffect>("sounds/closedoor");
             }
             ball = contentmanager.Load<Texture2D>("textures/ball");
             if (ball.Width != 250 || ball.Height != 250)
@@ -173,7 +172,7 @@ class SceneContentManager
     }
     public void UnloadAllSceneContents()
     {
-        List<string> assetnames = new List<string>() { "textures/tablet", "textures/camera", "textures/ballspy", "textures/ballmechanic", "textures/logo", "sounds/winmatch", "sounds/losematch", "sounds/spectatorendmatch", "sounds/kill", "sounds/countdownbeforehunt", "textures/ball", "textures/ballmurderer", "textures/balldied", "textures/stone", "textures/bed", "textures/chair", "textures/toilet", "textures/pumpkin", "textures/tree" };
+        List<string> assetnames = new List<string>() { "textures/tablet", "textures/camera", "textures/ballspy", "textures/ballmechanic", "textures/logo", "sounds/closedoor", "sounds/winmatch", "sounds/losematch", "sounds/spectatorendmatch", "sounds/kill", "sounds/countdownbeforehunt", "textures/ball", "textures/ballmurderer", "textures/balldied", "textures/stone", "textures/bed", "textures/chair", "textures/toilet", "textures/pumpkin", "textures/tree" };
         contentmanager.UnloadAssets(assetnames);
         if (square != null)
         {
@@ -199,5 +198,6 @@ class SceneContentManager
         ballspy = null!;
         camera = null!;
         tablet = null!;
+        closedoor = null!;
     }
 }

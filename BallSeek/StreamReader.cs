@@ -17,7 +17,7 @@ class StreamReader
     }
     public static string ReadString(MemoryStream stream, int length)
     {
-        if(length > 100) // ƒÛÏ‡˛, 50 ÒËÏ‚ÓÎÓ‚
+        if(length > 100) // –î—É–º–∞—é, 50 —Å–∏–º–≤–æ–ª–æ–≤
         {
             return "";
         }

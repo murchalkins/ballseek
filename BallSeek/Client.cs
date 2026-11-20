@@ -117,6 +117,7 @@ class GameClient : Game
         public bool active = true;
         public Microsoft.Xna.Framework.Color color = Microsoft.Xna.Framework.Color.Black;
         public bool fit;
+        public bool rightorigin;
     }
     class Sound
     {
@@ -276,6 +277,7 @@ class GameClient : Game
     }
     async Task PlaySound(SoundEffectInstance instance, byte seconds, byte id)
     {
+      
             Sound createdsound = new Sound { id = id, instance = instance };
             createdsound.instance.Play();
             lock (instancesoundslock)
@@ -692,24 +694,31 @@ class GameClient : Game
                         case 1:
                         if (General.scenecontentmanager.losematch != null)
                         {
-                            SoundEffectInstance instance2 = General.scenecontentmanager.losematch.CreateInstance();
-                            _ = PlaySound(instance2, 4, 1);
+                            SoundEffectInstance instance = General.scenecontentmanager.losematch.CreateInstance();
+                            _ = PlaySound(instance, 4, 1);
                         }
                             break;
                         case 2:
                         if (General.scenecontentmanager.winmatch != null)
                         {
-                            SoundEffectInstance instance3 = General.scenecontentmanager.winmatch.CreateInstance();
-                            _ = PlaySound(instance3, 2, 2);
+                            SoundEffectInstance instance = General.scenecontentmanager.winmatch.CreateInstance();
+                            _ = PlaySound(instance, 2, 2);
                         }
                             break;
                         case 3:
                         if (General.scenecontentmanager.spectatorendmatch != null)
                         {
-                            SoundEffectInstance instance4 = General.scenecontentmanager.spectatorendmatch.CreateInstance();
-                            _ = PlaySound(instance4, 5, 3);
+                            SoundEffectInstance instance = General.scenecontentmanager.spectatorendmatch.CreateInstance();
+                            _ = PlaySound(instance, 5, 3);
                         }
-                            break;
+                        break;
+                        case 5:
+                        if (General.scenecontentmanager.closedoor != null)
+                        {
+                            SoundEffectInstance instance = General.scenecontentmanager.closedoor.CreateInstance();
+                            _ = PlaySound(instance, 3, 5);
+                        }
+                        break;
                     }
                     break;
                 case 19:
@@ -1035,8 +1044,8 @@ class GameClient : Game
                     buttons.Add(new Button { text = new TextButton { text = "Камера" }, id = 5, position = new Vector2(750f, 340f), size = new Vector2(30f, 10f) });
                     buttons.Add(new Button { text = new TextButton { text = "Закрыть" }, id = 6, position = new Vector2(750f, 340f), size = new Vector2(30f, 10f) });
                     texts.Add(new Text { position = new Vector2(0f, -200f), size = new Vector2(3f, 3f), id = 1 });
-                    texts.Add(new Text { position = new Vector2(600f, -450f), size = new Vector2(3f, 3f), id = 2 });
-                    texts.Add(new Text { position = new Vector2(600f, -400f), size = new Vector2(3f, 3f), id = 3 });
+                    texts.Add(new Text { rightorigin = true, position = new Vector2(870f, -490f), size = new Vector2(3f, 3f), id = 2 });
+                    texts.Add(new Text { rightorigin = true, position = new Vector2(870f, -440f), size = new Vector2(3f, 3f), id = 3 });
                 }
                 GetButtonById(2).active = false;
                 GetButtonById(3).active = false;
@@ -1735,11 +1744,18 @@ class GameClient : Game
                     {
                         targetscalex = 1800f / scaletext.X;
                     }
-                    batch.DrawString(General.scenecontentmanager.font, texts[i].text, texts[i].position, texts[i].color, 0f, new Vector2(scaletext.X / 2, scaletext.Y / 2), new Vector2(targetscalex, texts[i].size.Y), SpriteEffects.None, 0f);
+                     batch.DrawString(General.scenecontentmanager.font, texts[i].text, texts[i].position, texts[i].color, 0f, new Vector2(scaletext.X / 2, scaletext.Y / 2), new Vector2(targetscalex, texts[i].size.Y), SpriteEffects.None, 0f);
                 }
                 else
                 {
-                    batch.DrawString(General.scenecontentmanager.font, texts[i].text, texts[i].position, texts[i].color, 0f, new Vector2(General.scenecontentmanager.font.MeasureString(texts[i].text).X / 2, General.scenecontentmanager.font.MeasureString(texts[i].text).Y / 2), texts[i].size, SpriteEffects.None, 0f);
+                    if (texts[i].rightorigin)
+                    {
+                        batch.DrawString(General.scenecontentmanager.font, texts[i].text, texts[i].position, texts[i].color, 0f, new Vector2(General.scenecontentmanager.font.MeasureString(texts[i].text).X, 0f), texts[i].size, SpriteEffects.None, 0f);
+                    }
+                    else
+                    {
+                        batch.DrawString(General.scenecontentmanager.font, texts[i].text, texts[i].position, texts[i].color, 0f, new Vector2(General.scenecontentmanager.font.MeasureString(texts[i].text).X / 2, General.scenecontentmanager.font.MeasureString(texts[i].text).Y / 2), texts[i].size, SpriteEffects.None, 0f);
+                    }
                 }
             }
 
@@ -1778,7 +1794,7 @@ class GameClient : Game
                 seconds = 0f;
             }
             batch.Begin(transformMatrix: GetUIMatrix());
-            batch.DrawString(General.scenecontentmanager.font, $"{savedfps}", new Vector2(-910f, -490f), Microsoft.Xna.Framework.Color.DarkViolet, 0f, new Vector2(General.scenecontentmanager.font.MeasureString($"{savedfps}").X / 2, General.scenecontentmanager.font.MeasureString($"{savedfps}").Y / 2), 2f, SpriteEffects.None, 0f);
+            batch.DrawString(General.scenecontentmanager.font, $"{savedfps}", new Vector2(-950f, -530f), Microsoft.Xna.Framework.Color.DarkViolet, 0f, Vector2.Zero, 2f, SpriteEffects.None, 0f);
             batch.End();
         }
     }

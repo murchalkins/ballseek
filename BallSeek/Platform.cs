@@ -22,6 +22,17 @@ partial class Platform
         {
             return windows ? Windows.GetSettingsPath() : Linux.GetSettingsPath();
         }
+        public static void ShowMessageBox(string text, string caption)
+        {
+            if (windows)
+            {
+                Windows.ShowMessageBox(text, caption);
+            }
+            else
+            {
+                Linux.ShowMessageBox(text, caption);
+            }
+        }
     }
     partial class Linux
     {
@@ -49,6 +60,22 @@ partial class Platform
         private static partial uint geteuid();
         [LibraryImport("libc")]
         private static partial IntPtr getpwuid(uint euid);
+        [LibraryImport("libgtk-3.so.0")]
+        private static partial void gtk_init(IntPtr argc, IntPtr argv);
+
+        [LibraryImport("libgtk-3.so.0", StringMarshalling = StringMarshalling.Utf8)]
+        private static partial IntPtr gtk_message_dialog_new(
+            IntPtr parent,
+            int flags,
+            int type,
+            int buttons,
+            string message);
+
+        [LibraryImport("libgtk-3.so.0")]
+        private static partial int gtk_dialog_run(IntPtr dialog);
+
+        [LibraryImport("libgtk-3.so.0")]
+        private static partial void gtk_widget_destroy(IntPtr widget);
 
         [StructLayout(LayoutKind.Sequential)]
         struct User
@@ -118,6 +145,13 @@ partial class Platform
         {
             return GetFolderPath() + "/settings";
         }
+        public static void ShowMessageBox(string text, string caption)
+        {
+            gtk_init(IntPtr.Zero, IntPtr.Zero);
+            IntPtr window = gtk_message_dialog_new(IntPtr.Zero, 0, 1, 1, $"{caption}\n{text}");
+            gtk_dialog_run(window);
+            gtk_widget_destroy(window);
+        }
     }
     public partial class Windows
     {
@@ -134,6 +168,9 @@ partial class Platform
         [LibraryImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
         private static partial bool CloseClipboard();
+        [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf8)]
+        private static partial int MessageBoxA(IntPtr hWnd, string lpText, string lpCaption, uint uType);
+
 
         public static string? GetTextFromClipboard()
         {
@@ -171,6 +208,10 @@ partial class Platform
         public static string GetSettingsPath()
         {
             return GetFolderPath() + @"\settings.txt";
+        }
+        public static void ShowMessageBox(string text, string caption)
+        {
+            MessageBoxA(IntPtr.Zero, text, caption, (uint)0x00000010L);
         }
     }
 }

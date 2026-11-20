@@ -8,7 +8,7 @@ class Protocol
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct TransformPositionPlayerPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public float x;
             public float y;
@@ -17,7 +17,7 @@ class Protocol
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct TransformRotationPlayerPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public float rotation;
             public bool teleport;
@@ -25,34 +25,34 @@ class Protocol
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct SwitchDisguisePlayerPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public bool switcher;
         }
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct KillPlayerPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public byte playerid;
         }
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct LeaveServerPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
         }
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct JoinServerPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public int protocolversion;
         }
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct PlaceCameraPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public float x;
             public float y;
@@ -60,14 +60,14 @@ class Protocol
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct UseCameraPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public bool use;
         }
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct CloseDoorPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public float x;
             public float y;
@@ -75,7 +75,7 @@ class Protocol
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct KeepAlivePacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public bool server;
         }
@@ -169,7 +169,7 @@ class Protocol
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct InterpolateTransformPositionPlayerPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public float x;
             public float y;
@@ -178,7 +178,7 @@ class Protocol
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct SetTransformPositionPlayerPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public float x;
             public float y;
@@ -187,7 +187,7 @@ class Protocol
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct InterpolateTransformRotationPlayerPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public float rotation;
             public byte playerid;
@@ -195,7 +195,7 @@ class Protocol
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct SetTransformRotationPlayerPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public float rotation;
             public byte playerid;
@@ -203,14 +203,14 @@ class Protocol
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct DestroyPlayerPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public byte playerid;
         }
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct InstantiatePlayerPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public float x;
             public float y;
@@ -221,7 +221,7 @@ class Protocol
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct SetStatePlayerPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public byte stateid;
             public byte playerid;
@@ -229,13 +229,13 @@ class Protocol
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct StartMatchPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
         }
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct SetFirstDataPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public byte playerid;
             public bool matchstarted;
@@ -243,13 +243,13 @@ class Protocol
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct EndMatchPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
         }
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct TitlePacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public byte colorid;
             public byte symbolslength;
@@ -257,42 +257,42 @@ class Protocol
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct SetMatchTimePacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public int seconds;
         }
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct SoundPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public byte soundid;
         }
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct SetHolidayPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public byte holidayid;
         }
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct KickPlayerPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public byte symbolslength;
         }
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct KeepAlivePacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public bool server;
         }
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct SetRolePlayerPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public byte roleid;
             public byte rolesubid;
@@ -301,7 +301,7 @@ class Protocol
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct InstantiateCreatedObjectPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public float x;
             public float y;
@@ -311,14 +311,14 @@ class Protocol
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct DestroyCreatedObjectPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
             public byte objectid;
         }
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct ClearCloseDoorCooldownPacket
         {
-            public int length; // Äëèíà
+            public int length; // Ğ”Ğ»Ğ¸Ğ½Ğ°
             public int id;
         }
         public static InterpolateTransformPositionPlayerPacket SendInterpolateTransformPositionPlayerPacket(byte id, float x, float y)
