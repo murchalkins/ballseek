@@ -76,6 +76,8 @@ partial class Platform
 
         [LibraryImport("libgtk-3.so.0")]
         private static partial void gtk_widget_destroy(IntPtr widget);
+        [LibraryImport("libgtk-3.so.0", StringMarshalling = StringMarshalling.Utf8)]
+        private static partial void gtk_window_set_title(IntPtr window, string title);
 
         [StructLayout(LayoutKind.Sequential)]
         struct User
@@ -148,9 +150,10 @@ partial class Platform
         public static void ShowMessageBox(string text, string caption)
         {
             gtk_init(IntPtr.Zero, IntPtr.Zero);
-            IntPtr window = gtk_message_dialog_new(IntPtr.Zero, 0, 1, 1, $"{caption}\n{text}");
+            IntPtr window = gtk_message_dialog_new(IntPtr.Zero, 0, 1, 1, text);
+            gtk_window_set_title(window, caption);
             gtk_dialog_run(window);
-            gtk_widget_destroy(window);
+            
         }
     }
     public partial class Windows

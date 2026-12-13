@@ -70,6 +70,7 @@ class Server
     byte holidayid;
     public TcpListener serverlistener = null!;
     public byte authorizedplayers;
+    public byte aliveplayers;
     CancellationTokenSource source;
     CancellationTokenSource sourcetimer = null!;
     public static List<CreatedObject> createdobjects = null!;
@@ -166,8 +167,7 @@ class Server
                         EndGame(false); // Победа невинных;
                         continue;
                     }
-                    Player[] aliveinnocents = GetPlayersAlives();
-                    if (aliveinnocents.Length == 0)
+                    if (aliveplayers - 1 == 0)
                     {
                         EndGame(true); // Победа убийцы
                     }
@@ -251,13 +251,6 @@ class Server
         }
         return null!;
     }
-    Player[] GetPlayersAlives()
-    {
-        lock (playerslock)
-        {
-            return players.Where(item => item.playerinfo != null).Where(item => item.playerinfo.roleid == 0 && !item.playerinfo.visitor && !item.playerinfo.died).ToArray();
-        }
-    }
     float GetDistance(float x1, float y1, float x2, float y2)
     {
         return (float)Math.Sqrt(Math.Pow(x2 - x1, 2) + Math.Pow(y2 - y1, 2));
@@ -295,6 +288,7 @@ class Server
                 PushPacket<Protocol.Server.StartMatchPacket>(players[i].client, Protocol.Server.SendStartMatchPacket());
                 PushPacket<Protocol.Server.SetMatchTimePacket>(players[i].client, Protocol.Server.SendSetMatchTimePacket(timer));
                 PushPacket<Protocol.Server.SetRolePlayerPacket>(players[i].client, Protocol.Server.SendSetRolePlayerPacket(randomplayer.playerinfo.roleid, randomplayer.playerinfo.rolesubid, randomplayer.playerinfo.id));
+                aliveplayers++;
             }
             for (int i = 0; i < players.Count; i++)
             {
@@ -495,6 +489,7 @@ class Server
         {
             createdobjects.Clear();
         }
+        aliveplayers = 0;
         matchstarted = false;
     }
     byte GenerateNewId()
@@ -866,6 +861,7 @@ class Server
                 }
                 victim.playerinfo.disguised = false;
                 victim.playerinfo.died = true;
+                aliveplayers--;
                 break;
                 case 5:
                     KickPlayer(player, null);
