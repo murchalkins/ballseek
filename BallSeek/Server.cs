@@ -492,10 +492,6 @@ class Server
         aliveplayers = 0;
         matchstarted = false;
     }
-    byte GenerateNewId()
-    {
-        return authorizedplayers;
-    }
     public void KickPlayer(Player player, string? reason)
     {
         if (reason != null)
@@ -530,6 +526,7 @@ class Server
                         }
                     }
                 }
+                aliveplayers--;
             }
             authorizedplayers--;
         }
@@ -544,7 +541,7 @@ class Server
     {
         authorizedplayers++;
         player.playerinfo = new PlayerInfo();
-        byte newid = GenerateNewId();
+        byte newid = authorizedplayers;
         player.playerinfo.id = newid;
         player.playerinfo.visitor = matchstarted;
         PushPacket<Protocol.Server.SetFirstDataPacket>(player.client, Protocol.Server.SendSetFirstDataPacket(newid, matchstarted));
@@ -687,8 +684,16 @@ class Server
             switch (packetid)
             {
                 case 1:
-                if (!matchstarted) break;
-                if (player.playerinfo == null) break;
+                if (!matchstarted)
+                {
+                    KickPlayer(player, "Вы шлёте плохие пакеты");
+                    break;
+                }
+                if (player.playerinfo == null)
+                {
+                    KickPlayer(player, "Вы шлёте плохие пакеты");
+                    break;
+                }
                 if (player.playerinfo.died) break;
                 if (player.playerinfo.disguised) break;
                 if (player.playerinfo.visitor) break;
@@ -717,7 +722,11 @@ class Server
                 }
                 break;
                 case 2:
-                if (player.playerinfo == null) break;
+                if (player.playerinfo == null)
+                {
+                    KickPlayer(player, "Вы шлёте плохие пакеты");
+                    break;
+                }
                 if (player.playerinfo.died) break;
                 if (player.playerinfo.visitor) break;
                 float rotation = StreamReader.ReadFloat(stream);
@@ -741,12 +750,20 @@ class Server
                 }
                 break;
                 case 3:
-                if (player.playerinfo == null) break;
+                if (player.playerinfo == null)
+                {
+                    KickPlayer(player, "Вы шлёте плохие пакеты");
+                    break;
+                }
                 if (player.playerinfo.roleid == 1) break;
                 if (player.playerinfo.died) break;
                 if (player.playerinfo.visitor) break;
                 bool disguise = StreamReader.ReadBool(stream);
-                if (player.playerinfo.disguised == disguise) break;
+                if (player.playerinfo.disguised == disguise)
+                {
+                    KickPlayer(player, "Вы шлёте плохие пакеты");
+                    break;
+                }
                 if (disguise)
                 {
                     lock (playerslock)
@@ -806,8 +823,16 @@ class Server
                 player.playerinfo.disguised = disguise;
                     break;
                 case 4:
-                if (!matchstarted) break;
-                if (player.playerinfo == null) break;
+                if (!matchstarted)
+                {
+                    KickPlayer(player, "Вы шлёте плохие пакеты");
+                    break;
+                }
+                if (player.playerinfo == null)
+                {
+                    KickPlayer(player, "Вы шлёте плохие пакеты");
+                    break;
+                }
                 if (player.playerinfo.roleid == 0) break;
                 if (player.playerinfo.visitor) break;
                 byte idthis43 = (byte)stream.ReadByte();
@@ -867,7 +892,11 @@ class Server
                     KickPlayer(player, null);
                     break;
                 case 6:
-                if (player.playerinfo != null) break;
+                if (player.playerinfo != null)
+                {
+                    KickPlayer(player, "Вы шлёте плохие пакеты");
+                    break;
+                }
                     int clientversion = StreamReader.ReadInt(stream);
                     if (clientversion < General.version || clientversion > General.version)
                     {
@@ -880,7 +909,11 @@ class Server
                     }
                     break;
                 case 7:
-                if (player.playerinfo == null) break;
+                if (player.playerinfo == null)
+                {
+                    KickPlayer(player, "Вы шлёте плохие пакеты");
+                    break;
+                }
                 bool server = StreamReader.ReadBool(stream);
                 if (server)
                 {
@@ -892,10 +925,29 @@ class Server
                 }
                 break;
             case 26:
-                if (!matchstarted) break;
-                if (player.playerinfo == null) break;
+                if (!matchstarted)
+                {
+                    KickPlayer(player, "Вы шлёте плохие пакеты");
+                    break;
+                }
+                if (player.playerinfo == null)
+                {
+                    KickPlayer(player, "Вы шлёте плохие пакеты");
+                    break;
+                }
                 if (player.playerinfo.roleid == 0) break;
                 if (player.playerinfo.rolesubid != 1) break;
+                lock (createdobjectslock)
+                {
+                    for(int i = 0; i < createdobjects.Count; i++)
+                    {
+                        if (createdobjects[i].type == 1)
+                        {
+                            KickPlayer(player, "Вы шлёте плохие пакеты");
+                            return;
+                        }
+                    }
+                }
                 float camerax = StreamReader.ReadFloat(stream);
                 float cameray = StreamReader.ReadFloat(stream);
                 CreatedObject createdobject = new CreatedObject(1, camerax, cameray);
@@ -913,8 +965,16 @@ class Server
                 }
                 break;
             case 27:
-                if (!matchstarted) break;
-                if (player.playerinfo == null) break;
+                if (!matchstarted)
+                {
+                    KickPlayer(player, "Вы шлёте плохие пакеты");
+                    break;
+                }
+                if (player.playerinfo == null)
+                {
+                    KickPlayer(player, "Вы шлёте плохие пакеты");
+                    break;
+                }
                 if (player.playerinfo.roleid == 0) break;
                 if (player.playerinfo.rolesubid != 1) break;
                 bool use = StreamReader.ReadBool(stream);
@@ -926,6 +986,7 @@ class Server
                         {
                             if (createdobjects[i].type == 2)
                             {
+                                KickPlayer(player, "Вы шлёте плохие пакеты");
                                 return;
                             }
                         }
@@ -972,11 +1033,23 @@ class Server
                 }
                 break;
             case 28:
-                if (!matchstarted) break;
-                if (player.playerinfo == null) break;
+                if (!matchstarted)
+                {
+                    KickPlayer(player, "Вы шлёте плохие пакеты");
+                    break;
+                }
+                if (player.playerinfo == null)
+                {
+                    KickPlayer(player, "Вы шлёте плохие пакеты");
+                    break;
+                }
                 if (player.playerinfo.roleid == 1) break;
                 if (player.playerinfo.rolesubid != 1) break;
-                if (player.playerinfo.doorcooldown) break;
+                if (player.playerinfo.doorcooldown)
+                {
+                    KickPlayer(player, "Вы шлёте плохие пакеты");
+                    break;
+                }
                 player.playerinfo.doorcooldown = true;
                 float doorx = StreamReader.ReadFloat(stream);
                 float doory = StreamReader.ReadFloat(stream);
@@ -1014,6 +1087,7 @@ class Server
             {
                 if (players[i].playerinfo == null) continue;
                 PushPacket<Protocol.Server.DestroyCreatedObjectPacket>(players[i].client, Protocol.Server.SendDestroyCreatedObjectPacket(doorid));
+                PushPacket<Protocol.Server.SoundPacket>(players[i].client, Protocol.Server.SendSoundPacket(6));
             }
         }
         await Task.Delay(10000, sourcetimer.Token);

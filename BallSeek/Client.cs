@@ -719,6 +719,13 @@ class GameClient : Game
                             _ = PlaySound(instance, 3, 5);
                         }
                         break;
+                    case 6:
+                        if (General.scenecontentmanager.opendoor != null)
+                        {
+                            SoundEffectInstance instance = General.scenecontentmanager.opendoor.CreateInstance();
+                            _ = PlaySound(instance, 3, 6);
+                        }
+                        break;
                     }
                     break;
                 case 19:
