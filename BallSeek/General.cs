@@ -6,5 +6,5 @@ class General
     public static GameClient gameclient = null!;
 
     // Версия
-    public const int version = 5;
+    public const int version = 4;
 }
