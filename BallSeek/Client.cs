@@ -178,7 +178,7 @@ class GameClient : Game
         General.gameclient = this;
         devicemanager = new GraphicsDeviceManager(this);
         IsMouseVisible = true;
-        Window.Title = "BallSeek 1.1";
+        Window.Title = "BallSeek 1.1.1";
         Window.KeyDown += (e, s) =>
         {
             if (s.Key == Keys.F11)
@@ -240,7 +240,9 @@ class GameClient : Game
                     if (s.Key == Keys.Enter)
                     {
                         if (inputfield.text == "") return;
-                        JoinMatch(inputfield.text);
+                        string cashtext = inputfield.text;
+                        inputfield.text = "";
+                        JoinMatch(cashtext);
                         return;
                     }
                     string allowedchars = "qwertyuiopasdfghjklzxcvbnm1234567890.:-";
@@ -360,6 +362,12 @@ class GameClient : Game
                             {
                                 PushPacket<Protocol.Client.TransformPositionPlayerPacket>(me.client, Protocol.Client.SendTransformPositionPlayerPacket(me.position.X, me.position.Y, false));
                                 me.oldposition = me.position;
+                                if (me.viewingcamera)
+                                {
+                                    me.viewingcamera = false;
+                                    me.camera.position = me.position;
+                                    PushPacket<Protocol.Client.UseCameraPacket>(me.client, Protocol.Client.SendUseCameraPacket(false));
+                                }
                             }
                         }
                     }
@@ -605,7 +613,10 @@ class GameClient : Game
                     me.matchstarted = true;
                     break;
                 case 14:
-                    byte idthis6 = (byte)stream.ReadByte();
+                ToScene(2);
+                _ = MovementPacketsPlayer();
+                _ = KeepAlivePlayer();
+                byte idthis6 = (byte)stream.ReadByte();
                     bool data2 = StreamReader.ReadBool(stream);
                 me.id = idthis6;
                 me.matchstarted = data2;
@@ -888,7 +899,10 @@ class GameClient : Game
             case 29:
                 me.doorcooldown = false;
                 break;
-            }
+            default:
+                LeaveMatch(false);
+                break;
+        }
     }
     async Task PushTitleScene2(string text, byte color)
     {
@@ -960,13 +974,20 @@ class GameClient : Game
             General.server.ShutdownServer();
             General.server = null!;
             }
-        
-        StopAllSounds();
-        ToScene(1);
-        map.ClearObjects();
-        if (map.rooms != null)
+        if (scene != 1)
         {
-            map.ClearRooms();
+            StopAllSounds();
+            ToScene(1);
+            map.ClearObjects();
+            if (map.rooms != null)
+            {
+                map.ClearRooms();
+            }
+        }
+        else
+        {
+            source.Cancel();
+            source = new CancellationTokenSource();
         }
         me = null!;
     }
@@ -988,17 +1009,13 @@ class GameClient : Game
         }
         catch(Exception e)
         {
-            inputfield.text = "";
             _ = PushTitleScene1(e.Message);
             return;
         }
         me = new PlayerMe();
         me.client = client;
-        ToScene(2);
-        PushPacket<Protocol.Client.JoinServerPacket>(me.client, Protocol.Client.SendJoinServerPacket(General.version));
         _ = Task.Run(PacketManager);
-        _ = Task.Run(MovementPacketsPlayer);
-        _ = Task.Run(KeepAlivePlayer);
+        PushPacket<Protocol.Client.JoinServerPacket>(me.client, Protocol.Client.SendJoinServerPacket(General.version));
     }
     void ToScene(byte scenenumber)
     {
@@ -1178,7 +1195,7 @@ class GameClient : Game
             return;
         }
         loading = false;
-        Task.Run(LogoRun);
+        _ = LogoRun();
     }
     async Task LogoRun()
     {
@@ -1320,7 +1337,9 @@ class GameClient : Game
                                 if (selectedbutton.id == 2)
                                 {
                                     if (inputfield.text == "") return;
-                                    JoinMatch(inputfield.text);
+                                    string cashtext = inputfield.text;
+                                    inputfield.text = "";
+                                    JoinMatch(cashtext);
                                     return;
                                 }
                                 if (selectedbutton.id == 3)

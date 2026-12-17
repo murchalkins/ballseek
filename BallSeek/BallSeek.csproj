@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <PublishAot>true</PublishAot>
     <InvariantGlobalization>true</InvariantGlobalization>
-	  <RuntimeIdentifier>linux-x64</RuntimeIdentifier>
+	  <RuntimeIdentifier>win-x64</RuntimeIdentifier>
 	  <StackTraceSupport>false</StackTraceSupport>
 	  <TrimMode>full</TrimMode>
 	  <OptimizationPreference>Size</OptimizationPreference>

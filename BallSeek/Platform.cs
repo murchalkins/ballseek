@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 partial class Platform
 {
-    const bool windows = false; // Платформа
+    const bool windows = true; // Платформа
 
     public class Global
     {
