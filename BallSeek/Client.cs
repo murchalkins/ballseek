@@ -74,7 +74,7 @@ class GameClient : Game
         public bool matchstarted;
         public bool visitor;
         public Camera camera = new Camera();
-        public bool keepalived;
+        public bool ponged;
     }
     class Empty
     {
@@ -408,10 +408,10 @@ class GameClient : Game
         while (true)
         {
             source.Token.ThrowIfCancellationRequested();
-            me.keepalived = false;
-            PushPacket<Protocol.Client.KeepAlivePacket>(me.client, Protocol.Client.SendKeepAlivePacket(false));
+            me.ponged = false;
+            PushPacket<Protocol.Client.PingPongPacket>(me.client, Protocol.Client.SendPingPongPacket(false));
             await Task.Delay(10000, source.Token);
-            if (!me.keepalived)
+            if (!me.ponged)
             {
                 KickedFromMatch("Превышено время ожидания");
             }
@@ -768,11 +768,11 @@ class GameClient : Game
                 bool server = StreamReader.ReadBool(stream);
                 if (server)
                 {
-                    PushPacket<Protocol.Client.KeepAlivePacket>(me.client, Protocol.Client.SendKeepAlivePacket(true));
+                    PushPacket<Protocol.Client.PingPongPacket>(me.client, Protocol.Client.SendPingPongPacket(true));
                 }
                 else
                 {
-                    me.keepalived = true;
+                    me.ponged = true;
                 }
                     break;
                 case 22:

@@ -73,7 +73,7 @@ class Protocol
             public float y;
         }
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
-        public struct KeepAlivePacket
+        public struct PingPongPacket
         {
             public int length; // Длина
             public int id;
@@ -155,9 +155,9 @@ class Protocol
             packet.y = y;
             return packet;
         }
-        public static KeepAlivePacket SendKeepAlivePacket(bool server)
+        public static PingPongPacket SendPingPongPacket(bool server)
         {
-            KeepAlivePacket packet = new KeepAlivePacket();
+            PingPongPacket packet = new PingPongPacket();
             packet.length = 5;
             packet.id = 7;
             packet.server = server;
@@ -283,7 +283,7 @@ class Protocol
             public byte symbolslength;
         }
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
-        public struct KeepAlivePacket
+        public struct PingPongPacket
         {
             public int length; // Длина
             public int id;
@@ -486,9 +486,9 @@ class Protocol
             packet.id = 29;
             return packet;
         }
-        public static KeepAlivePacket SendKeepAlivePacket(bool server)
+        public static PingPongPacket SendPingPongPacket(bool server)
         {
-            KeepAlivePacket packet = new KeepAlivePacket();
+            PingPongPacket packet = new PingPongPacket();
             packet.length = 5;
             packet.id = 21;
             packet.server = server;

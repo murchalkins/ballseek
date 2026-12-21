@@ -27,7 +27,6 @@ class Server
     }
     public class PlayerInfo
     {
-        public byte packets;
         public byte id;
         public float x;
         public float y;
@@ -41,7 +40,8 @@ class Server
         public byte roleid;
         public byte rolesubid;
         public bool doorcooldown;
-        public bool keepalived;
+        public bool ponged;
+        public byte packets;
         public void SetRandomRoleMurderer()
         {
             roleid = 1;
@@ -74,8 +74,7 @@ class Server
     public byte authorizedplayers;
     public byte aliveplayers;
     CancellationTokenSource source;
-    CancellationTokenSource sourcetimer = null!;
-    CancellationTokenSource sourcedoor = null!;
+    CancellationTokenSource sourcematch = null!;
     public static List<CreatedObject> createdobjects = null!;
     public static object createdobjectslock = null!;
     public object packetpushlock = new object();
@@ -97,13 +96,9 @@ class Server
             }
         }
         serverlistener.Dispose();
-        if(sourcetimer != null)
+        if(sourcematch != null)
         {
-            sourcetimer.Cancel();
-        }
-        if(sourcedoor != null)
-        {
-            sourcedoor.Cancel();
+            sourcematch.Cancel();
         }
         source.Cancel();
     }
@@ -243,8 +238,7 @@ class Server
     public void StartMatch()
     {
         timer = 300;
-        sourcedoor = new CancellationTokenSource();
-        sourcetimer = new CancellationTokenSource();
+        sourcematch = new CancellationTokenSource();
         Player randomplayer = null!;
         while (true)
         {
@@ -350,8 +344,8 @@ class Server
     {
             while (timer > 0)
             {
-            sourcetimer.Token.ThrowIfCancellationRequested();
-            await Task.Delay(6000, sourcetimer.Token);
+            sourcematch.Token.ThrowIfCancellationRequested();
+            await Task.Delay(6000, sourcematch.Token);
                 timer -= 6;
                 lock (playerslock)
                 {
@@ -467,8 +461,7 @@ class Server
             murderer = null!;
         }
         murderervision.Clear();
-        sourcetimer.Cancel();
-        sourcedoor.Cancel();
+        sourcematch.Cancel();
         lock (createdobjectslock)
         {
             createdobjects.Clear();
@@ -553,10 +546,10 @@ class Server
         {
             while (players.Contains(player))
             {
-                player.playerinfo.keepalived = false;
-                PushPacket<Protocol.Server.KeepAlivePacket>(player.client, Protocol.Server.SendKeepAlivePacket(true));
+                player.playerinfo.ponged = false;
+                PushPacket<Protocol.Server.PingPongPacket>(player.client, Protocol.Server.SendPingPongPacket(true));
                 await Task.Delay(10000, source.Token);
-                if (!player.playerinfo.keepalived)
+                if (!player.playerinfo.ponged)
                 {
                     KickPlayer(player, "Превышено время ожидания");
                     return;
@@ -947,11 +940,11 @@ class Server
                 bool server = StreamReader.ReadBool(stream);
                 if (server)
                 {
-                    player.playerinfo.keepalived = true;
+                    player.playerinfo.ponged = true;
                 }
                 else
                 {
-                    PushPacket<Protocol.Server.KeepAlivePacket>(player.client, Protocol.Server.SendKeepAlivePacket(false));
+                    PushPacket<Protocol.Server.PingPongPacket>(player.client, Protocol.Server.SendPingPongPacket(false));
                 }
                 break;
             case 26:
@@ -1130,7 +1123,7 @@ class Server
         }
     async Task UnCloseDoor(Player sender, byte doorid)
     {
-        await Task.Delay(10000, sourcedoor.Token);
+        await Task.Delay(10000, sourcematch.Token);
         lock (playerslock)
         {
             for (int i = 0; i < players.Count; i++)
@@ -1150,7 +1143,7 @@ class Server
                 }
             }
         }
-        await Task.Delay(10000, sourcedoor.Token);
+        await Task.Delay(10000, sourcematch.Token);
         sender.playerinfo.doorcooldown = false;
         PushPacket<Protocol.Server.ClearCloseDoorCooldownPacket>(sender.client, Protocol.Server.SendClearCloseDoorCooldownPacket());
     }
